@@ -1,0 +1,289 @@
+package com.projekan.akuntansi.config;
+
+import java.io.InputStream;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Properties;
+
+import com.projekan.akuntansi.services.BaganAkunStandar;
+
+/**
+ * Migrasi data pembukuan lama ke bentuk yang baru.
+ *
+ * <p>
+ * Dijalankan lewat JDBC langsung dari {@code main}, sebelum Spring dan Hibernate
+ * hidup. Urutan itu disengaja: Hibernate dengan {@code ddl-auto=update} tidak
+ * bisa menambahkan kolom NOT NULL pada tabel yang sudah berisi data, dan tidak
+ * pernah mengubah tipe kolom yang sudah ada. Kedua hal itu harus beres lebih
+ * dulu, barulah pemetaan entitas cocok dengan skemanya.
+ *
+ * <p>
+ * Seluruh langkah bersifat idempoten, sehingga aman dijalankan berulang kali.
+ * Pada pemasangan baru yang tabelnya belum ada, migrasi ini tidak melakukan
+ * apa-apa dan membiarkan Hibernate membuat skemanya sendiri.
+ */
+public final class SchemaMigration {
+
+    private SchemaMigration() {
+    }
+
+    public static void jalankan() {
+        KonfigurasiDatabase konfigurasi = KonfigurasiDatabase.baca();
+        if (konfigurasi == null || !konfigurasi.adalahPostgres()) {
+            return;
+        }
+
+        try (Connection c = DriverManager.getConnection(
+                konfigurasi.url(), konfigurasi.username(), konfigurasi.password())) {
+            if (!adaTabel(c, "account")) {
+                log("Belum ada tabel lama, migrasi dilewati.");
+                return;
+            }
+            migrasiAccount(c);
+            migrasiJurnal(c);
+            migrasiJurnalUmum(c);
+            migrasiUser(c);
+            log("Migrasi skema selesai.");
+        } catch (SQLException e) {
+            log("Tidak dapat menjalankan migrasi: " + e.getMessage());
+        }
+    }
+
+    // ---------------------------------------------------------------- account
+
+    private static void migrasiAccount(Connection c) throws SQLException {
+        eksekusi(c, "ALTER TABLE account ADD COLUMN IF NOT EXISTS tipe_akun varchar(20)");
+        eksekusi(c, "ALTER TABLE account ADD COLUMN IF NOT EXISTS saldo_normal varchar(10)");
+        eksekusi(c, "ALTER TABLE account ADD COLUMN IF NOT EXISTS aktif boolean DEFAULT true");
+        eksekusi(c, "UPDATE account SET aktif = true WHERE aktif IS NULL");
+
+        int diisi = isiKlasifikasiAkun(c);
+        if (diisi > 0) {
+            log(diisi + " akun lama diisi tipe akun dan saldo normalnya berdasarkan namanya.");
+        }
+        eksekusi(c, "ALTER TABLE account ALTER COLUMN aktif SET NOT NULL");
+    }
+
+    /**
+     * Mengisi tipe akun dan saldo normal untuk akun yang dibuat sebelum kedua
+     * kolom itu ada, dengan menebak dari nama akunnya.
+     *
+     * <p>
+     * Ini satu-satunya tempat klasifikasi akun ditebak dari teks, dan hanya
+     * berjalan sekali. Setelah terisi, seluruh laporan membaca klasifikasi dari
+     * kolom, tidak pernah lagi dari nama.
+     */
+    private static int isiKlasifikasiAkun(Connection c) throws SQLException {
+        List<long[]> kosong = new ArrayList<>();
+        List<String> nama = new ArrayList<>();
+
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT id, nama_reff FROM account WHERE tipe_akun IS NULL OR saldo_normal IS NULL");
+                ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                kosong.add(new long[] { rs.getLong("id") });
+                nama.add(rs.getString("nama_reff"));
+            }
+        }
+        if (kosong.isEmpty()) {
+            return 0;
+        }
+
+        try (PreparedStatement ps = c.prepareStatement(
+                "UPDATE account SET tipe_akun = ?, saldo_normal = ? WHERE id = ?")) {
+            for (int i = 0; i < kosong.size(); i++) {
+                BaganAkunStandar.Definisi d = BaganAkunStandar.tebakDariNama(nama.get(i));
+                ps.setString(1, d.tipe().name());
+                ps.setString(2, d.saldoNormal().name());
+                ps.setLong(3, kosong.get(i)[0]);
+                ps.addBatch();
+            }
+            ps.executeBatch();
+        }
+        return kosong.size();
+    }
+
+    // ----------------------------------------------------------------- jurnal
+
+    private static void migrasiJurnal(Connection c) throws SQLException {
+        if (!adaTabel(c, "jurnal")) {
+            return;
+        }
+        eksekusi(c, "ALTER TABLE jurnal ADD COLUMN IF NOT EXISTS no_bukti varchar(30)");
+        eksekusi(c, "ALTER TABLE jurnal ADD COLUMN IF NOT EXISTS keterangan varchar(200)");
+        eksekusi(c, "ALTER TABLE jurnal ADD COLUMN IF NOT EXISTS tipe varchar(20)");
+        eksekusi(c, "ALTER TABLE jurnal ADD COLUMN IF NOT EXISTS status varchar(10)");
+        eksekusi(c, "ALTER TABLE jurnal ADD COLUMN IF NOT EXISTS jurnal_asal_id bigint");
+        eksekusi(c, "ALTER TABLE jurnal ADD COLUMN IF NOT EXISTS dibuat_pada timestamp");
+        eksekusi(c, "ALTER TABLE jurnal ADD COLUMN IF NOT EXISTS diubah_pada timestamp");
+        eksekusi(c, "ALTER TABLE jurnal ADD COLUMN IF NOT EXISTS dibuat_oleh varchar(60)");
+
+        eksekusi(c, "UPDATE jurnal SET tipe = 'UMUM' WHERE tipe IS NULL");
+        // Jurnal lama selalu ikut diperhitungkan di laporan, jadi setara POSTED.
+        eksekusi(c, "UPDATE jurnal SET status = 'POSTED' WHERE status IS NULL");
+        eksekusi(c, "UPDATE jurnal SET keterangan = 'Jurnal hasil migrasi data lama' "
+                + "WHERE keterangan IS NULL OR keterangan = ''");
+
+        int diberiNomor = isiNomorBukti(c);
+        if (diberiNomor > 0) {
+            log(diberiNomor + " jurnal lama diberi nomor bukti.");
+        }
+
+        eksekusi(c, "ALTER TABLE jurnal ALTER COLUMN tipe SET NOT NULL");
+        eksekusi(c, "ALTER TABLE jurnal ALTER COLUMN status SET NOT NULL");
+    }
+
+    /** Memberi nomor bukti berurut per pengguna dan per bulan pada jurnal lama. */
+    private static int isiNomorBukti(Connection c) throws SQLException {
+        record Baris(long id, long userId, int tahun, int bulan) {
+        }
+        List<Baris> tanpaNomor = new ArrayList<>();
+
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT id, COALESCE(user_id, 0) AS user_id, "
+                        + "EXTRACT(YEAR FROM tanggal) AS th, EXTRACT(MONTH FROM tanggal) AS bl "
+                        + "FROM jurnal WHERE no_bukti IS NULL "
+                        + "ORDER BY user_id, EXTRACT(YEAR FROM tanggal), EXTRACT(MONTH FROM tanggal), id");
+                ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                tanpaNomor.add(new Baris(rs.getLong("id"), rs.getLong("user_id"),
+                        rs.getInt("th"), rs.getInt("bl")));
+            }
+        }
+        if (tanpaNomor.isEmpty()) {
+            return 0;
+        }
+
+        try (PreparedStatement ps = c.prepareStatement("UPDATE jurnal SET no_bukti = ? WHERE id = ?")) {
+            String kelompokSebelumnya = null;
+            int urutan = 0;
+            for (Baris b : tanpaNomor) {
+                String kelompok = b.userId() + "|" + b.tahun() + "|" + b.bulan();
+                if (!kelompok.equals(kelompokSebelumnya)) {
+                    kelompokSebelumnya = kelompok;
+                    urutan = 0;
+                }
+                urutan++;
+                ps.setString(1, String.format("JU-%04d-%02d-%04d", b.tahun(), b.bulan(), urutan));
+                ps.setLong(2, b.id());
+                ps.addBatch();
+            }
+            ps.executeBatch();
+        }
+        return tanpaNomor.size();
+    }
+
+    // ------------------------------------------------------------ jurnal_umum
+
+    /**
+     * Mengubah kolom nilai uang dari bilangan pecahan biner menjadi
+     * {@code numeric(19,2)}, sekaligus mengganti namanya menjadi {@code nominal}.
+     */
+    private static void migrasiJurnalUmum(Connection c) throws SQLException {
+        if (!adaTabel(c, "jurnal_umum")) {
+            return;
+        }
+        boolean adaSaldo = adaKolom(c, "jurnal_umum", "saldo");
+        boolean adaNominal = adaKolom(c, "jurnal_umum", "nominal");
+
+        if (adaSaldo && !adaNominal) {
+            eksekusi(c, "ALTER TABLE jurnal_umum RENAME COLUMN saldo TO nominal");
+            log("Kolom jurnal_umum.saldo diganti nama menjadi nominal.");
+            adaNominal = true;
+        }
+        if (!adaNominal) {
+            return;
+        }
+
+        eksekusi(c, "ALTER TABLE jurnal_umum ALTER COLUMN nominal TYPE numeric(19,2) "
+                + "USING ROUND(nominal::numeric, 2)");
+
+        int nol = hitung(c, "SELECT COUNT(*) FROM jurnal_umum WHERE nominal IS NULL");
+        if (nol > 0) {
+            eksekusi(c, "UPDATE jurnal_umum SET nominal = 0 WHERE nominal IS NULL");
+            log(nol + " baris jurnal lama bernilai kosong, diisi nol. "
+                    + "Periksa kembali baris tersebut di halaman Jurnal Umum.");
+        }
+        eksekusi(c, "ALTER TABLE jurnal_umum ALTER COLUMN nominal SET NOT NULL");
+    }
+
+    // ------------------------------------------------------------------- user
+
+    private static void migrasiUser(Connection c) throws SQLException {
+        if (!adaTabel(c, "user")) {
+            return;
+        }
+        eksekusi(c, "ALTER TABLE \"user\" ADD COLUMN IF NOT EXISTS role varchar(20)");
+        eksekusi(c, "UPDATE \"user\" SET role = 'STAF' WHERE role IS NULL");
+        // Pengguna pertama menjadi manajer agar selalu ada yang berwenang memposting.
+        eksekusi(c, "UPDATE \"user\" SET role = 'MANAJER' "
+                + "WHERE id = (SELECT MIN(id) FROM \"user\")");
+        eksekusi(c, "ALTER TABLE \"user\" ALTER COLUMN role SET NOT NULL");
+    }
+
+    // ---------------------------------------------------------------- bantuan
+
+    private static void eksekusi(Connection c, String sql) {
+        try (Statement st = c.createStatement()) {
+            st.execute(sql);
+        } catch (SQLException e) {
+            log("Lewati: " + sql + " -> " + e.getMessage());
+        }
+    }
+
+    private static boolean adaTabel(Connection c, String nama) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT 1 FROM information_schema.tables "
+                        + "WHERE table_schema = current_schema() AND table_name = ?")) {
+            ps.setString(1, nama);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    private static boolean adaKolom(Connection c, String tabel, String kolom) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT 1 FROM information_schema.columns "
+                        + "WHERE table_schema = current_schema() AND table_name = ? AND column_name = ?")) {
+            ps.setString(1, tabel);
+            ps.setString(2, kolom);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    private static int hitung(Connection c, String sql) {
+        try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery(sql)) {
+            return rs.next() ? rs.getInt(1) : 0;
+        } catch (SQLException e) {
+            return 0;
+        }
+    }
+
+    private static Properties bacaProperties() {
+        Properties props = new Properties();
+        try (InputStream input = SchemaMigration.class.getClassLoader()
+                .getResourceAsStream("application.properties")) {
+            if (input == null) {
+                return null;
+            }
+            props.load(input);
+            return props;
+        } catch (Exception e) {
+            log("Gagal membaca application.properties: " + e.getMessage());
+            return null;
+        }
+    }
+
+    private static void log(String message) {
+        System.out.println("[SchemaMigration] " + message);
+    }
+}

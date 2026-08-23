@@ -1,0 +1,115 @@
+package com.projekan.akuntansi.controllers;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import com.projekan.akuntansi.models.Account;
+import com.projekan.akuntansi.models.SaldoNormal;
+import com.projekan.akuntansi.models.TipeAkun;
+import com.projekan.akuntansi.models.User;
+import com.projekan.akuntansi.services.AccountService;
+import com.projekan.akuntansi.services.UserService;
+
+import jakarta.validation.Valid;
+
+@Controller
+@RequestMapping("/show-account")
+public class AccountController {
+
+    private final AccountService accountService;
+    private final UserService userService;
+
+    public AccountController(AccountService accountService, UserService userService) {
+        this.accountService = accountService;
+        this.userService = userService;
+    }
+
+    @GetMapping("/data-akun")
+    public String daftarAkun(Model model) {
+        User user = userService.penggunaSaatIni();
+        model.addAttribute("accounts", accountService.semuaAkun(user));
+        model.addAttribute("account", new Account());
+        model.addAttribute("user", user);
+        model.addAttribute("tipeAkunList", TipeAkun.values());
+        model.addAttribute("saldoNormalList", SaldoNormal.values());
+        return "data-akun";
+    }
+
+    /** Membuka halaman yang sama dengan form terisi data akun yang dipilih. */
+    @GetMapping("/edit/{id}")
+    public String formEdit(@PathVariable Long id, Model model) {
+        User user = userService.penggunaSaatIni();
+        model.addAttribute("accounts", accountService.semuaAkun(user));
+        model.addAttribute("account", accountService.akunMilik(user, id));
+        model.addAttribute("user", user);
+        model.addAttribute("tipeAkunList", TipeAkun.values());
+        model.addAttribute("saldoNormalList", SaldoNormal.values());
+        model.addAttribute("modeEdit", true);
+        model.addAttribute("idEdit", id);
+        return "data-akun";
+    }
+
+    @PostMapping("/add")
+    public String tambahAkun(@Valid @ModelAttribute("account") Account account, BindingResult result,
+            Model model, RedirectAttributes redirect) {
+        User user = userService.penggunaSaatIni();
+        if (result.hasErrors()) {
+            model.addAttribute("accounts", accountService.semuaAkun(user));
+            model.addAttribute("user", user);
+            model.addAttribute("tipeAkunList", TipeAkun.values());
+            model.addAttribute("saldoNormalList", SaldoNormal.values());
+            model.addAttribute("bukaDialog", true);
+            return "data-akun";
+        }
+        accountService.simpanBaru(user, account);
+        redirect.addFlashAttribute("sukses", "Akun " + account.getLabel() + " berhasil ditambahkan.");
+        return "redirect:/show-account/data-akun";
+    }
+
+    @PostMapping("/update/{id}")
+    public String perbaruiAkun(@PathVariable Long id, @Valid @ModelAttribute("account") Account account,
+            BindingResult result, Model model, RedirectAttributes redirect) {
+        User user = userService.penggunaSaatIni();
+        if (result.hasErrors()) {
+            model.addAttribute("accounts", accountService.semuaAkun(user));
+            model.addAttribute("user", user);
+            model.addAttribute("tipeAkunList", TipeAkun.values());
+            model.addAttribute("saldoNormalList", SaldoNormal.values());
+            return "data-akun";
+        }
+        accountService.perbarui(user, id, account);
+        redirect.addFlashAttribute("sukses", "Akun berhasil diperbarui.");
+        return "redirect:/show-account/data-akun";
+    }
+
+    /**
+     * Penghapusan memakai POST, bukan GET.
+     *
+     * <p>
+     * Aksi yang mengubah data tidak boleh dipicu hanya dengan membuka sebuah
+     * tautan. Bersama perlindungan CSRF yang sudah diaktifkan kembali, akun kini
+     * hanya bisa dihapus lewat form dari halaman ini.
+     */
+    @PostMapping("/delete/{id}")
+    public String hapusAkun(@PathVariable Long id, RedirectAttributes redirect) {
+        User user = userService.penggunaSaatIni();
+        String pesan = accountService.hapusAtauNonaktifkan(user, id);
+        redirect.addFlashAttribute("sukses", pesan);
+        return "redirect:/show-account/data-akun";
+    }
+
+    @PostMapping("/aktifkan/{id}")
+    public String aktifkanAkun(@PathVariable Long id, RedirectAttributes redirect) {
+        User user = userService.penggunaSaatIni();
+        accountService.aktifkan(user, id);
+        redirect.addFlashAttribute("sukses", "Akun berhasil diaktifkan kembali.");
+        return "redirect:/show-account/data-akun";
+    }
+}

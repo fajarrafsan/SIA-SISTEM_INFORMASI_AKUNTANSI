@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: kepala('Pelanggan')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('pelanggan')}"></aside>
+
+    <div class="page-shell">
+        <header th:replace="~{fragments/layout :: topbar('Siklus Penjualan', 'Pelanggan')}"></header>
+
+        <main class="main-content">
+            <nav class="breadcrumb">
+                <a th:href="@{/dashboard}">Dashboard</a>
+                <i class="fa-solid fa-chevron-right"></i>
+                <span>Pelanggan</span>
+            </nav>
+
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="page-heading">
+                <div>
+                    <span class="page-badge"><i class="fa-solid fa-users"></i> DATA MASTER</span>
+                    <h2>Pelanggan</h2>
+                    <p>Pihak yang menjadi lawan transaksi penjualan, dan yang menimbulkan piutang usaha.</p>
+                </div>
+            </section>
+
+            <div class="grid-sidebar">
+                <section class="card">
+                    <div class="card-header">
+                        <div>
+                            <span class="section-kicker">BARU</span>
+                            <h3>Tambah pelanggan</h3>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/penjualan/pelanggan}" th:object="${pelanggan}" method="post"
+                              style="display: flex; flex-direction: column; gap: 15px;">
+
+                            <div class="form-group">
+                                <label for="kode">Kode <span class="wajib">*</span></label>
+                                <div class="field">
+                                    <i class="fa-solid fa-hashtag"></i>
+                                    <input type="text" id="kode" th:field="*{kode}" maxlength="20"
+                                           required placeholder="Contoh: PLG-001">
+                                </div>
+                                <p class="field-error" th:if="${#fields.hasErrors('kode')}" th:errors="*{kode}"></p>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="nama">Nama <span class="wajib">*</span></label>
+                                <div class="field">
+                                    <i class="fa-solid fa-user"></i>
+                                    <input type="text" id="nama" th:field="*{nama}" maxlength="100" required>
+                                </div>
+                                <p class="field-error" th:if="${#fields.hasErrors('nama')}" th:errors="*{nama}"></p>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="telepon">Telepon</label>
+                                <div class="field">
+                                    <i class="fa-solid fa-phone"></i>
+                                    <input type="text" id="telepon" th:field="*{telepon}" maxlength="30">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="alamat">Alamat</label>
+                                <div class="field">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                    <textarea id="alamat" th:field="*{alamat}" maxlength="200" rows="3"></textarea>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa-regular fa-floppy-disk"></i> Simpan Pelanggan
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <div class="card-header">
+                        <div>
+                            <span class="section-kicker">DAFTAR</span>
+                            <h3 th:text="${#lists.size(pelangganList)} + ' pelanggan'">0 pelanggan</h3>
+                        </div>
+                    </div>
+
+                    <div class="kosong" th:if="${#lists.isEmpty(pelangganList)}">
+                        <i class="fa-solid fa-users"></i>
+                        <h3>Belum ada pelanggan</h3>
+                        <p>Tambahkan pelanggan pertama lewat form di samping.</p>
+                    </div>
+
+                    <div class="table-wrap" th:unless="${#lists.isEmpty(pelangganList)}">
+                        <table class="data">
+                            <thead>
+                            <tr>
+                                <th scope="col">Kode</th>
+                                <th scope="col">Nama</th>
+                                <th scope="col">Telepon</th>
+                                <th scope="col">Alamat</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="p : ${pelangganList}">
+                                <td class="kode" th:text="${p.kode}">PLG-001</td>
+                                <td><strong th:text="${p.nama}">Toko A</strong></td>
+                                <td th:text="${p.telepon} ?: '—'">—</td>
+                                <td th:text="${p.alamat} ?: '—'">—</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: skrip}"></div>
+</body>
+</html>

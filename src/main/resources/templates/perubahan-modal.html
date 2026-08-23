@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: kepala('Laporan Perubahan Modal')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('laporan')}"></aside>
+
+    <div class="page-shell">
+        <header th:replace="~{fragments/layout :: topbar('Siklus Akuntansi — Tahap 7', 'Perubahan Modal')}"></header>
+
+        <main class="main-content">
+            <nav class="breadcrumb">
+                <a th:href="@{/dashboard}">Dashboard</a>
+                <i class="fa-solid fa-chevron-right"></i>
+                <a th:href="@{/laporan/show}">Laporan Keuangan</a>
+                <i class="fa-solid fa-chevron-right"></i>
+                <span>Perubahan Modal</span>
+            </nav>
+
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="page-heading">
+                <div>
+                    <span class="page-badge"><i class="fa-solid fa-arrow-trend-up"></i> LAPORAN 2 DARI 3</span>
+                    <h2>Laporan Perubahan Modal</h2>
+                    <p>
+                        Laporan yang menyambungkan laba rugi dengan neraca. Tanpa laporan ini, laba
+                        yang dihasilkan periode berjalan tidak pernah terlihat berpindah ke ekuitas.
+                    </p>
+                </div>
+                <div class="btn-row no-print">
+                    <button type="button" class="btn btn-secondary" onclick="window.print()">
+                        <i class="fa-solid fa-print"></i> Cetak
+                    </button>
+                </div>
+            </section>
+
+            <div class="laporan-sheet">
+                <div class="laporan-kop">
+                    <h2>GlowMarket</h2>
+                    <h2>Laporan Perubahan Modal</h2>
+                    <p th:text="'Untuk periode yang berakhir ' + ${labelPeriode}">
+                        Untuk periode yang berakhir Agustus 2026</p>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data">
+                        <tbody>
+                        <tr>
+                            <td>Modal awal periode</td>
+                            <td class="num"
+                                th:text="${#numbers.formatDecimal(perubahanModal.modalAwal, 1, 'POINT', 0, 'COMMA')}">0</td>
+                        </tr>
+                        <tr>
+                            <td th:text="${perubahanModal.istilahHasil}">Laba bersih periode berjalan</td>
+                            <td class="num"
+                                th:style="${perubahanModal.laba} ? 'color: var(--emerald-700)' : 'color: var(--danger-600)'"
+                                th:text="${perubahanModal.laba}
+                                    ? ${#numbers.formatDecimal(perubahanModal.labaBersih, 1, 'POINT', 0, 'COMMA')}
+                                    : '(' + ${#numbers.formatDecimal(perubahanModal.labaBersih.abs(), 1, 'POINT', 0, 'COMMA')} + ')'">0</td>
+                        </tr>
+                        <tr>
+                            <td>Prive (pengambilan pemilik)</td>
+                            <td class="num"
+                                th:text="'(' + ${#numbers.formatDecimal(perubahanModal.prive, 1, 'POINT', 0, 'COMMA')} + ')'">(0)</td>
+                        </tr>
+                        <tr class="total">
+                            <td>Modal akhir periode</td>
+                            <td class="num"
+                                th:text="${#numbers.formatDecimal(perubahanModal.modalAkhir, 1, 'POINT', 0, 'COMMA')}">0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p style="margin-top: 20px; font-size: 13px; color: var(--slate-500);">
+                    Modal awal dibaca dari saldo akun 311 Modal per akhir periode sebelumnya,
+                    termasuk hasil penutupan buku periode-periode terdahulu.
+                </p>
+            </div>
+
+            <div class="btn-row no-print">
+                <a th:href="@{'/laporan/laba-rugi/' + ${tahun} + '/' + ${bulan}}" class="btn btn-secondary">
+                    <i class="fa-solid fa-arrow-left"></i> Laba Rugi
+                </a>
+                <a th:href="@{'/laporan/neraca/' + ${tahun} + '/' + ${bulan}}" class="btn btn-primary">
+                    Lanjut: Neraca <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: skrip}"></div>
+</body>
+</html>

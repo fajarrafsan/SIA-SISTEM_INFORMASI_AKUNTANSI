@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: kepala('Faktur Penjualan')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('faktur')}"></aside>
+
+    <div class="page-shell">
+        <header th:replace="~{fragments/layout :: topbar('Siklus Penjualan', 'Faktur Penjualan')}"></header>
+
+        <main class="main-content">
+            <nav class="breadcrumb">
+                <a th:href="@{/dashboard}">Dashboard</a>
+                <i class="fa-solid fa-chevron-right"></i>
+                <span>Faktur Penjualan</span>
+            </nav>
+
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="page-heading">
+                <div>
+                    <span class="page-badge"><i class="fa-solid fa-file-invoice"></i> SIKLUS PENDAPATAN</span>
+                    <h2>Faktur Penjualan</h2>
+                    <p>
+                        Titik temu antara transaksi bisnis dan pembukuan. Setiap faktur yang tersimpan
+                        langsung menghasilkan jurnal berpasangan, lengkap dengan pengakuan harga pokok
+                        penjualan.
+                    </p>
+                </div>
+                <a th:href="@{/penjualan/faktur/create}" class="btn btn-primary">
+                    <i class="fa-solid fa-plus"></i> Buat Faktur
+                </a>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <div>
+                        <span class="section-kicker">DAFTAR</span>
+                        <h3 th:text="${#lists.size(fakturList)} + ' faktur'">0 faktur</h3>
+                    </div>
+                </div>
+
+                <div class="kosong" th:if="${#lists.isEmpty(fakturList)}">
+                    <i class="fa-solid fa-file-invoice"></i>
+                    <h3>Belum ada faktur</h3>
+                    <p>Buat faktur pertama untuk melihat bagaimana transaksi penjualan menjurnal dirinya sendiri.</p>
+                    <a th:href="@{/penjualan/faktur/create}" class="btn btn-primary">
+                        <i class="fa-solid fa-plus"></i> Buat Faktur
+                    </a>
+                </div>
+
+                <div class="table-wrap" th:unless="${#lists.isEmpty(fakturList)}">
+                    <table class="data">
+                        <thead>
+                        <tr>
+                            <th scope="col">Nomor</th>
+                            <th scope="col">Tanggal</th>
+                            <th scope="col">Pelanggan</th>
+                            <th scope="col" class="center">Cara Bayar</th>
+                            <th scope="col" class="num">Total</th>
+                            <th scope="col" class="num">Laba Kotor</th>
+                            <th scope="col">Jurnal</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="f : ${fakturList}">
+                            <td class="kode">
+                                <a th:href="@{'/penjualan/faktur/' + ${f.id}}" th:text="${f.nomor}">FJ-2026-08-0001</a>
+                            </td>
+                            <td th:text="${#temporals.format(f.tanggal, 'dd/MM/yyyy')}">01/08/2026</td>
+                            <td th:text="${f.pelanggan.nama}">Toko A</td>
+                            <td class="center">
+                                <span class="badge" th:classappend="${f.caraBayar.name() == 'TUNAI'} ? 'posted' : 'debit'"
+                                      th:text="${f.caraBayar.label}">Tunai</span>
+                            </td>
+                            <td class="num"
+                                th:text="'Rp' + ${#numbers.formatDecimal(f.total, 1, 'POINT', 0, 'COMMA')}">Rp0</td>
+                            <td class="num"
+                                th:text="'Rp' + ${#numbers.formatDecimal(f.labaKotor, 1, 'POINT', 0, 'COMMA')}">Rp0</td>
+                            <td class="kode">
+                                <span th:if="${f.sudahDijurnal}" th:text="${f.jurnal.noBukti}">JU-2026-08-0001</span>
+                                <span class="badge bahaya" th:unless="${f.sudahDijurnal}">Belum dijurnal</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: skrip}"></div>
+</body>
+</html>

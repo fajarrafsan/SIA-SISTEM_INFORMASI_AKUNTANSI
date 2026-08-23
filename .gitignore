@@ -31,3 +31,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Berkas crash JVM (dump besar, tidak perlu masuk repo) ###
+hs_err_pid*.log
+replay_pid*.log

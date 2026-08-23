@@ -9,10 +9,10 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.projekan</groupId>
-	<artifactId>penjualan</artifactId>
+	<artifactId>akuntansi</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>penjualan</name>
-	<description>Demo project for Spring Boot</description>
+	<name>akuntansi</name>
+	<description>Sistem Informasi Akuntansi</description>
 	<url/>
 	<licenses>
 		<license/>
@@ -44,8 +44,8 @@
 		</dependency>
 
 		<dependency>
-			<groupId>com.mysql</groupId>
-			<artifactId>mysql-connector-j</artifactId>
+			<groupId>org.postgresql</groupId>
+			<artifactId>postgresql</artifactId>
 			<scope>runtime</scope>
 		</dependency>
 		<dependency>

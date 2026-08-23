@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: kepala('Pratinjau Penutupan')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('periode')}"></aside>
+
+    <div class="page-shell">
+        <header th:replace="~{fragments/layout :: topbar('Siklus Akuntansi — Tahap 8', 'Pratinjau Penutupan')}"></header>
+
+        <main class="main-content">
+            <nav class="breadcrumb">
+                <a th:href="@{/dashboard}">Dashboard</a>
+                <i class="fa-solid fa-chevron-right"></i>
+                <a th:href="@{/periode}">Tutup Buku</a>
+                <i class="fa-solid fa-chevron-right"></i>
+                <span th:text="${labelPeriode}">Agustus 2026</span>
+            </nav>
+
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="page-heading">
+                <div>
+                    <span class="page-badge"><i class="fa-solid fa-lock"></i> TAHAP 8</span>
+                    <h2 th:text="'Penutupan ' + ${labelPeriode}">Penutupan Agustus 2026</h2>
+                    <p>Periksa keadaan periode sebelum menutupnya. Penutupan mengubah pembukuan secara luas.</p>
+                </div>
+            </section>
+
+            <div class="flash info" th:if="${pratinjau.sudahTertutup}">
+                <i class="fa-solid fa-lock"></i>
+                <div>
+                    <strong>Periode ini sudah ditutup</strong>
+                    Jurnal penutupnya sudah dibuat dan laba sudah berpindah ke Modal.
+                    Membuka kembali akan menghapus jurnal penutup tersebut.
+                </div>
+            </div>
+
+            <div class="card-grid">
+                <div class="stat" th:classappend="${pratinjau.jumlahDraft > 0} ? 'warn' : 'good'">
+                    <span class="stat-label">Jurnal Draft</span>
+                    <strong class="stat-value" th:text="${pratinjau.jumlahDraft}">0</strong>
+                    <span class="stat-note">Harus nol sebelum periode bisa ditutup.</span>
+                </div>
+                <div class="stat" th:classappend="${pratinjau.neracaSaldo.seimbang} ? 'good' : 'bad'">
+                    <span class="stat-label">Neraca Saldo Disesuaikan</span>
+                    <strong class="stat-value"
+                            th:text="${pratinjau.neracaSaldo.seimbang} ? 'Seimbang' : 'Timpang'">Seimbang</strong>
+                    <span class="stat-note"
+                          th:text="'Debit Rp' + ${#numbers.formatDecimal(pratinjau.neracaSaldo.totalDebit, 1, 'POINT', 0, 'COMMA')}">Debit</span>
+                </div>
+                <div class="stat" th:classappend="${pratinjau.labaRugi.laba} ? 'good' : 'bad'">
+                    <span class="stat-label" th:text="${pratinjau.labaRugi.istilahHasil}">Laba Bersih</span>
+                    <strong class="stat-value"
+                            th:text="'Rp' + ${#numbers.formatDecimal(pratinjau.labaRugi.labaBersih.abs(), 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
+                    <span class="stat-note">Akan dipindahkan ke akun Modal.</span>
+                </div>
+                <div class="stat info">
+                    <span class="stat-label">Prive</span>
+                    <strong class="stat-value"
+                            th:text="'Rp' + ${#numbers.formatDecimal(pratinjau.prive, 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
+                    <span class="stat-note">Akan mengurangi Modal.</span>
+                </div>
+            </div>
+
+            <div class="flash galat" th:if="${pratinjau.adaPenghalang and !pratinjau.sudahTertutup}">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <div>
+                    <strong>Periode belum bisa ditutup</strong>
+                    <ul style="margin: 6px 0 0; padding-left: 18px;">
+                        <li th:each="p : ${pratinjau.penghalang}" th:text="${p}">Penghalang</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <section class="card">
+                    <div class="card-header">
+                        <div>
+                            <span class="section-kicker">AKAN DITUTUP</span>
+                            <h3>Akun pendapatan</h3>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="data">
+                            <thead>
+                            <tr>
+                                <th scope="col">Akun</th>
+                                <th scope="col" class="num">Saldo</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="p : ${pratinjau.labaRugi.pendapatan}">
+                                <td>
+                                    <span class="kode" th:text="${p.account.noReff}">411</span>
+                                    <span th:text="' ' + ${p.account.namaReff}"> Penjualan</span>
+                                </td>
+                                <td class="num"
+                                    th:text="${#numbers.formatDecimal(p.kontribusi, 1, 'POINT', 0, 'COMMA')}">0</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(pratinjau.labaRugi.pendapatan)}">
+                                <td colspan="2" style="color: var(--slate-500);">Tidak ada akun pendapatan bersaldo.</td>
+                            </tr>
+                            <tr class="total">
+                                <td>Total</td>
+                                <td class="num"
+                                    th:text="${#numbers.formatDecimal(pratinjau.labaRugi.totalPendapatan, 1, 'POINT', 0, 'COMMA')}">0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <div class="card-header">
+                        <div>
+                            <span class="section-kicker">AKAN DITUTUP</span>
+                            <h3>Akun beban</h3>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="data">
+                            <thead>
+                            <tr>
+                                <th scope="col">Akun</th>
+                                <th scope="col" class="num">Saldo</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="b : ${pratinjau.labaRugi.beban}">
+                                <td>
+                                    <span class="kode" th:text="${b.account.noReff}">521</span>
+                                    <span th:text="' ' + ${b.account.namaReff}"> Beban Gaji</span>
+                                </td>
+                                <td class="num"
+                                    th:text="${#numbers.formatDecimal(b.kontribusi, 1, 'POINT', 0, 'COMMA')}">0</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(pratinjau.labaRugi.beban)}">
+                                <td colspan="2" style="color: var(--slate-500);">Tidak ada akun beban bersaldo.</td>
+                            </tr>
+                            <tr class="total">
+                                <td>Total</td>
+                                <td class="num"
+                                    th:text="${#numbers.formatDecimal(pratinjau.labaRugi.totalBeban, 1, 'POINT', 0, 'COMMA')}">0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <section class="card">
+                <div class="card-body">
+                    <div class="btn-row" style="justify-content: space-between;">
+                        <a th:href="@{/periode}" class="btn btn-ghost">
+                            <i class="fa-solid fa-arrow-left"></i> Kembali
+                        </a>
+
+                        <div class="btn-row">
+                            <a th:href="@{'/neraca/' + ${tahun} + '/' + ${bulan}(tahap='setelah-penutupan')}"
+                               class="btn btn-secondary" th:if="${pratinjau.sudahTertutup}">
+                                Neraca Saldo Setelah Penutupan
+                            </a>
+
+                            <form th:if="${adalahManajer and !pratinjau.sudahTertutup}"
+                                  th:action="@{'/periode/' + ${tahun} + '/' + ${bulan} + '/tutup'}" method="post"
+                                  data-konfirmasi="Tutup periode ini? Jurnal penutup akan dibuat dan periode dikunci.">
+                                <button type="submit" class="btn btn-primary"
+                                        th:disabled="${!pratinjau.bisaDitutup}">
+                                    <i class="fa-solid fa-lock"></i> Tutup Periode
+                                </button>
+                            </form>
+
+                            <form th:if="${adalahManajer and pratinjau.sudahTertutup}"
+                                  th:action="@{'/periode/' + ${tahun} + '/' + ${bulan} + '/buka'}" method="post"
+                                  data-konfirmasi="Buka kembali periode ini? Seluruh jurnal penutupnya akan dihapus.">
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fa-solid fa-lock-open"></i> Buka Kembali
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <p style="margin: 14px 0 0; font-size: 13px; color: var(--slate-500);"
+                       th:unless="${adalahManajer}">
+                        Penutupan periode hanya dapat dilakukan oleh Manajer Keuangan.
+                    </p>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: skrip}"></div>
+</body>
+</html>

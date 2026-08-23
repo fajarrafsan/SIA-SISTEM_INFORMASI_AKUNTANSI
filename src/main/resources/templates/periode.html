@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: kepala('Tutup Buku')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('periode')}"></aside>
+
+    <div class="page-shell">
+        <header th:replace="~{fragments/layout :: topbar('Siklus Akuntansi — Tahap 8 dan 9', 'Tutup Buku')}"></header>
+
+        <main class="main-content">
+            <nav class="breadcrumb">
+                <a th:href="@{/dashboard}">Dashboard</a>
+                <i class="fa-solid fa-chevron-right"></i>
+                <span>Tutup Buku</span>
+            </nav>
+
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="page-heading">
+                <div>
+                    <span class="page-badge"><i class="fa-solid fa-lock"></i> TAHAP 8 DAN 9</span>
+                    <h2>Penutupan Buku</h2>
+                    <p>
+                        Menutup periode akan menolkan seluruh akun pendapatan dan beban ke Ikhtisar
+                        Laba Rugi, memindahkan hasilnya ke Modal, lalu mengunci periode agar tidak
+                        menerima jurnal baru.
+                    </p>
+                </div>
+            </section>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <span class="section-kicker">CARA KERJA</span>
+                        <h3>Apa yang terjadi saat periode ditutup</h3>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ol style="margin: 0; padding-left: 20px; color: var(--slate-700); line-height: 1.75;">
+                        <li>Seluruh akun <strong>pendapatan</strong> ditutup ke Ikhtisar Laba Rugi.</li>
+                        <li>Seluruh akun <strong>beban</strong> ditutup ke Ikhtisar Laba Rugi.</li>
+                        <li>Saldo <strong>Ikhtisar Laba Rugi</strong> dipindahkan ke akun Modal.</li>
+                        <li>Saldo <strong>Prive</strong> ditutup ke akun Modal.</li>
+                        <li>Periode dikunci; jurnal baru maupun perubahan ditolak.</li>
+                    </ol>
+                    <p style="margin: 14px 0 0; font-size: 13px; color: var(--slate-500);">
+                        Jurnal penutup dibuat sebagai jurnal biasa bertipe Jurnal Penutup, bukan
+                        perhitungan tersembunyi, sehingga bisa diperiksa di halaman Jurnal.
+                    </p>
+                </div>
+            </div>
+
+            <section class="card">
+                <div class="card-header">
+                    <div>
+                        <span class="section-kicker">PERIODE</span>
+                        <h3>Pilih periode untuk ditutup</h3>
+                        <p>Buka periode untuk melihat pratinjau sebelum menutupnya.</p>
+                    </div>
+                </div>
+
+                <div class="kosong" th:if="${#lists.isEmpty(daftarPeriode)}">
+                    <i class="fa-solid fa-lock-open"></i>
+                    <h3>Belum ada periode</h3>
+                    <p>Periode terbentuk otomatis setelah transaksi pertama dicatat.</p>
+                </div>
+
+                <div class="table-wrap" th:unless="${#lists.isEmpty(daftarPeriode)}">
+                    <table class="data">
+                        <thead>
+                        <tr>
+                            <th scope="col">Periode</th>
+                            <th scope="col" class="num">Jumlah Jurnal</th>
+                            <th scope="col" class="center">Status</th>
+                            <th scope="col" class="num">Aksi</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="p : ${daftarPeriode}">
+                            <td><strong th:text="${p.label}">Agustus 2026</strong></td>
+                            <td class="num" th:text="${p.jumlahJurnal}">0</td>
+                            <td class="center">
+                                <span class="badge tertutup" th:if="${p.tertutup}">
+                                    <i class="fa-solid fa-lock"></i> Tertutup
+                                </span>
+                                <span class="badge posted" th:unless="${p.tertutup}">Terbuka</span>
+                            </td>
+                            <td class="num">
+                                <a class="btn btn-secondary btn-sm"
+                                   th:href="@{'/periode/' + ${p.tahun} + '/' + ${p.bulan}}">
+                                    Pratinjau <i class="fa-solid fa-arrow-right"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: skrip}"></div>
+</body>
+</html>

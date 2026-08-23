@@ -1,38 +1,82 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-    <head>
-        <title>Register</title>
-        <link rel="stylesheet" href="/css/register.css">
-    </head>
-    <body>
-        <div class="register-container">
-            <h1 class="register-title">Create Your Account</h1>
-            <form id="register-form" class="form-container" th:action="@{/register}" th:object="${user}" method="post">
-                <div class="form-group">
-                    <label for="username" class="form-label">Username</label>
-                    <input type="text" id="username" th:field="*{username}" class="form-input" required>
-                </div>
-                <div class="form-group">
-                    <label for="email" class="form-label">Email</label>
-                    <input type="email" id="email" th:field="*{email}" class="form-input" required>
-                </div>
-                <div class="form-group">
-                    <label for="password" class="form-label">Password</label>
-                    <input type="password" id="password" th:field="*{password}" class="form-input" required>
-                </div>
-                <button type="submit" class="submit-button">Register Now</button>
-                <p class="error-message" th:if="${error}" th:text="${error}"></p>
-            </form>
-            <div class="login-link-container">
-                <p>Already have an account? <a href="/login" class="sign-in-link">Sign In</a></p>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar | GlowMarket SIA</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/sia.css}">
+</head>
+<body style="display: grid; place-items: center; min-height: 100vh; padding: 24px;
+             background: linear-gradient(160deg, #0a1e38, #07172c);">
+
+<main class="card" style="max-width: 440px; width: 100%;">
+    <div class="card-body" style="display: flex; flex-direction: column; gap: 20px;">
+
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <div class="brand-mark" aria-hidden="true"><i class="fa-solid fa-chart-line"></i></div>
+            <div>
+                <h2 style="font-size: 19px;">Buat akun baru</h2>
+                <span style="font-size: 12.5px; color: var(--slate-500);">GlowMarket SIA</span>
             </div>
         </div>
-    
-        <div class="extra-feature-container">
-            <h2 class="extra-feature-title">Discover New Features</h2>
-            <p class="extra-feature-description">Check out our latest updates and exciting features!</p>
-            <a href="/features" class="extra-feature-link">Learn More</a>
+
+        <div class="flash info">
+            <i class="fa-solid fa-circle-info"></i>
+            <div>
+                Bagan akun standar untuk perusahaan dagang akan dibuat otomatis, sehingga Anda bisa
+                langsung mencatat transaksi.
+            </div>
         </div>
-        <p th:if="${error}" th:text="${error}"></p>
-    </body>
+
+        <div class="flash galat" th:if="${error}">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <div th:text="${error}">Terjadi kesalahan.</div>
+        </div>
+
+        <form th:action="@{/register}" th:object="${user}" method="post"
+              style="display: flex; flex-direction: column; gap: 15px;">
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <div class="field">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" id="username" th:field="*{username}" required
+                           minlength="3" maxlength="60" autocomplete="username">
+                </div>
+                <p class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></p>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <div class="field">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input type="email" id="email" th:field="*{email}" required
+                           maxlength="120" autocomplete="email">
+                </div>
+                <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="field">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="password" th:field="*{password}" required
+                           autocomplete="new-password">
+                </div>
+                <p class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-user-plus"></i> Daftar
+            </button>
+        </form>
+
+        <p style="margin: 0; text-align: center; font-size: 13.5px; color: var(--slate-500);">
+            Sudah punya akun? <a th:href="@{/login}">Masuk di sini</a>
+        </p>
+    </div>
+</main>
+
+</body>
 </html>

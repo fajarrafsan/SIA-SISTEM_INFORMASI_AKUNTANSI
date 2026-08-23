@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: kepala('Pemberitahuan')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('')}"></aside>
+
+    <div class="page-shell">
+        <header th:replace="~{fragments/layout :: topbar('Pemberitahuan', 'Transaksi tidak diproses')}"></header>
+
+        <main class="main-content">
+            <section class="card" style="max-width: 640px;">
+                <div class="card-body" style="display: flex; flex-direction: column; gap: 16px;">
+                    <div style="display: flex; align-items: center; gap: 14px;">
+                        <span style="width: 46px; height: 46px; border-radius: 12px; display: grid;
+                                     place-items: center; background: var(--danger-100);
+                                     color: var(--danger-600); font-size: 20px;">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                        </span>
+                        <h2 th:text="${judul}">Transaksi tidak dapat diproses</h2>
+                    </div>
+
+                    <p style="margin: 0; color: var(--slate-700); line-height: 1.6;"
+                       th:text="${pesan}">Penjelasan kesalahan.</p>
+
+                    <div class="btn-row">
+                        <a th:if="${kembali}" th:href="${kembali}" class="btn btn-primary">
+                            <i class="fa-solid fa-arrow-left"></i> Kembali dan perbaiki
+                        </a>
+                        <a th:href="@{/dashboard}" class="btn btn-secondary">Ke Dashboard</a>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: skrip}"></div>
+</body>
+</html>

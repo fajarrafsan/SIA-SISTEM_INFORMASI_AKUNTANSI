@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: kepala('Buat Faktur Penjualan')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('faktur')}"></aside>
+
+    <div class="page-shell">
+        <header th:replace="~{fragments/layout :: topbar('Siklus Penjualan', 'Buat Faktur')}"></header>
+
+        <main class="main-content">
+            <nav class="breadcrumb">
+                <a th:href="@{/dashboard}">Dashboard</a>
+                <i class="fa-solid fa-chevron-right"></i>
+                <a th:href="@{/penjualan/faktur}">Faktur Penjualan</a>
+                <i class="fa-solid fa-chevron-right"></i>
+                <span>Buat Faktur</span>
+            </nav>
+
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="page-heading">
+                <div>
+                    <span class="page-badge"><i class="fa-solid fa-file-invoice"></i> TRANSAKSI BISNIS</span>
+                    <h2>Buat faktur penjualan</h2>
+                    <p>
+                        Cukup isi pelanggan dan barangnya. Sistem yang menentukan akun mana yang
+                        didebit dan dikredit, lalu membuat jurnalnya sendiri — sehingga tidak ada
+                        peluang salah pilih akun pada transaksi rutin.
+                    </p>
+                </div>
+            </section>
+
+            <div class="flash peringatan" th:if="${#lists.isEmpty(pelangganList) or #lists.isEmpty(produkList)}">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <div>
+                    <strong>Data master belum lengkap</strong>
+                    Tambahkan minimal satu
+                    <a th:href="@{/penjualan/pelanggan}">pelanggan</a> dan satu
+                    <a th:href="@{/penjualan/produk}">produk</a> sebelum membuat faktur.
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <span class="section-kicker">JURNAL OTOMATIS</span>
+                        <h3>Jurnal yang akan dibuat</h3>
+                    </div>
+                </div>
+                <div class="card-body" style="font-size: 13.5px; color: var(--slate-700); line-height: 1.8;">
+                    <strong>Penjualan tunai:</strong> Kas (D) pada Penjualan (K) &mdash; lalu
+                    Harga Pokok Penjualan (D) pada Persediaan Barang Dagang (K).<br>
+                    <strong>Penjualan kredit:</strong> Piutang Usaha (D) pada Penjualan (K) &mdash; lalu
+                    baris harga pokok yang sama.
+                </div>
+            </div>
+
+            <form id="formFaktur" th:action="@{/penjualan/faktur/create}" th:object="${fakturForm}" method="post">
+
+                <section class="card" style="margin-top: 20px;">
+                    <div class="card-header">
+                        <div>
+                            <span class="section-kicker">IDENTITAS FAKTUR</span>
+                            <h3>Pelanggan dan tanggal</h3>
+                            <p>Nomor faktur dibuat otomatis saat disimpan.</p>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="tanggal">Tanggal <span class="wajib">*</span></label>
+                                <div class="field">
+                                    <i class="fa-regular fa-calendar"></i>
+                                    <input type="date" id="tanggal" th:field="*{tanggal}" required>
+                                </div>
+                                <p class="field-error" th:if="${#fields.hasErrors('tanggal')}"
+                                   th:errors="*{tanggal}"></p>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="pelangganId">Pelanggan <span class="wajib">*</span></label>
+                                <div class="field">
+                                    <i class="fa-solid fa-user"></i>
+                                    <select id="pelangganId" th:field="*{pelangganId}" required>
+                                        <option value="">Pilih pelanggan</option>
+                                        <option th:each="p : ${pelangganList}"
+                                                th:value="${p.id}" th:text="${p.label}">P01 — Toko A</option>
+                                    </select>
+                                </div>
+                                <p class="field-error" th:if="${#fields.hasErrors('pelangganId')}"
+                                   th:errors="*{pelangganId}"></p>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="caraBayar">Cara Bayar <span class="wajib">*</span></label>
+                                <div class="field">
+                                    <i class="fa-solid fa-money-bill"></i>
+                                    <select id="caraBayar" th:field="*{caraBayar}" required>
+                                        <option th:each="c : ${caraBayarList}"
+                                                th:value="${c}" th:text="${c.label}">Tunai</option>
+                                    </select>
+                                </div>
+                                <p class="field-help">
+                                    Tunai mendebit Kas, kredit mendebit Piutang Usaha.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card" style="margin-top: 20px;">
+                    <div class="card-header">
+                        <div>
+                            <span class="section-kicker">BARANG</span>
+                            <h3>Barang yang dijual</h3>
+                            <p>Stok dan harga pokok diambil dari data produk saat faktur dibuat.</p>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="baris-jurnal">
+                            <div class="baris-head" style="grid-template-columns: 1fr 130px 170px 44px;">
+                                <span>Produk</span>
+                                <span>Kuantitas</span>
+                                <span class="num">Harga Jual</span>
+                                <span></span>
+                            </div>
+
+                            <div th:each="item, s : *{items}" class="baris-item" data-item>
+                                <div class="field">
+                                    <i class="fa-solid fa-box"></i>
+                                    <select data-produk th:field="*{items[__${s.index}__].produkId}"
+                                            th:attr="aria-label='Produk baris ' + ${s.count}">
+                                        <option value="">Pilih produk</option>
+                                        <option th:each="p : ${produkList}"
+                                                th:value="${p.id}"
+                                                th:attr="data-harga=${p.hargaJual}"
+                                                th:text="${p.label} + ' (stok ' + ${p.stok} + ')'">B01 — Barang</option>
+                                    </select>
+                                </div>
+
+                                <div class="field num">
+                                    <input type="number" data-qty min="1" step="1" placeholder="0"
+                                           th:field="*{items[__${s.index}__].kuantitas}"
+                                           th:attr="aria-label='Kuantitas baris ' + ${s.count}">
+                                </div>
+
+                                <div class="field num">
+                                    <span class="prefix">Rp</span>
+                                    <input type="text" readonly value="otomatis"
+                                           style="color: var(--slate-500);" tabindex="-1" aria-hidden="true">
+                                </div>
+
+                                <span></span>
+                            </div>
+                        </div>
+
+                        <div class="ringkas-saldo" style="margin-top: 18px; grid-template-columns: 1fr;">
+                            <div>
+                                <span>Total Faktur</span>
+                                <strong id="totalFaktur">Rp0</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-footer">
+                        <div class="btn-row" style="justify-content: space-between;">
+                            <a th:href="@{/penjualan/faktur}" class="btn btn-ghost">
+                                <i class="fa-solid fa-arrow-left"></i> Batal
+                            </a>
+                            <button type="submit" class="btn btn-primary"
+                                    th:disabled="${#lists.isEmpty(pelangganList) or #lists.isEmpty(produkList)}">
+                                <i class="fa-regular fa-floppy-disk"></i> Simpan &amp; Jurnal Otomatis
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </form>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: skrip}"></div>
+</body>
+</html>

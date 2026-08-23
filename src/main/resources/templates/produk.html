@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: kepala('Produk')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('produk')}"></aside>
+
+    <div class="page-shell">
+        <header th:replace="~{fragments/layout :: topbar('Siklus Penjualan', 'Produk')}"></header>
+
+        <main class="main-content">
+            <nav class="breadcrumb">
+                <a th:href="@{/dashboard}">Dashboard</a>
+                <i class="fa-solid fa-chevron-right"></i>
+                <span>Produk</span>
+            </nav>
+
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="page-heading">
+                <div>
+                    <span class="page-badge"><i class="fa-solid fa-box"></i> DATA MASTER</span>
+                    <h2>Produk</h2>
+                    <p>
+                        Harga pokok disimpan terpisah dari harga jual, karena setiap penjualan
+                        menimbulkan dua pengakuan sekaligus: pendapatan sebesar harga jual, dan
+                        harga pokok penjualan sebesar harga pokok.
+                    </p>
+                </div>
+            </section>
+
+            <div class="grid-sidebar">
+                <section class="card">
+                    <div class="card-header">
+                        <div>
+                            <span class="section-kicker">BARU</span>
+                            <h3>Tambah produk</h3>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/penjualan/produk}" th:object="${produk}" method="post"
+                              style="display: flex; flex-direction: column; gap: 15px;">
+
+                            <div class="form-group">
+                                <label for="kode">Kode <span class="wajib">*</span></label>
+                                <div class="field">
+                                    <i class="fa-solid fa-hashtag"></i>
+                                    <input type="text" id="kode" th:field="*{kode}" maxlength="20"
+                                           required placeholder="Contoh: BRG-001">
+                                </div>
+                                <p class="field-error" th:if="${#fields.hasErrors('kode')}" th:errors="*{kode}"></p>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="nama">Nama <span class="wajib">*</span></label>
+                                <div class="field">
+                                    <i class="fa-solid fa-tag"></i>
+                                    <input type="text" id="nama" th:field="*{nama}" maxlength="100" required>
+                                </div>
+                                <p class="field-error" th:if="${#fields.hasErrors('nama')}" th:errors="*{nama}"></p>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="satuan">Satuan</label>
+                                <div class="field">
+                                    <i class="fa-solid fa-ruler"></i>
+                                    <input type="text" id="satuan" th:field="*{satuan}" maxlength="20"
+                                           placeholder="pcs">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="hargaJual">Harga Jual <span class="wajib">*</span></label>
+                                <div class="field num">
+                                    <span class="prefix">Rp</span>
+                                    <input type="number" id="hargaJual" th:field="*{hargaJual}"
+                                           step="0.01" min="0.01" required placeholder="0">
+                                </div>
+                                <p class="field-error" th:if="${#fields.hasErrors('hargaJual')}"
+                                   th:errors="*{hargaJual}"></p>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="hargaPokok">Harga Pokok <span class="wajib">*</span></label>
+                                <div class="field num">
+                                    <span class="prefix">Rp</span>
+                                    <input type="number" id="hargaPokok" th:field="*{hargaPokok}"
+                                           step="0.01" min="0" required placeholder="0">
+                                </div>
+                                <p class="field-help">Dasar pengakuan Harga Pokok Penjualan.</p>
+                                <p class="field-error" th:if="${#fields.hasErrors('hargaPokok')}"
+                                   th:errors="*{hargaPokok}"></p>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="stok">Stok Awal <span class="wajib">*</span></label>
+                                <div class="field num">
+                                    <input type="number" id="stok" th:field="*{stok}" min="0" step="1" required>
+                                </div>
+                                <p class="field-error" th:if="${#fields.hasErrors('stok')}" th:errors="*{stok}"></p>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa-regular fa-floppy-disk"></i> Simpan Produk
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <div class="card-header">
+                        <div>
+                            <span class="section-kicker">DAFTAR</span>
+                            <h3 th:text="${#lists.size(produkList)} + ' produk'">0 produk</h3>
+                        </div>
+                    </div>
+
+                    <div class="kosong" th:if="${#lists.isEmpty(produkList)}">
+                        <i class="fa-solid fa-box"></i>
+                        <h3>Belum ada produk</h3>
+                        <p>Tambahkan produk pertama lewat form di samping.</p>
+                    </div>
+
+                    <div class="table-wrap" th:unless="${#lists.isEmpty(produkList)}">
+                        <table class="data">
+                            <thead>
+                            <tr>
+                                <th scope="col">Kode</th>
+                                <th scope="col">Nama</th>
+                                <th scope="col" class="num">Harga Jual</th>
+                                <th scope="col" class="num">Harga Pokok</th>
+                                <th scope="col" class="num">Margin</th>
+                                <th scope="col" class="num">Stok</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="p : ${produkList}">
+                                <td class="kode" th:text="${p.kode}">BRG-001</td>
+                                <td>
+                                    <strong th:text="${p.nama}">Barang</strong>
+                                    <span style="color: var(--slate-500);" th:text="' / ' + ${p.satuan}"> / pcs</span>
+                                </td>
+                                <td class="num"
+                                    th:text="${#numbers.formatDecimal(p.hargaJual, 1, 'POINT', 0, 'COMMA')}">0</td>
+                                <td class="num"
+                                    th:text="${#numbers.formatDecimal(p.hargaPokok, 1, 'POINT', 0, 'COMMA')}">0</td>
+                                <td class="num"
+                                    th:text="${#numbers.formatDecimal(p.hargaJual.subtract(p.hargaPokok), 1, 'POINT', 0, 'COMMA')}">0</td>
+                                <td class="num">
+                                    <span class="badge" th:classappend="${p.stok > 0} ? 'posted' : 'bahaya'"
+                                          th:text="${p.stok}">0</span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: skrip}"></div>
+</body>
+</html>

@@ -1,81 +1,197 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard</title>
-    <link rel="stylesheet" href="/css/dashboard.css">
-    <!-- Tambahkan ini di dalam tag <head> untuk Font Awesome -->
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
-
-</head>
+<head th:replace="~{fragments/layout :: kepala('Dashboard')}"></head>
 <body>
-    <!-- Header -->
-    <header class="header">
-        <div class="header-container">
-            <h1 class="logo">Dashboard</h1>
-            <div class="profile">
-                <i class="fas fa-user profile-icon"></i>
-                <div class="profile-info">
-                    <h3 class="name" th:text="${user.username}">Nama Pengguna</h3>
-                    <p class="email" th:text="${user.email}">email@example.com</p>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('dashboard')}"></aside>
+
+    <div class="page-shell">
+        <header th:replace="~{fragments/layout :: topbar('Sistem Informasi Akuntansi', 'Dashboard')}"></header>
+
+        <main class="main-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="page-heading">
+                <div>
+                    <span class="page-badge"><i class="fa-solid fa-gauge"></i>
+                        <span th:text="'PERIODE ' + ${#strings.toUpperCase(labelPeriode)}">PERIODE AGUSTUS 2026</span></span>
+                    <h2 th:text="'Halo, ' + ${user.username}">Halo</h2>
+                    <p>
+                        Ringkasan keadaan pembukuan periode terbaru, disusun berdasarkan apa yang
+                        perlu segera ditindaklanjuti.
+                    </p>
                 </div>
-                <form action="/logout" method="post">
-                    <button type="submit" class="logout-btn">Logout</button>
-                </form>
+                <div class="btn-row">
+                    <a th:href="@{/jurnal/create}" class="btn btn-primary">
+                        <i class="fa-solid fa-plus"></i> Catat Transaksi
+                    </a>
+                    <a th:href="@{/penjualan/faktur/create}" class="btn btn-secondary">
+                        <i class="fa-solid fa-file-invoice"></i> Buat Faktur
+                    </a>
+                </div>
+            </section>
+
+            <!-- ------------------------------------------------ yang perlu ditindak -->
+            <div class="flash peringatan" th:if="${jumlahDraft > 0}">
+                <i class="fa-solid fa-clock"></i>
+                <div>
+                    <strong th:text="${jumlahDraft} + ' jurnal menunggu diposting'">Draft</strong>
+                    Jurnal draft belum masuk ke buku besar maupun laporan.
+                    <a th:href="@{'/jurnal-umum/' + ${tahun} + '/' + ${bulan}}">Lihat jurnal periode ini</a>
+                </div>
             </div>
-        </div>
-    </header>
 
-    <!-- Sidebar -->
-    <nav class="sidebar">
-        <h2 class="menu-title">Menu</h2>
-        <ul class="menu-list">
-            <li class="menu-item"><a href="#" class="menu-link">Dashboard</a></li>
-            <li class="menu-item"><a th:href="@{/show-account/data-akun}" class="menu-link">Data Akun</a></li>
-            <li class="menu-item"><a th:href="@{/jurnal/show}" class="menu-link">Jurnal Umum</a></li>
-            <li class="menu-item"><a th:href="@{/buku-besar/show}" class="menu-link">Buku Besar</a></li>
-            <li class="menu-item"><a th:href="@{/neraca/show}" class="menu-link">Neraca Saldo</a></li>
-            <li class="menu-item"><a th:href="@{/jurnal/show}" class="menu-link">Laporan</a></li>
-        </ul>
-    </nav>
-
-    <!-- Konten Utama -->
-    <main class="main-content">
-        <section id="data-akun" class="section">
-            <h2 class="section-title">Data Akun</h2>
-
-            <div th:if="${#lists.isEmpty(accounts)}" class="empty-message">
-                <p>Data akun masih kosong.</p>
+            <div class="flash galat" th:unless="${neracaSaldo.seimbang}">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <div>
+                    <strong>Neraca saldo belum seimbang</strong>
+                    Selisih
+                    <span th:text="'Rp' + ${#numbers.formatDecimal(neracaSaldo.selisih.abs(), 1, 'POINT', 0, 'COMMA')}">Rp0</span>.
+                    <a th:href="@{'/neraca/' + ${tahun} + '/' + ${bulan}}">Periksa neraca saldo</a>
+                </div>
             </div>
-            
-            <div th:unless="${#lists.isEmpty(accounts)}">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th class="table-header">No.</th>
-                        <th class="table-header">No. Reff</th>
-                        <th class="table-header">Nama Reff</th>
-                        <th class="table-header">Keterangan Reff</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="account, iterStat : ${accounts}">
-                        <td class="table-data" th:text="${iterStat.index + 1}"></td>
-                        <td class="table-data" th:text="${account.noReff}"></td>
-                        <td class="table-data" th:text="${account.namaReff}"></td>
-                        <td class="table-data" th:text="${account.keterangan}"></td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-        </section>
-    </main>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <p class="copyright">&copy; 2023 Fajar Rafsan. SIA</p>
-    </footer>
+            <div class="flash peringatan" th:if="${neracaSaldo.adaAnomali}">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <div>
+                    <strong th:text="${#lists.size(neracaSaldo.anomali)} + ' akun bersaldo tidak wajar'">Anomali</strong>
+                    Ada akun yang saldonya berlawanan dengan saldo normalnya — biasanya pertanda
+                    jurnal salah sisi.
+                    <a th:href="@{'/neraca/' + ${tahun} + '/' + ${bulan}}">Lihat detailnya</a>
+                </div>
+            </div>
 
+            <!-- ---------------------------------------------------------- ringkasan -->
+            <div class="card-grid">
+                <div class="stat" th:classappend="${labaRugi.laba} ? 'good' : 'bad'">
+                    <span class="stat-label" th:text="${labaRugi.istilahHasil}">Laba Bersih</span>
+                    <strong class="stat-value"
+                            th:text="'Rp' + ${#numbers.formatDecimal(labaRugi.labaBersih.abs(), 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
+                    <span class="stat-note" th:text="'Periode ' + ${labelPeriode}">Periode</span>
+                </div>
+
+                <div class="stat info">
+                    <span class="stat-label">Total Pendapatan</span>
+                    <strong class="stat-value"
+                            th:text="'Rp' + ${#numbers.formatDecimal(labaRugi.totalPendapatan, 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
+                    <span class="stat-note">Mutasi periode berjalan.</span>
+                </div>
+
+                <div class="stat warn">
+                    <span class="stat-label">Total Beban</span>
+                    <strong class="stat-value"
+                            th:text="'Rp' + ${#numbers.formatDecimal(labaRugi.totalBeban, 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
+                    <span class="stat-note">Mutasi periode berjalan.</span>
+                </div>
+
+                <div class="stat" th:classappend="${neracaSaldo.seimbang} ? 'good' : 'bad'">
+                    <span class="stat-label">Neraca Saldo</span>
+                    <strong class="stat-value"
+                            th:text="${neracaSaldo.seimbang} ? 'Seimbang' : 'Timpang'">Seimbang</strong>
+                    <span class="stat-note"
+                          th:text="'Debit dan kredit Rp' + ${#numbers.formatDecimal(neracaSaldo.totalDebit, 1, 'POINT', 0, 'COMMA')}">Total</span>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <!-- ---------------------------------------------- langkah siklus -->
+                <section class="card">
+                    <div class="card-header">
+                        <div>
+                            <span class="section-kicker">SIKLUS AKUNTANSI</span>
+                            <h3>Langkah periode ini</h3>
+                            <p th:text="${labelPeriode}">Agustus 2026</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="daftar-akun">
+                            <a th:href="@{/show-account/data-akun}">
+                                <span><strong>1.</strong> Bagan Akun</span>
+                                <span th:text="${jumlahAkunAktif} + ' aktif'">0 aktif</span>
+                            </a>
+                            <a th:href="@{'/jurnal-umum/' + ${tahun} + '/' + ${bulan}}">
+                                <span><strong>2.</strong> Jurnal</span>
+                                <span class="badge draft" th:if="${jumlahDraft > 0}"
+                                      th:text="${jumlahDraft} + ' draft'">draft</span>
+                                <span th:unless="${jumlahDraft > 0}">Semua diposting</span>
+                            </a>
+                            <a th:href="@{'/buku-besar/' + ${tahun} + '/' + ${bulan}}">
+                                <span><strong>3.</strong> Buku Besar</span>
+                                <span><i class="fa-solid fa-arrow-right"></i></span>
+                            </a>
+                            <a th:href="@{'/neraca/' + ${tahun} + '/' + ${bulan}}">
+                                <span><strong>4.</strong> Neraca Saldo</span>
+                                <span class="badge" th:classappend="${neracaSaldo.seimbang} ? 'posted' : 'bahaya'"
+                                      th:text="${neracaSaldo.seimbang} ? 'Seimbang' : 'Timpang'">Seimbang</span>
+                            </a>
+                            <a th:href="@{'/jurnal/create'(tipe='PENYESUAIAN')}">
+                                <span><strong>5.</strong> Jurnal Penyesuaian</span>
+                                <span><i class="fa-solid fa-plus"></i></span>
+                            </a>
+                            <a th:href="@{'/neraca/' + ${tahun} + '/' + ${bulan}(tahap='setelah-penyesuaian')}">
+                                <span><strong>6.</strong> Neraca Saldo Disesuaikan</span>
+                                <span><i class="fa-solid fa-arrow-right"></i></span>
+                            </a>
+                            <a th:href="@{'/laporan/laba-rugi/' + ${tahun} + '/' + ${bulan}}">
+                                <span><strong>7.</strong> Laporan Keuangan</span>
+                                <span><i class="fa-solid fa-arrow-right"></i></span>
+                            </a>
+                            <a th:href="@{'/periode/' + ${tahun} + '/' + ${bulan}}">
+                                <span><strong>8.</strong> Jurnal Penutup</span>
+                                <span><i class="fa-solid fa-lock"></i></span>
+                            </a>
+                            <a th:href="@{'/neraca/' + ${tahun} + '/' + ${bulan}(tahap='setelah-penutupan')}">
+                                <span><strong>9.</strong> Neraca Saldo Setelah Penutupan</span>
+                                <span><i class="fa-solid fa-arrow-right"></i></span>
+                            </a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- --------------------------------------------------- bagan akun -->
+                <section class="card">
+                    <div class="card-header">
+                        <div>
+                            <span class="section-kicker">BAGAN AKUN</span>
+                            <h3 th:text="${jumlahAkun} + ' akun terdaftar'">0 akun</h3>
+                        </div>
+                        <a th:href="@{/show-account/data-akun}" class="btn btn-secondary btn-sm">Kelola</a>
+                    </div>
+
+                    <div class="kosong" th:if="${#lists.isEmpty(accounts)}">
+                        <i class="fa-solid fa-wallet"></i>
+                        <h3>Belum ada akun</h3>
+                        <p>Bagan akun standar dibuat otomatis saat pendaftaran.</p>
+                    </div>
+
+                    <div class="table-wrap" th:unless="${#lists.isEmpty(accounts)}">
+                        <table class="data">
+                            <thead>
+                            <tr>
+                                <th scope="col">No.</th>
+                                <th scope="col">Nama Akun</th>
+                                <th scope="col">Tipe</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="a, s : ${accounts}" th:if="${s.index < 12}">
+                                <td class="kode" th:text="${a.noReff}">111</td>
+                                <td th:text="${a.namaReff}">Kas</td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${#strings.toLowerCase(a.tipeAkun.name())}"
+                                          th:text="${a.tipeAkun.label}">Aset</span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: skrip}"></div>
 </body>
 </html>

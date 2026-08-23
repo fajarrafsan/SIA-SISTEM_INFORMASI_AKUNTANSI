@@ -1,0 +1,66 @@
+package com.projekan.akuntansi.dto;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.format.annotation.DateTimeFormat;
+
+import com.projekan.akuntansi.models.CaraBayar;
+
+import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+/** Data faktur penjualan yang dikirim dari form. */
+@Getter
+@Setter
+public class FakturForm {
+
+    @NotNull(message = "Tanggal faktur tidak boleh kosong.")
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDate tanggal;
+
+    @NotNull(message = "Pelanggan harus dipilih.")
+    private Long pelangganId;
+
+    @NotNull(message = "Cara bayar harus dipilih.")
+    private CaraBayar caraBayar = CaraBayar.TUNAI;
+
+    private List<ItemForm> items = new ArrayList<>();
+
+    public FakturForm() {
+        for (int i = 0; i < 5; i++) {
+            items.add(new ItemForm());
+        }
+    }
+
+    public List<ItemForm> getItemsTerisi() {
+        List<ItemForm> hasil = new ArrayList<>();
+        for (ItemForm item : items) {
+            if (!item.isKosong()) {
+                hasil.add(item);
+            }
+        }
+        return hasil;
+    }
+
+    /** Satu baris barang pada form faktur. */
+    @Getter
+    @Setter
+    @NoArgsConstructor
+    public static class ItemForm {
+
+        private Long produkId;
+        private Integer kuantitas;
+
+        public boolean isKosong() {
+            return produkId == null && (kuantitas == null || kuantitas <= 0);
+        }
+
+        public boolean isTidakLengkap() {
+            return !isKosong() && (produkId == null || kuantitas == null || kuantitas <= 0);
+        }
+    }
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  Daftar periode yang bisa dibuka.
+
+  Empat halaman — jurnal, buku besar, neraca saldo, dan laporan — sama-sama
+  dimulai dengan memilih periode. Sebelumnya keempatnya menyusun daftar ini
+  sendiri-sendiri dengan kode yang identik.
+-->
+<div th:fragment="daftar(basePath, keterangan)" th:remove="tag">
+
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <span class="section-kicker">ARSIP PERIODE</span>
+                <h3>Pilih periode</h3>
+                <p th:text="${keterangan}">Buka periode untuk melihat rinciannya.</p>
+            </div>
+            <a th:href="@{/jurnal/create}" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-plus"></i> Catat Transaksi
+            </a>
+        </div>
+
+        <div class="kosong" th:if="${#lists.isEmpty(daftarPeriode)}">
+            <i class="fa-solid fa-book-open"></i>
+            <h3>Belum ada jurnal</h3>
+            <p>Periode akan muncul di sini setelah transaksi pertama dicatat.</p>
+            <a th:href="@{/jurnal/create}" class="btn btn-primary">
+                <i class="fa-solid fa-plus"></i> Catat Transaksi Pertama
+            </a>
+        </div>
+
+        <div class="table-wrap" th:unless="${#lists.isEmpty(daftarPeriode)}">
+            <table class="data">
+                <thead>
+                <tr>
+                    <th scope="col">Periode</th>
+                    <th scope="col" class="num">Jumlah Jurnal</th>
+                    <th scope="col" class="center">Status</th>
+                    <th scope="col" class="num">Aksi</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${daftarPeriode}">
+                    <td>
+                        <strong th:text="${p.label}">Agustus 2026</strong>
+                    </td>
+                    <td class="num" th:text="${p.jumlahJurnal}">0</td>
+                    <td class="center">
+                        <span class="badge tertutup" th:if="${p.tertutup}">
+                            <i class="fa-solid fa-lock"></i> Tertutup
+                        </span>
+                        <span class="badge posted" th:unless="${p.tertutup}">Terbuka</span>
+                    </td>
+                    <td class="num">
+                        <a class="btn btn-secondary btn-sm"
+                           th:href="@{${basePath} + '/' + ${p.tahun} + '/' + ${p.bulan}}">
+                            Buka <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+
+</body>
+</html>

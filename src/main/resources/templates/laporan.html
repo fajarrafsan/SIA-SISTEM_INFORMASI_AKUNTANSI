@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: kepala('Laporan Keuangan')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('laporan')}"></aside>
+
+    <div class="page-shell">
+        <header th:replace="~{fragments/layout :: topbar('Siklus Akuntansi — Tahap 7', 'Laporan Keuangan')}"></header>
+
+        <main class="main-content">
+            <nav class="breadcrumb">
+                <a th:href="@{/dashboard}">Dashboard</a>
+                <i class="fa-solid fa-chevron-right"></i>
+                <span>Laporan Keuangan</span>
+            </nav>
+
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="page-heading">
+                <div>
+                    <span class="page-badge"><i class="fa-solid fa-file-invoice-dollar"></i> TAHAP 7</span>
+                    <h2>Laporan Keuangan</h2>
+                    <p>
+                        Ketiga laporan saling terhubung: laba rugi menghasilkan laba periode, laporan
+                        perubahan modal memindahkannya ke ekuitas, dan neraca menunjukkan posisinya.
+                    </p>
+                </div>
+            </section>
+
+            <div class="card-grid">
+                <article class="card">
+                    <div class="card-body">
+                        <span class="section-kicker">LAPORAN 1</span>
+                        <h3>Laba Rugi</h3>
+                        <p style="color: var(--slate-500); font-size: 13.5px; margin: 6px 0 14px;">
+                            Pendapatan dikurangi beban selama satu periode. Disajikan bertingkat,
+                            bukan dalam kolom debit-kredit.
+                        </p>
+                        <a class="btn btn-secondary btn-sm"
+                           th:href="@{'/laporan/laba-rugi/' + ${tahunBawaan} + '/' + ${bulanBawaan}}">
+                            Buka periode terbaru <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </article>
+
+                <article class="card">
+                    <div class="card-body">
+                        <span class="section-kicker">LAPORAN 2</span>
+                        <h3>Perubahan Modal</h3>
+                        <p style="color: var(--slate-500); font-size: 13.5px; margin: 6px 0 14px;">
+                            Modal awal ditambah laba bersih dikurangi prive. Laporan inilah yang
+                            menyambungkan laba rugi dengan neraca.
+                        </p>
+                        <a class="btn btn-secondary btn-sm"
+                           th:href="@{'/laporan/perubahan-modal/' + ${tahunBawaan} + '/' + ${bulanBawaan}}">
+                            Buka periode terbaru <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </article>
+
+                <article class="card">
+                    <div class="card-body">
+                        <span class="section-kicker">LAPORAN 3</span>
+                        <h3>Neraca</h3>
+                        <p style="color: var(--slate-500); font-size: 13.5px; margin: 6px 0 14px;">
+                            Posisi aset, kewajiban, dan ekuitas per akhir periode. Aset harus sama
+                            dengan kewajiban ditambah ekuitas.
+                        </p>
+                        <a class="btn btn-secondary btn-sm"
+                           th:href="@{'/laporan/neraca/' + ${tahunBawaan} + '/' + ${bulanBawaan}}">
+                            Buka periode terbaru <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </article>
+            </div>
+
+            <div th:replace="~{fragments/periode-picker :: daftar('/laporan/laba-rugi', 'Atau pilih periode lain untuk laporan laba rugi.')}"></div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: skrip}"></div>
+</body>
+</html>

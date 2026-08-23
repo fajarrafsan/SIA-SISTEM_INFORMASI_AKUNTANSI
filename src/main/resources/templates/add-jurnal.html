@@ -1,128 +1,210 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Create Jurnal</title>
-    <link rel="stylesheet" href="/css/add-jurnal.css" />
-  </head>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: kepala('Catat Transaksi')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('jurnal')}"></aside>
 
-  <body class="bg-light">
-    <div class="container mt-5">
-      <div class="card shadow-lg">
-        <div class="card-header bg-primary text-white">
-          <h2 class="text-center mb-0">
-            <i class="fas fa-edit"></i> Create Jurnal
-          </h2>
-        </div>
-        <div class="card-body">
-          <form
-            th:action="@{/jurnal/create}"
-            th:object="${jurnal}"
-            method="post"
-          >
-            <!-- Input untuk Tanggal Jurnal -->
-            <div class="mb-3">
-              <div class="input-group">
-                <input
-                  type="date"
-                  th:field="*{tanggal}"
-                  class="form-control modern-date"
-                  id="tanggal"
-                  required
-                />
-                <span class="input-group-text"
-                  ><i class="bi bi-calendar3"></i
-                ></span>
-              </div>
+    <div class="page-shell">
+        <header th:replace="~{fragments/layout :: topbar('Siklus Akuntansi — Tahap 2', 'Catat Transaksi')}"></header>
+
+        <main class="main-content">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+                <a th:href="@{/dashboard}">Dashboard</a>
+                <i class="fa-solid fa-chevron-right"></i>
+                <a th:href="@{/jurnal/show}">Jurnal</a>
+                <i class="fa-solid fa-chevron-right"></i>
+                <span>Catat Transaksi</span>
+            </nav>
+
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="page-heading">
+                <div>
+                    <span class="page-badge"><i class="fa-solid fa-pen-to-square"></i> TRANSAKSI BARU</span>
+                    <h2>Catat satu transaksi utuh</h2>
+                    <p>
+                        Satu transaksi dicatat sekaligus dengan seluruh barisnya. Sistem menolak
+                        menyimpan bila total debit tidak sama persis dengan total kredit, sehingga
+                        pembukuan tidak pernah berisi jurnal yang timpang.
+                    </p>
+                </div>
+            </section>
+
+            <div class="flash peringatan" th:if="${#lists.isEmpty(accounts)}" role="alert">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <div>
+                    <strong>Belum ada akun aktif</strong>
+                    Tambahkan akun di halaman Bagan Akun sebelum mencatat transaksi.
+                    <a th:href="@{/show-account/data-akun}">Buka Bagan Akun</a>
+                </div>
             </div>
 
-            <!-- Dropdown untuk Account -->
-            <div class="mb-3">
-              <label for="account" class="form-label">Account:</label>
-              <select
-                name="accountId"
-                class="form-select"
-                id="account"
-                required
-              >
-                <option
-                  th:each="account : ${accounts}"
-                  th:value="${account.id}"
-                  th:text="${account.namaReff}"
-                >
-                  Pilih Account
-                </option>
-              </select>
-            </div>
+            <form id="formJurnal" th:action="@{/jurnal/create}" th:object="${jurnalForm}" method="post">
 
-            <!-- Input untuk Jenis Saldo -->
-            <div class="mb-3">
-              <label for="jenisSaldo" class="form-label">Jenis Saldo:</label>
-              <select
-                name="jenisSaldo"
-                class="form-select"
-                id="jenisSaldo"
-                required
-              >
-                <option
-                  th:each="jenis : ${jenisSaldo}"
-                  th:value="${jenis}"
-                  th:text="${jenis}"
-                >
-                  Pilih Jenis Saldo
-                </option>
-              </select>
-            </div>
+                <section class="card">
+                    <div class="card-header">
+                        <div>
+                            <span class="section-kicker">IDENTITAS TRANSAKSI</span>
+                            <h3>Keterangan dan tanggal</h3>
+                            <p>Nomor bukti dibuat otomatis saat jurnal disimpan.</p>
+                        </div>
+                    </div>
 
-            <!-- Input untuk Saldo -->
-            <!-- Input untuk Saldo -->
-            <div class="mb-3">
-              <label for="saldo" class="form-label">Saldo:</label>
-              <div class="input-group">
-                <input
-                  type="number"
-                  name="saldo"
-                  class="form-control modern-number"
-                  id="saldo"
-                  required
-                  min="1"
-                />
-                <span class="input-group-text">Rp</span>
-              </div>
-            </div>
+                    <div class="card-body">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="tanggal">Tanggal <span class="wajib">*</span></label>
+                                <div class="field">
+                                    <i class="fa-regular fa-calendar"></i>
+                                    <input type="date" id="tanggal" th:field="*{tanggal}" required>
+                                </div>
+                                <p class="field-error" th:if="${#fields.hasErrors('tanggal')}"
+                                   th:errors="*{tanggal}"></p>
+                            </div>
 
-            <!-- Tombol Kembali, Reset, dan Submit -->
-            <div class="d-flex justify-content-between">
-              <a th:href="@{/jurnal/show}" class="btn btn-secondary">
-                <i class="fas fa-arrow-left"></i> Kembali
-              </a>
-              <button type="reset" class="btn btn-secondary">
-                <i class="fas fa-undo"></i> Reset
-              </button>
-              <button type="submit" class="btn btn-primary">
-                <i class="fas fa-save"></i> Submit
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
+                            <div class="form-group">
+                                <label for="tipe">Jenis Jurnal <span class="wajib">*</span></label>
+                                <div class="field">
+                                    <i class="fa-solid fa-layer-group"></i>
+                                    <select id="tipe" th:field="*{tipe}" required>
+                                        <option th:each="t : ${tipeJurnalList}"
+                                                th:value="${t}" th:text="${t.label}">Jurnal Umum</option>
+                                    </select>
+                                </div>
+                                <p class="field-help">
+                                    Pilih Jurnal Penyesuaian untuk penyesuaian akhir periode.
+                                </p>
+                            </div>
+
+                            <div class="form-group full">
+                                <label for="keterangan">Keterangan transaksi <span class="wajib">*</span></label>
+                                <div class="field">
+                                    <i class="fa-regular fa-note-sticky"></i>
+                                    <input type="text" id="keterangan" th:field="*{keterangan}"
+                                           maxlength="200" required
+                                           placeholder="Contoh: Membayar beban listrik bulan Agustus">
+                                </div>
+                                <p class="field-help">
+                                    Keterangan inilah yang muncul di jurnal umum dan buku besar.
+                                </p>
+                                <p class="field-error" th:if="${#fields.hasErrors('keterangan')}"
+                                   th:errors="*{keterangan}"></p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card" style="margin-top: 20px;">
+                    <div class="card-header">
+                        <div>
+                            <span class="section-kicker">BARIS JURNAL</span>
+                            <h3>Akun yang terlibat</h3>
+                            <p>Minimal dua baris: satu di debit, satu di kredit.</p>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm" id="tambahBaris">
+                            <i class="fa-solid fa-plus"></i> Tambah Baris
+                        </button>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="baris-jurnal">
+                            <div class="baris-head">
+                                <span>Akun</span>
+                                <span>Posisi</span>
+                                <span class="num">Nominal (Rp)</span>
+                                <span></span>
+                            </div>
+
+                            <div id="wadahBaris">
+                                <div class="baris-item" data-baris th:each="b, s : *{baris}">
+                                    <div class="field">
+                                        <i class="fa-solid fa-wallet"></i>
+                                        <select th:field="*{baris[__${s.index}__].accountId}"
+                                                th:attr="aria-label='Akun baris ' + ${s.count}">
+                                            <option value="">Pilih akun</option>
+                                            <option th:each="a : ${accounts}"
+                                                    th:value="${a.id}"
+                                                    th:text="${a.label}">111 — Kas</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="field">
+                                        <select data-sisi th:field="*{baris[__${s.index}__].jenisSaldo}"
+                                                th:attr="aria-label='Posisi baris ' + ${s.count}">
+                                            <option value="">—</option>
+                                            <option th:each="j : ${jenisSaldoList}"
+                                                    th:value="${j}" th:text="${j}">DEBIT</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="field num">
+                                        <span class="prefix">Rp</span>
+                                        <input type="number" data-nominal step="0.01" min="0"
+                                               inputmode="decimal" placeholder="0"
+                                               th:field="*{baris[__${s.index}__].nominal}"
+                                               th:attr="aria-label='Nominal baris ' + ${s.count}">
+                                    </div>
+
+                                    <button type="button" class="hapus-baris" title="Kosongkan baris ini">
+                                        <i class="fa-regular fa-trash-can"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="ringkas-saldo" style="margin-top: 18px;">
+                            <div>
+                                <span>Total Debit</span>
+                                <strong id="totalDebit">Rp0</strong>
+                            </div>
+                            <div>
+                                <span>Total Kredit</span>
+                                <strong id="totalKredit">Rp0</strong>
+                            </div>
+                            <div>
+                                <span>Selisih</span>
+                                <strong id="selisih" class="timpang">Rp0</strong>
+                                <span class="badge bahaya" id="statusSeimbang"
+                                      style="align-self:flex-start;margin-top:4px;">Belum seimbang</span>
+                            </div>
+                        </div>
+
+                        <p class="field-help" style="margin-top: 12px;">
+                            Ringkasan di atas hanya bantuan pengisian. Keseimbangan tetap diperiksa
+                            ulang di server sebelum jurnal benar-benar disimpan.
+                        </p>
+                    </div>
+
+                    <div class="card-footer">
+                        <div class="btn-row" style="justify-content: space-between;">
+                            <a th:href="@{/jurnal/show}" class="btn btn-ghost">
+                                <i class="fa-solid fa-arrow-left"></i> Batal
+                            </a>
+                            <div class="btn-row">
+                                <button type="submit" name="aksi" value="simpan" class="btn btn-secondary"
+                                        th:disabled="${#lists.isEmpty(accounts)}">
+                                    <i class="fa-regular fa-floppy-disk"></i> Simpan sebagai Draft
+                                </button>
+                                <button type="submit" name="aksi" value="posting" class="btn btn-primary"
+                                        th:if="${adalahManajer}"
+                                        th:disabled="${#lists.isEmpty(accounts)}">
+                                    <i class="fa-solid fa-check-double"></i> Simpan &amp; Posting
+                                </button>
+                            </div>
+                        </div>
+                        <p class="field-help" style="margin-top: 10px;" th:unless="${adalahManajer}">
+                            Jurnal tersimpan sebagai draft dan belum memengaruhi laporan.
+                            Manajer Keuangan yang akan memostingnya — pemisahan ini disengaja,
+                            agar pihak yang mencatat bukan pihak yang mengesahkan.
+                        </p>
+                    </div>
+                </section>
+            </form>
+        </main>
     </div>
-    <div th:if="${successMessage}" class="alert alert-success">
-      <p th:text="${successMessage}"></p>
-  </div>
+</div>
 
-    <script th:if="${successMessage != null}">
-      document.addEventListener("DOMContentLoaded", function () {
-        const successMessage = /*[[${successMessage}]]*/ "";
-        if (successMessage) {
-          alert(successMessage);
-        }
-      });
-      const successMessage = /*[[${successMessage}]]*/ "Default message";
-      if (successMessage) {
-        alert(successMessage);
-      }
-    </script>
-  </body>
+<div th:replace="~{fragments/layout :: skrip}"></div>
+</body>
 </html>
