@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Laba Rugi</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f9fa;
+        }
+        .container {
+            max-width: 900px;
+            margin: 50px auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+        .title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .table th, .table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        .table th {
+            background-color: #007bff;
+            color: #fff;
+            text-align: center;
+        }
+        .total {
+            font-weight: bold;
+            background-color: #f1f1f1;
+        }
+        .center {
+            text-align: center;
+        }
+        .right {
+            text-align: right;
+        }
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        .buttons button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+        }
+        .btn-back {
+            background-color: #6c757d;
+            color: #fff;
+        }
+        .btn-back:hover {
+            background-color: #5a6268;
+        }
+        .btn-export {
+            background-color: #007bff;
+            color: #fff;
+        }
+        .btn-export:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h3 class="title">Laporan Laba Rugi</h3>
+        <p class="center">Periode Bulan: <span th:text="${bulan}"></span> Tahun: <span th:text="${tahun}"></span></p>
+
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Keterangan</th>
+                    <th>Debit (Rp)</th>
+                    <th>Kredit (Rp)</th>
+                </tr>
+            </thead>
+            <tbody>
+
+                <tr>
+                    <th colspan="3">Pendapatan</th>
+                </tr>
+            </tr>
+            <tr th:each="pendapatan : ${pendapatanList}">
+                <td th:text="${pendapatan.account.namaReff}"></td>
+                <td class="right"></td>
+                <td class="right" th:text="'Rp ' + ${#numbers.formatDecimal(pendapatan.saldo, 0, 0)}"></td>
+            </tr>
+
+            <tr>
+                <th colspan="3">Beban</th>
+            </tr>
+            <tr th:each="beban : ${bebanBeban}">
+                <td th:text="${beban.account.namaReff}"></td>
+                <td class="right" th:text="'Rp ' + ${#numbers.formatDecimal(beban.saldo, 0, 0)}"></td>
+                <td class="right"></td>
+            </tr>
+
+                <tr class="total">
+                    <td>Total Beban</td>
+                    <td class="right" th:text="'Rp ' + ${totalBeban}"></td>
+                    <td class="right"></td>
+                </tr>
+                <tr class="total">
+                    <td>Laba / Rugi</td>
+                    <td class="right"></td>
+                    <td class="right" th:text="'Rp ' + ${labaRugi}"></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="buttons">
+            <button class="btn-back" onclick="window.history.back()">Kembali</button>
+            <button class="btn-export" onclick="exportToPDF()">Ekspor ke PDF</button>
+        </div>
+    </div>
+
+    <script>
+        function formatNumber(num) {
+            return num.toString().padStart(7, '0').replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        // Mengambil semua elemen dengan kelas 'formatted-number' dan memformat angkanya
+        document.querySelectorAll('.formatted-number').forEach(function(element) {
+            const value = parseFloat(element.innerText.replace(/[^0-9.-]+/g,""));
+            if (!isNaN(value)) {
+                element.innerText = 'Rp ' + formatNumber(value);
+            }
+        });
+        // Fungsi untuk ekspor ke PDF
+        function exportToPDF() {
+            alert("Fitur ekspor ke PDF belum diimplementasikan!");
+            // Integrasikan library ekspor seperti jsPDF untuk PDF
+        }
+    </script>
+</body>
+</html>

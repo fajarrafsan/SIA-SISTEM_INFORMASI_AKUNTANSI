@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Jurnal</title>
+    <link rel="stylesheet" href="/css/add-jurnal.css" />
+  </head>
+
+  <body class="bg-light">
+    <div class="container mt-5">
+      <div class="card shadow-lg">
+        <div class="card-header bg-primary text-white">
+          <h2 class="text-center mb-0">
+            <i class="fas fa-edit"></i> Create Jurnal
+          </h2>
+        </div>
+        <div class="card-body">
+          <form
+            th:action="@{/jurnal/create}"
+            th:object="${jurnal}"
+            method="post"
+          >
+            <!-- Input untuk Tanggal Jurnal -->
+            <div class="mb-3">
+              <div class="input-group">
+                <input
+                  type="date"
+                  th:field="*{tanggal}"
+                  class="form-control modern-date"
+                  id="tanggal"
+                  required
+                />
+                <span class="input-group-text"
+                  ><i class="bi bi-calendar3"></i
+                ></span>
+              </div>
+            </div>
+
+            <!-- Dropdown untuk Account -->
+            <div class="mb-3">
+              <label for="account" class="form-label">Account:</label>
+              <select
+                name="accountId"
+                class="form-select"
+                id="account"
+                required
+              >
+                <option
+                  th:each="account : ${accounts}"
+                  th:value="${account.id}"
+                  th:text="${account.namaReff}"
+                >
+                  Pilih Account
+                </option>
+              </select>
+            </div>
+
+            <!-- Input untuk Jenis Saldo -->
+            <div class="mb-3">
+              <label for="jenisSaldo" class="form-label">Jenis Saldo:</label>
+              <select
+                name="jenisSaldo"
+                class="form-select"
+                id="jenisSaldo"
+                required
+              >
+                <option
+                  th:each="jenis : ${jenisSaldo}"
+                  th:value="${jenis}"
+                  th:text="${jenis}"
+                >
+                  Pilih Jenis Saldo
+                </option>
+              </select>
+            </div>
+
+            <!-- Input untuk Saldo -->
+            <!-- Input untuk Saldo -->
+            <div class="mb-3">
+              <label for="saldo" class="form-label">Saldo:</label>
+              <div class="input-group">
+                <input
+                  type="number"
+                  name="saldo"
+                  class="form-control modern-number"
+                  id="saldo"
+                  required
+                  min="1"
+                />
+                <span class="input-group-text">Rp</span>
+              </div>
+            </div>
+
+            <!-- Tombol Kembali, Reset, dan Submit -->
+            <div class="d-flex justify-content-between">
+              <a th:href="@{/jurnal/show}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Kembali
+              </a>
+              <button type="reset" class="btn btn-secondary">
+                <i class="fas fa-undo"></i> Reset
+              </button>
+              <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> Submit
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div th:if="${successMessage}" class="alert alert-success">
+      <p th:text="${successMessage}"></p>
+  </div>
+
+    <script th:if="${successMessage != null}">
+      document.addEventListener("DOMContentLoaded", function () {
+        const successMessage = /*[[${successMessage}]]*/ "";
+        if (successMessage) {
+          alert(successMessage);
+        }
+      });
+      const successMessage = /*[[${successMessage}]]*/ "Default message";
+      if (successMessage) {
+        alert(successMessage);
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pilih Jenis Saldo</title>
+  <link rel="stylesheet" href="/css/buku-besar-detail.css" />
+</head>
+<body>
+  <div class="container">
+    <input type="hidden" id="bulan" th:value="${bulan}" />
+    <input type="hidden" id="tahun" th:value="${tahun}" />
+
+    <div class="wrapper">
+      <!-- Header Section -->
+      <div class="content">
+        <header class="header">
+          <h1>Pilih Jenis Saldo</h1>
+        </header>
+
+        <!-- Account Selection Section -->
+        <section class="account-selection">
+          <h3>Jenis Saldo Tersedia:</h3>
+          <div class="account-buttons" th:each="account : ${accounts}">
+            <button
+              class="type-button"
+              th:data-id="${account.id}"
+              th:data-type="${account.namaReff}"
+              th:text="${account.namaReff}"
+              th:onclick="|showDetails(${account.id})|">
+            </button>
+          </div>
+        </section>
+
+        <!-- Details Container -->
+        <section id="detail-container" class="details-container" style="display: none">
+          <h3>Detail untuk Jenis Saldo: <span id="current-type" class="current-type"></span></h3>
+          <table class="details-table">
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Jenis Saldo</th>
+                <th>Debit</th>
+                <th>Kredit</th>
+                <th>Saldo Debit</th>
+                <th>Saldo Kredit</th>
+              </tr>
+            </thead>
+            <tbody id="detail-table-body">
+              <!-- Data jurnal akan dimuat melalui JavaScript -->
+            </tbody>
+          </table>
+          <p id="totall" class="total-balance"></p>
+        </section>
+      </div>
+    </div>
+  </div>
+<script>
+  function showDetails(accountId, accountNoReff) {
+    let total = 0;
+    let total2 = 0;
+    let saldoDebit = 0; // Awal saldo debit
+    let saldoKredit = 0; // Awal saldo kredit
+    const bulannya = document.getElementById("bulan").value;
+    const tahunnya = document.getElementById("tahun").value;
+  
+    // Format angka dengan 3 digit ribuan
+    const formatNumber = (num) => {
+      return new Intl.NumberFormat('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(num);
+    };
+  
+    // Tampilkan container detail
+    document.getElementById("detail-container").style.display = "block";
+  
+    // Kirim permintaan untuk mendapatkan detail jurnal berdasarkan accountId, bulan, dan tahun
+    fetch(`/details?accountId=${accountId}&bulan=${bulannya}&tahun=${tahunnya}`)
+      .then((response) => response.json())
+      .then((data) => {
+        const tableBody = document.getElementById("detail-table-body");
+        tableBody.innerHTML = "";
+        console.log(accountId,bulannya,tahunnya);
+        if (data.length > 0) {
+          data.forEach((detail) => {
+            let row = "";
+            // Proses untuk menentukan total saldo berdasarkan jenis saldo
+            if (data[0].jenisSaldo == "KREDIT") {
+              if (detail.jenisSaldo === "KREDIT") {
+                total += detail.saldo;
+                saldoKredit = total; // Menambahkan ke saldo kredit
+                saldoDebit = 0;
+              } else {
+                total -= detail.saldo;
+                saldoDebit = total; // Menambahkan ke saldo debit
+                saldoKredit = 0;
+              }
+            } else {
+              if (detail.jenisSaldo === "KREDIT") {
+                total -= detail.saldo;
+                saldoDebit = 0; // Reset saldo debit karena sudah ada transaksi kredit
+                saldoKredit = total;
+              } else {
+                total += detail.saldo;
+                saldoDebit = total; // Menambahkan ke saldo debit
+                saldoKredit = 0;
+              }
+            }
+  
+            let formattedSaldoDebit = saldoDebit > 0 ? formatNumber(saldoDebit) : "-";
+            let formattedSaldoKredit = saldoKredit > 0 ? formatNumber(saldoKredit) : "-";
+  
+            // Format saldo dan total dengan angka yang telah diformat
+            const formattedTotal = formatNumber(total);
+            const formattedSaldo = formatNumber(detail.saldo);
+  
+            // Membuat baris tabel untuk setiap detail
+            row = `
+              <tr>
+                <td>${detail.tanggal}</td>
+                <td>${detail.jenisSaldo}</td>
+                <td>${detail.jenisSaldo === "DEBIT" ? formattedSaldo : "-"}</td>
+                <td>${detail.jenisSaldo === "KREDIT" ? formattedSaldo : "-"}</td>
+                <td>${formattedSaldoDebit}</td>
+                <td>${formattedSaldoKredit}</td>
+              </tr>
+            `;
+            tableBody.innerHTML += row;
+          });
+  
+          // Menampilkan total saldo yang telah diformat
+          document.getElementById("totall").textContent = "Total Saldo: " + formatNumber(total);
+          document.getElementById("current-type").textContent = data[0].namaAkun;
+        } else {
+          // Jika tidak ada data, tampilkan pesan
+          tableBody.innerHTML = "<tr><td colspan='6'>No details available</td></tr>";
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+      });
+  }
+</script>  
+</body>
+</html>

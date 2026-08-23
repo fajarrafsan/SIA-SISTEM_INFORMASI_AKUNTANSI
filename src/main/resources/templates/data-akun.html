@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Akun</title>
+    <link rel="stylesheet" href="/css/data-akun.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <h1 class="logo">Data Akun</h1>
+            <div class="profile">
+                <i class="fas fa-user profile-icon"></i>
+                <div class="profile-info">
+                    <h3 class="name" th:text="${user.username}">Nama Pengguna</h3>
+                    <p class="email" th:text="${user.email}">email@example.com</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <h2 class="menu-title">Menu</h2>
+        <ul class="menu-list">
+            <li class="menu-item"><a th:href="@{/dashboard}" class="menu-link">Dashboard</a></li>
+            <li class="menu-item"><a th:href="@{/show-account/data-akun}" class="menu-link">Data Akun</a></li>
+            <li class="menu-item"><a th:href="@{/jurnal/show}" class="menu-link">Jurnal Umum</a></li>
+            <li class="menu-item"><a th:href="@{/buku-besar/show}" class="menu-link">Buku Besar</a></li>
+            <li class="menu-item"><a th:href="@{/neraca/show}" class="menu-link">Neraca Saldo</a></li>
+            <li class="menu-item"><a th:href="@{/jurnal/show}" class="menu-link">Laporan</a></li>
+        </ul>
+    </nav>
+
+<!-- Konten Utama -->
+<main class="main-content">
+    <section id="data-akun" class="section">
+        <h2 class="section-title">Data Akun</h2>
+
+        <div th:if="${#lists.isEmpty(accounts)}" class="empty-message">
+            <p>Data akun masih kosong.</p>
+        </div>
+        
+        
+        <!-- Tombol Tambah Akun -->
+        <div class="button-container">
+            <button class="btn-add" onclick="openForm()">Tambah Akun</button>
+        </div>
+
+        <!-- Tabel Data Akun -->
+        <div th:unless="${#lists.isEmpty(accounts)}" class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th class="table-header">No.</th>
+                        <th class="table-header">No. Reff</th>
+                        <th class="table-header">Nama Reff</th>
+                        <th class="table-header">Keterangan Reff</th>
+                        <th class="table-header">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="akun, iterStat : ${accounts}">
+                        <td class="table-data" th:text="${iterStat.index + 1}"></td>
+                        <td class="table-data" th:text="${akun.noReff}"></td>
+                        <td class="table-data" th:text="${akun.namaReff}"></td>
+                        <td class="table-data" th:text="${akun.keterangan}"></td>
+                        <td class="table-data">
+                            <a class="btn-edit" th:attr="onclick='openFormEdit(' + ${akun.id} + ', &quot;' + ${akun.noReff} + '&quot;, &quot;' + ${akun.namaReff} + '&quot;, &quot;' + ${akun.keterangan} + '&quot;)'">Edit</a>
+                            <a class="btn-delete" th:href="@{/show-account/delete/{id}(id=${akun.id})}">Hapus</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+
+    <!-- Popup Form -->
+    <div id="popupForm" class="popup-form">
+        <div class="popup-content">
+            <span class="close-btn" onclick="closeForm()">&times;</span>
+            <h3 id="formTitle">Tambah Akun</h3>
+            <div th:if="${#lists.isEmpty(accounts)}" class="empty-message">
+                <p>Data akun masih kosong.</p>
+            </div>
+            
+            <form id="accountForm" th:action="@{'/show-account/add'}" th:object="${account}" method="post">
+                <input type="hidden" th:field="*{user.id}">
+                
+                <label for="noReff">No. Reff</label>
+                <input 
+                    type="text" 
+                    id="noReff" 
+                    name="noReff" 
+                    th:field="*{noReff}" 
+                    required 
+                    maxlength="10">
+                <p class="error" th:if="${#fields.hasErrors('noReff')}" th:errors="*{noReff}"></p>
+                
+                <label for="namaReff">Nama Reff</label>
+                <select name="namaReff" id="namaReff" th:field="*{namaReff}" required>
+                    <option value="" disabled selected>Pilih Nama Reff</option>
+                    <option value="Kas">Kas</option>
+                    <option value="Piutang">Piutang</option>
+                    <option value="Perlengkapan">Perlengkapan</option>
+                    <option value="Sewa Dibayar Dimuka">Sewa Dibayar Dimuka</option>
+                    <option value="Peralatan">Peralatan</option>
+                    <option value="Bangunan">Bangunan</option>
+                    <option value="Tanah">Tanah</option>
+                    <option value="Akumulasi Penyusutan Peralatan">Akumulasi Penyusutan Peralatan</option>
+                    <option value="Akumulasi Penyusutan Bangunan">Akumulasi Penyusutan Bangunan</option>
+                    <option value="Utang Usaha">Utang Usaha</option>
+                    <option value="Pendapatan Diterima Dimuka">Pendapatan Diterima Dimuka</option>
+                    <option value="Utang Beban">Utang Beban</option>
+                    <option value="Utang Bank">Utang Bank</option>
+                    <option value="Modal">Modal</option>
+                    <option value="Prive">Prive</option>
+                    <option value="Pendapatan Jasa">Pendapatan Jasa</option>
+                    <option value="Beban Gaji">Beban Gaji</option>
+                    <option value="Beban Perlengkapan">Beban Perlengkapan</option>
+                    <option value="Beban Listrik">Beban Listrik</option>
+                    <option value="Beban Sewa">Beban Sewa</option>
+                    <option value="Beban Promosi">Beban Promosi</option>
+                    <option value="Beban Penyusutan">Beban Penyusutan</option>
+                    <option value="Beban Lain Lain">Beban Lain Lain</option>
+                </select>
+                <p class="error" th:if="${#fields.hasErrors('namaReff')}" th:errors="*{namaReff}"></p>
+                
+                <label for="keteranganReff">Keterangan Reff</label>
+                <textarea 
+                    id="keteranganReff" 
+                    name="keterangan" 
+                    th:field="*{keterangan}" 
+                    required 
+                    maxlength="255"></textarea>
+                <p class="error" th:if="${#fields.hasErrors('keterangan')}" th:errors="*{keterangan}"></p>
+                
+                <button type="submit" class="btn-submit">Simpan</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openForm() {
+            document.getElementById('popupForm').style.display = 'flex';
+            document.getElementById('formTitle').innerText = 'Tambah Akun';
+            document.getElementById('accountForm').action = '/show-account/add';  
+            document.getElementById('noReff').value = '';
+            document.getElementById('namaReff').value = '';
+            document.getElementById('keteranganReff').value = '';
+        }
+
+        function openFormEdit(accountId, noReff, namaReff, keterangan) {
+            document.getElementById('popupForm').style.display = 'flex';
+            document.getElementById('formTitle').innerText = 'Edit Akun';
+            document.getElementById('accountForm').action = '/show-account/update/' + accountId; 
+            document.getElementById('noReff').value = noReff;
+            document.getElementById('namaReff').value = namaReff;
+            document.getElementById('keteranganReff').value = keterangan;
+        }
+
+        function closeForm() {
+            document.getElementById('popupForm').style.display = 'none';
+        }
+
+        // Automatically set noReff based on namaReff
+        const namaReff = document.getElementById('namaReff');
+        const noReff = document.getElementById('noReff');
+        namaReff.addEventListener("change", () => {
+            const mappings = {
+                "Kas": "111",
+                "Piutang": "112",
+                "Perlengkapan": "113",
+                "Sewa Dibayar Dimuka": "114",
+                "Peralatan": "115",
+                "Bangunan": "116",
+                "Tanah": "117",
+                "Akumulasi Penyusutan Peralatan": "118",
+                "Akumulasi Penyusutan Bangunan": "119",
+                "Utang Usaha": "221",
+                "Pendapatan Diterima Dimuka": "222",
+                "Utang Beban": "223",
+                "Utang Bank": "224",
+                "Modal": "331",
+                "Prive": "332",
+                "Pendapatan Jasa": "441",
+                "Beban gaji": "551",
+                "Beban Perlengkapan": "552",
+                "Beban Listrik": "553",
+                "Beban Sewa": "554",
+                "Beban Promosi": "555",
+                "Beban Penyusutan": "556",
+                "Beban Lain Lain": "557"
+            };
+            noReff.value = mappings[namaReff.value] || "";
+        });
+    </script>
+</body>
+</html>

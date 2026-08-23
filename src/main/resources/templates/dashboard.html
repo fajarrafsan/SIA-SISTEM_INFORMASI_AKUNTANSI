@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <!-- Tambahkan ini di dalam tag <head> untuk Font Awesome -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <h1 class="logo">Dashboard</h1>
+            <div class="profile">
+                <i class="fas fa-user profile-icon"></i>
+                <div class="profile-info">
+                    <h3 class="name" th:text="${user.username}">Nama Pengguna</h3>
+                    <p class="email" th:text="${user.email}">email@example.com</p>
+                </div>
+                <form action="/logout" method="post">
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <h2 class="menu-title">Menu</h2>
+        <ul class="menu-list">
+            <li class="menu-item"><a href="#" class="menu-link">Dashboard</a></li>
+            <li class="menu-item"><a th:href="@{/show-account/data-akun}" class="menu-link">Data Akun</a></li>
+            <li class="menu-item"><a th:href="@{/jurnal/show}" class="menu-link">Jurnal Umum</a></li>
+            <li class="menu-item"><a th:href="@{/buku-besar/show}" class="menu-link">Buku Besar</a></li>
+            <li class="menu-item"><a th:href="@{/neraca/show}" class="menu-link">Neraca Saldo</a></li>
+            <li class="menu-item"><a th:href="@{/jurnal/show}" class="menu-link">Laporan</a></li>
+        </ul>
+    </nav>
+
+    <!-- Konten Utama -->
+    <main class="main-content">
+        <section id="data-akun" class="section">
+            <h2 class="section-title">Data Akun</h2>
+
+            <div th:if="${#lists.isEmpty(accounts)}" class="empty-message">
+                <p>Data akun masih kosong.</p>
+            </div>
+            
+            <div th:unless="${#lists.isEmpty(accounts)}">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th class="table-header">No.</th>
+                        <th class="table-header">No. Reff</th>
+                        <th class="table-header">Nama Reff</th>
+                        <th class="table-header">Keterangan Reff</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="account, iterStat : ${accounts}">
+                        <td class="table-data" th:text="${iterStat.index + 1}"></td>
+                        <td class="table-data" th:text="${account.noReff}"></td>
+                        <td class="table-data" th:text="${account.namaReff}"></td>
+                        <td class="table-data" th:text="${account.keterangan}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p class="copyright">&copy; 2023 Fajar Rafsan. SIA</p>
+    </footer>
+
+</body>
+</html>

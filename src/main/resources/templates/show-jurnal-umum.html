@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <title>Jurnal Umum</title>
+    <style>
+      /* Body Styling */
+      body {
+        font-family: 'Arial', sans-serif;
+        background-color: #f1f8ff;
+        color: #333;
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      /* Container for content */
+      .container {
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        padding: 40px;
+        margin-top: 60px;
+        transition: all 0.3s ease;
+      }
+
+      /* Title */
+      h1 {
+        color: #007bff;
+        text-align: center;
+        font-size: 2.8rem;
+        margin-bottom: 40px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+      }
+
+      /* Table Styling */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 30px;
+      }
+
+      thead {
+        background-color: #007bff;
+        color: white;
+        font-size: 1.2rem;
+      }
+
+      th,
+      td {
+        padding: 15px;
+        text-align: center;
+        border: 1px solid #ddd;
+        font-size: 1rem;
+      }
+
+      tr:nth-child(even) {
+        background-color: #f9f9f9;
+      }
+
+      tr:hover {
+        background-color: #e6f7ff;
+        transform: scale(1.02);
+        transition: transform 0.3s ease;
+      }
+
+      .saldo-debit,
+      .saldo-kredit {
+        font-weight: bold;
+        color: #007bff;
+      }
+
+      .alert {
+        padding: 20px;
+        border-radius: 10px;
+        font-size: 1.2rem;
+        margin-top: 30px;
+      }
+
+      .alert-danger {
+        background-color: #f8d7da;
+        color: #721c24;
+        border-color: #f5c6cb;
+      }
+
+      .alert-success {
+        background-color: #d4edda;
+        color: #155724;
+        border-color: #c3e6cb;
+      }
+
+      /* Button Styling */
+      .btn {
+        font-size: 1.4rem;
+        padding: 12px 30px;
+        border-radius: 30px;
+        transition: background-color 0.3s ease, transform 0.2s ease;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        margin-top: 30px;
+        text-align: center;
+      }
+
+      .btn-primary {
+        background-color: #007bff;
+        border: none;
+        color: white;
+        box-shadow: 0 5px 15px rgba(0, 123, 255, 0.3);
+        width: 200px;
+      }
+
+      .btn-primary:hover {
+        background-color: #0056b3;
+        transform: scale(1.05);
+      }
+
+      .btn-primary:focus {
+        outline: none;
+        box-shadow: 0 0 0 0.25rem rgba(38, 143, 255, 0.5);
+      }
+
+      /* Layout for total row under debit and kredit */
+      .total-row {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 30px;
+        font-size: 1.1rem;
+      }
+
+      .total-item {
+        width: 48%;
+        text-align: center;
+        padding: 15px;
+        font-weight: bold;
+        color: #ffffff;
+        background-color: #007bff;
+        border-radius: 12px;
+        box-shadow: 0 5px 10px rgba(0, 123, 255, 0.2);
+      }
+
+      .total-item strong {
+        font-size: 1.2rem;
+      }
+
+      /* Responsive Design */
+      @media (max-width: 768px) {
+        .container {
+          padding: 20px;
+        }
+
+        h1 {
+          font-size: 2rem;
+        }
+
+        .btn {
+          font-size: 1.2rem;
+          padding: 10px 20px;
+          width: 100%;
+        }
+
+        table {
+          font-size: 0.9rem;
+        }
+
+        th,
+        td {
+          padding: 10px;
+        }
+
+        .total-row {
+          flex-direction: column;
+        }
+
+        .total-item {
+          width: 100%;
+          margin-bottom: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1 class="mb-4">
+        Jurnal Umum - <span th:text="${selectedBulan} + '/' + ${selectedTahun}"></span>
+      </h1>
+
+      <div th:if="${#lists.isEmpty(jurnals)}">
+        <p class="text-muted">Tidak ada data jurnal untuk bulan dan tahun ini.</p>
+      </div>
+
+      <div th:if="${!#lists.isEmpty(jurnals)}">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Nama Akun</th>
+              <th>Debit</th>
+              <th>Kredit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="jurnalUmum, stat : ${jurnalUmums}">
+              <td
+                th:text="${stat.index == 0 || (stat.index > 0 && jurnalUmum.jurnal.tanggal != jurnalUmums[stat.index - 1].jurnal.tanggal) ? jurnalUmum.jurnal.tanggal : ''}"
+              ></td>
+              <td th:text="${jurnalUmum.account.namaReff}"></td>
+              <td
+                th:utext="${jurnalUmum.jenisSaldo.name() == 'DEBIT' ? 'Rp.' + jurnalUmum.saldo : ''}"
+                class="saldo-debit"
+              ></td>
+              <td
+                th:utext="${jurnalUmum.jenisSaldo.name() == 'KREDIT' ? 'Rp.' + jurnalUmum.saldo : ''}"
+                class="saldo-kredit"
+              ></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="total-row">
+          <div class="total-item">
+            <strong>Total Debit:</strong> <span th:text="${totalDebit}"></span>
+          </div>
+          <div class="total-item">
+            <strong>Total Kredit:</strong> <span th:text="${totalKredit}"></span>
+          </div>
+        </div>
+
+        <div th:if="${!isBalanced}" class="alert alert-danger">
+          Jurnal tidak balance! Total Debit:
+          <span th:text="${totalDebit}"></span>, Total Kredit:
+          <span th:text="${totalKredit}"></span> .
+        </div>
+        <div th:if="${isBalanced}" class="alert alert-success">
+          Jurnal balance! Total Debit dan Kredit sama:
+          <span th:text="${totalDebit}"></span> .
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <a href="/jurnal/show" class="btn btn-primary">Kembali</a>
+      </div>
+    </div>
+    <script>
+      window.addEventListener("DOMContentLoaded", (event) => {
+        // Format saldo DEBIT
+        const debitElements = document.querySelectorAll(".saldo-debit");
+        debitElements.forEach((element) => {
+          let value = parseFloat(
+            element.textContent.replace("Rp.", "").replace(",", "")
+          );
+          if (!isNaN(value)) {
+            element.textContent = "Rp." + value.toLocaleString("id-ID");
+          }
+        });
+
+        // Format saldo KREDIT
+        const kreditElements = document.querySelectorAll(".saldo-kredit");
+        kreditElements.forEach((element) => {
+          let value = parseFloat(
+            element.textContent.replace("Rp.", "").replace(",", "")
+          );
+          if (!isNaN(value)) {
+            element.textContent = "Rp." + value.toLocaleString("id-ID");
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title>Login</title>
+        <link rel="stylesheet" href="/css/login.css">
+    </head>
+
+    <body>
+        <div class="login-container">
+            <h1 class="login-title">Login</h1>
+            <form id="login-form" class="form-container" th:action="@{/login}" method="post">
+                <div class="form-group">
+                    <label for="username" class="form-label">Username:</label>
+                    <input type="text" id="username" name="username" class="form-input" required />
+                </div>
+                <div class="form-group">
+                    <label for="password" class="form-label">Password:</label>
+                    <input type="password" id="password" name="password" class="form-input" required />
+                </div>
+                <button type="submit" class="submit-button">Login</button>
+            </form>
+    
+            <!-- Tambahan untuk Sign Up dan Lupa Password -->
+            <div class="extra-links">
+                <p>Belum punya akun? 
+                    <a href="/register" class="sign-up-link">Sign Up</a>
+                </p>
+                <p>
+                    <a href="/forgot-password" class="forgot-password-link">Lupa Password?</a>
+                </p>
+            </div>
+        </div>
+        <!-- <script src="/js/login.js"></script> -->
+    </body>
+    
+</html>

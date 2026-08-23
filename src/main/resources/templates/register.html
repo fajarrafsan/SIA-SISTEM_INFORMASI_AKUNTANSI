@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title>Register</title>
+        <link rel="stylesheet" href="/css/register.css">
+    </head>
+    <body>
+        <div class="register-container">
+            <h1 class="register-title">Create Your Account</h1>
+            <form id="register-form" class="form-container" th:action="@{/register}" th:object="${user}" method="post">
+                <div class="form-group">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" id="username" th:field="*{username}" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" id="email" th:field="*{email}" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" th:field="*{password}" class="form-input" required>
+                </div>
+                <button type="submit" class="submit-button">Register Now</button>
+                <p class="error-message" th:if="${error}" th:text="${error}"></p>
+            </form>
+            <div class="login-link-container">
+                <p>Already have an account? <a href="/login" class="sign-in-link">Sign In</a></p>
+            </div>
+        </div>
+    
+        <div class="extra-feature-container">
+            <h2 class="extra-feature-title">Discover New Features</h2>
+            <p class="extra-feature-description">Check out our latest updates and exciting features!</p>
+            <a href="/features" class="extra-feature-link">Learn More</a>
+        </div>
+        <p th:if="${error}" th:text="${error}"></p>
+    </body>
+</html>

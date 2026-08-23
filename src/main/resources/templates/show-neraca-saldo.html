@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <title>Neraca Saldo</title>
+  <link rel="stylesheet" href="/css/neraca-detail.css">
+  </head>
+
+  <body>
+    <div id="neraca-container">
+        <h1 id="neraca-title">Neraca Saldo</h1>
+        <table id="neraca-table">
+            <thead>
+                <tr>
+                    <th class="column-header no-akun">No Akun</th>
+                    <th class="column-header nama-akun">Nama Akun</th>
+                    <th class="column-header saldo-debit">Debit</th>
+                    <th class="column-header saldo-kredit">Kredit</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="dt : ${data}" class="data-row">
+                    <td class="data-cell no-akun" th:text="${dt.noReff}"></td>
+                    <td class="data-cell nama-akun" th:text="${dt.namaAkun}"></td>
+                    <td
+                        class="data-cell saldo-debit"
+                        th:utext="${dt.jenisSaldo == 'DEBIT' ? 'Rp. ' + dt.saldo : '-'}"
+                    ></td>
+                    <td
+                        class="data-cell saldo-kredit"
+                        th:utext="${dt.jenisSaldo == 'KREDIT' ? 'Rp. ' + dt.saldo : '-'}"
+                    ></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Total Row -->
+        <div id="total-row">
+            <h3 th:text="'Total Debit: Rp. ' + ${totalDebit}"></h3>
+            <h3 th:text="'Total Kredit: Rp. ' + ${totalKredit}"></h3>
+        </div>
+        <div id="balance-message" style="margin-top: 10px; font-size: 18px; font-weight: bold; color: #007bff;">
+            <p th:text="${balanceMessage}"></p>
+        </div>
+
+        <!-- Back Link -->
+        <div id="back-button-container">
+            <a href="javascript:history.back()" id="back-button">Kembali</a>
+        </div>
+    </div>
+</body>
+
