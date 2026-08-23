@@ -32,11 +32,14 @@
             <div class="grid-sidebar">
 
                 <!-- ------------------------------------------------------- form -->
-                <section class="card">
+                <section class="card kolom-form" id="form-akun" th:classappend="${modeEdit} ? 'sorot'">
                     <div class="card-header">
                         <div>
                             <span class="section-kicker" th:text="${modeEdit} ? 'UBAH AKUN' : 'AKUN BARU'">AKUN BARU</span>
                             <h3 th:text="${modeEdit} ? 'Ubah akun' : 'Tambah akun'">Tambah akun</h3>
+                            <p th:if="${modeEdit}" style="color: var(--slate-500); font-size: 13px;">
+                                Sedang mengubah <strong th:text="${account.label}">111 — Kas</strong>.
+                            </p>
                         </div>
                     </div>
 
@@ -152,7 +155,8 @@
                             </tr>
                             </thead>
                             <tbody>
-                            <tr th:each="a : ${accounts}">
+                            <tr th:each="a : ${accounts}"
+                                th:classappend="${idEdit != null and idEdit == a.id} ? 'baris-diubah'">
                                 <td class="kode" th:text="${a.noReff}">111</td>
                                 <td>
                                     <strong th:text="${a.namaReff}">Kas</strong>
@@ -176,8 +180,12 @@
                                 </td>
                                 <td class="num">
                                     <div class="btn-row" style="justify-content: flex-end;">
+                                        <!-- Tautan membawa anchor ke form supaya halaman langsung
+                                             melompat ke sana; tanpa itu form berubah di kolom kiri
+                                             tanpa terlihat dan tombol ini terasa tidak berfungsi. -->
                                         <a class="btn btn-ghost btn-sm"
-                                           th:href="@{'/show-account/edit/' + ${a.id}}" title="Ubah akun">
+                                           th:href="@{'/show-account/edit/' + ${a.id}} + '#form-akun'"
+                                           title="Ubah akun">
                                             <i class="fa-solid fa-pen"></i>
                                         </a>
 

@@ -578,3 +578,28 @@ table.data tr.saldo-awal td { background: var(--blue-100); font-style: italic; }
     .laporan-sheet, .card { border: 0; box-shadow: none; padding: 0; }
     .main-content { padding: 0; }
 }
+
+/* ======================================================== form kolom samping */
+
+/*
+ * Form pada halaman bagan akun menempel saat digulir. Daftar akun bisa sangat
+ * panjang, dan tanpa ini tombol ubah pada baris paling bawah akan mengisi form
+ * yang berada jauh di luar layar — perubahannya terjadi, tetapi tidak terlihat.
+ */
+.kolom-form { position: sticky; top: 20px; scroll-margin-top: 20px; }
+
+@media (max-width: 1000px) {
+    .kolom-form { position: static; }
+}
+
+/* Penanda bahwa form sedang dalam mode ubah, bukan tambah akun baru. */
+.card.sorot {
+    border-color: var(--blue-600);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* Baris yang sedang diubah, supaya jelas akun mana yang sedang dibuka. */
+tr.baris-diubah > td {
+    background: rgba(37, 99, 235, 0.07);
+    box-shadow: inset 3px 0 0 var(--blue-600);
+}

@@ -18,6 +18,7 @@ import com.projekan.akuntansi.models.FakturPenjualan;
 import com.projekan.akuntansi.models.Pelanggan;
 import com.projekan.akuntansi.models.Produk;
 import com.projekan.akuntansi.models.User;
+import com.projekan.akuntansi.services.JurnalService;
 import com.projekan.akuntansi.services.PenjualanService;
 import com.projekan.akuntansi.services.UserService;
 import com.projekan.akuntansi.util.Uang;
@@ -37,10 +38,13 @@ import jakarta.validation.Valid;
 public class PenjualanController {
 
     private final PenjualanService penjualanService;
+    private final JurnalService jurnalService;
     private final UserService userService;
 
-    public PenjualanController(PenjualanService penjualanService, UserService userService) {
+    public PenjualanController(PenjualanService penjualanService, JurnalService jurnalService,
+            UserService userService) {
         this.penjualanService = penjualanService;
+        this.jurnalService = jurnalService;
         this.userService = userService;
     }
 
@@ -81,10 +85,26 @@ public class PenjualanController {
         return "redirect:/penjualan/faktur/" + faktur.getId();
     }
 
+    /**
+     * Rincian faktur beserta jurnal yang dibangkitkannya.
+     *
+     * <p>
+     * Jurnalnya diambil terpisah lewat query yang sekaligus memuat baris dan
+     * akunnya. Query faktur tidak bisa dipakai untuk itu: JPA menolak memuat dua
+     * koleksi sekaligus dalam satu query, dan karena {@code open-in-view}
+     * dimatikan, koleksi yang belum dimuat tidak bisa lagi diambil saat halaman
+     * dirender.
+     */
     @GetMapping("/faktur/{id}")
     public String rincianFaktur(@PathVariable Long id, Model model) {
         User user = userService.penggunaSaatIni();
-        model.addAttribute("faktur", penjualanService.ambilFaktur(user, id));
+        FakturPenjualan faktur = penjualanService.ambilFaktur(user, id);
+
+        model.addAttribute("faktur", faktur);
+        if (faktur.isSudahDijurnal()) {
+            model.addAttribute("jurnalFaktur",
+                    jurnalService.ambilMilik(user, faktur.getJurnal().getId()));
+        }
         model.addAttribute("user", user);
         return "faktur-detail";
     }

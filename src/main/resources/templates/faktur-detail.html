@@ -94,14 +94,14 @@
                 </section>
 
                 <!-- ---------------------------------------------- jurnal otomatis -->
-                <section class="card" th:if="${faktur.sudahDijurnal}">
+                <section class="card" th:if="${jurnalFaktur != null}">
                     <div class="card-header">
                         <div>
                             <span class="section-kicker">DIBUAT OTOMATIS</span>
                             <h3>Jurnal dari faktur ini</h3>
                             <p>
-                                <span class="entri-nomor" th:text="${faktur.jurnal.noBukti}">JU-2026-08-0001</span>
-                                <span class="badge posted" th:if="${faktur.jurnal.posted}">Diposting</span>
+                                <span class="entri-nomor" th:text="${jurnalFaktur.noBukti}">JU-2026-08-0001</span>
+                                <span class="badge posted" th:if="${jurnalFaktur.posted}">Diposting</span>
                             </p>
                         </div>
                     </div>
@@ -116,7 +116,7 @@
                             </tr>
                             </thead>
                             <tbody>
-                            <tr th:each="b : ${faktur.jurnal.baris}" th:classappend="${b.kredit} ? 'indent'">
+                            <tr th:each="b : ${jurnalFaktur.baris}" th:classappend="${b.kredit} ? 'indent'">
                                 <td th:text="${b.account.namaReff}">Kas</td>
                                 <td class="kode" th:text="${b.account.noReff}">111</td>
                                 <td class="num"
@@ -127,16 +127,16 @@
                             <tr class="total">
                                 <td colspan="2">Total</td>
                                 <td class="num"
-                                    th:text="${#numbers.formatDecimal(faktur.jurnal.totalDebit, 1, 'POINT', 0, 'COMMA')}">0</td>
+                                    th:text="${#numbers.formatDecimal(jurnalFaktur.totalDebit, 1, 'POINT', 0, 'COMMA')}">0</td>
                                 <td class="num"
-                                    th:text="${#numbers.formatDecimal(faktur.jurnal.totalKredit, 1, 'POINT', 0, 'COMMA')}">0</td>
+                                    th:text="${#numbers.formatDecimal(jurnalFaktur.totalKredit, 1, 'POINT', 0, 'COMMA')}">0</td>
                             </tr>
                             </tbody>
                         </table>
                     </div>
                     <div class="card-footer">
                         <a class="btn btn-secondary btn-sm"
-                           th:href="@{'/jurnal-umum/' + ${faktur.jurnal.tanggal.year} + '/' + ${faktur.jurnal.tanggal.monthValue}}">
+                           th:href="@{'/jurnal-umum/' + ${jurnalFaktur.tanggal.year} + '/' + ${jurnalFaktur.tanggal.monthValue}}">
                             Lihat di Jurnal <i class="fa-solid fa-arrow-right"></i>
                         </a>
                     </div>
