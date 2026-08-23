@@ -37,7 +37,8 @@ public class securityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/register", "/login", "/css/**", "/js/**", "/favicon.ico").permitAll()
+                        .requestMatchers("/register", "/login", "/css/**", "/js/**", "/favicon.ico",
+                                "/favicon.svg", "/apple-touch-icon.png").permitAll()
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")
