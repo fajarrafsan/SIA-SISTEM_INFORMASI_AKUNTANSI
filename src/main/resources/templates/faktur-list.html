@@ -1,7 +1,12 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: kepala('Faktur Penjualan')}"></head>
-<body>
+<body class="halaman-faktur tema-gelap">
+    <!-- Gerbang animasi: pasang sebelum konten agar elemen bergerak tidak
+         berkedip saat halaman masih dimuat. -->
+    <style>.js-motion [data-gerak] { opacity: 0; }</style>
+    <script>document.documentElement.classList.add('js-motion');</script>
+    <link rel="stylesheet" th:href="@{/css/tema-gelap.css}">
 <div class="app-shell">
     <aside th:replace="~{fragments/layout :: sidebar('faktur')}"></aside>
 
@@ -17,7 +22,7 @@
 
             <div th:replace="~{fragments/layout :: flash}"></div>
 
-            <section class="page-heading">
+            <section class="page-heading" data-gerak>
                 <div>
                     <span class="page-badge"><i class="fa-solid fa-file-invoice"></i> SIKLUS PENDAPATAN</span>
                     <h2>Faktur Penjualan</h2>
@@ -32,7 +37,7 @@
                 </a>
             </section>
 
-            <section class="card">
+            <section class="card" data-gerak>
                 <div class="card-header">
                     <div>
                         <span class="section-kicker">DAFTAR</span>
@@ -91,5 +96,6 @@
 </div>
 
 <div th:replace="~{fragments/layout :: skrip}"></div>
+<script type="module" th:src="@{/js/jurnal-motion.js}"></script>
 </body>
 </html>

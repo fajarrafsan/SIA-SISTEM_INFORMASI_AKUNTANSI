@@ -225,6 +225,12 @@ public final class SchemaMigration {
         eksekusi(c, "UPDATE \"user\" SET role = 'MANAJER' "
                 + "WHERE id = (SELECT MIN(id) FROM \"user\")");
         eksekusi(c, "ALTER TABLE \"user\" ALTER COLUMN role SET NOT NULL");
+
+        // Pengguna lama terlanjur aktif sebelum ada verifikasi email, jadi
+        // dianggap terverifikasi agar tidak terkunci di luar sistem.
+        eksekusi(c, "ALTER TABLE \"user\" ADD COLUMN IF NOT EXISTS email_terverifikasi boolean");
+        eksekusi(c, "UPDATE \"user\" SET email_terverifikasi = true WHERE email_terverifikasi IS NULL");
+        eksekusi(c, "ALTER TABLE \"user\" ALTER COLUMN email_terverifikasi SET NOT NULL");
     }
 
     // ---------------------------------------------------------------- bantuan

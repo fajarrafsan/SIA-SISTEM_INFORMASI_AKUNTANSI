@@ -1,7 +1,12 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: kepala('Neraca Saldo')}"></head>
-<body>
+<body class="halaman-neraca tema-gelap">
+    <!-- Gerbang animasi: pasang sebelum konten agar elemen bergerak tidak
+         berkedip saat halaman masih dimuat. -->
+    <style>.js-motion [data-gerak] { opacity: 0; }</style>
+    <script>document.documentElement.classList.add('js-motion');</script>
+    <link rel="stylesheet" th:href="@{/css/tema-gelap.css}">
 <div class="app-shell">
     <aside th:replace="~{fragments/layout :: sidebar('neraca')}"></aside>
 
@@ -17,7 +22,7 @@
 
             <div th:replace="~{fragments/layout :: flash}"></div>
 
-            <section class="page-heading">
+            <section class="page-heading" data-gerak>
                 <div>
                     <span class="page-badge"><i class="fa-solid fa-scale-balanced"></i> TAHAP 4, 6, 9</span>
                     <h2>Neraca Saldo</h2>
@@ -29,11 +34,14 @@
                 </div>
             </section>
 
-            <div th:replace="~{fragments/periode-picker :: daftar('/neraca', 'Buka periode untuk melihat neraca saldonya.')}"></div>
+            <div data-gerak>
+                <div th:replace="~{fragments/periode-picker :: daftar('/neraca', 'Buka periode untuk melihat neraca saldonya.')}"></div>
+            </div>
         </main>
     </div>
 </div>
 
 <div th:replace="~{fragments/layout :: skrip}"></div>
+<script type="module" th:src="@{/js/jurnal-motion.js}"></script>
 </body>
 </html>

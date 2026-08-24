@@ -1,0 +1,163 @@
+/* ==========================================================================
+   Tema gelap SIA-Net — berkas bersama antar halaman.
+
+   sia.css memakai variabel desain secara konsisten, jadi cukup memetakan
+   ulang variabelnya di bawah body.tema-gelap: kartu, tabel, badge, flash,
+   dan form ikut gelap tanpa menyentuh halaman yang tetap terang.
+   Pasangkan dengan kelas halaman (misalnya body.halaman-dashboard).
+   ========================================================================== */
+
+body.tema-gelap {
+    /* Memberi tahu peramban agar widget bawaan (panah select, scrollbar)
+       juga memakai skema gelap. */
+    color-scheme: dark;
+
+    /* ---- pemetaan ulang token ---- */
+    --slate-900: #e8eef8;               /* teks utama */
+    --slate-700: #b9c5d8;               /* teks sekunder */
+    --slate-500: #8494ad;               /* teks redup */
+    --slate-400: #7484a0;
+    --slate-300: #94a3bd;               /* teks menu sidebar / tepi tombol */
+    --slate-200: #1e2a44;               /* garis batas */
+    --slate-100: #17233d;               /* latar netral */
+    --slate-50: #101b31;                /* latar selang tabel & kepala kartu */
+
+    --emerald-500: #34d399;
+    --emerald-700: #34d399;
+    --emerald-100: rgba(52, 211, 153, 0.13);
+    --blue-700: #60a5fa;
+    --blue-100: rgba(96, 165, 250, 0.13);
+    --amber-700: #fbbf24;
+    --amber-100: rgba(251, 191, 36, 0.13);
+    --danger-700: #f87171;
+    --danger-600: #ef4444;
+    --danger-100: rgba(248, 113, 113, 0.13);
+    --danger-50: rgba(248, 113, 113, 0.07);
+    --violet-600: #a78bfa;
+    --violet-100: rgba(167, 139, 250, 0.14);
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 20px 44px -20px rgba(0, 0, 0, 0.65);
+
+    background: linear-gradient(180deg, #0b1424, #0a1220);
+}
+
+/* Gerbang animasi: sembunyikan elemen bergerak sejak awal parse agar
+   tidak berkedip sebelum pustaka Motion siap. */
+.js-motion [data-gerak] { opacity: 0; }
+
+/* ------------------------------------------------------------ kerangka atas */
+
+.tema-gelap .topbar {
+    background: rgba(15, 26, 46, 0.92);
+    border-bottom: 1px solid var(--slate-200);
+}
+
+/* ------------------------------------------------------------------- kartu */
+
+.tema-gelap .card,
+.tema-gelap .stat {
+    background: #0f1a30;
+}
+
+.tema-gelap .card-footer { background: var(--slate-50); }
+
+/* ------------------------------------------------------------------- flash */
+
+.tema-gelap .flash.sukses { border-color: rgba(52, 211, 153, 0.35); }
+.tema-gelap .flash.galat { border-color: rgba(248, 113, 113, 0.35); }
+.tema-gelap .flash.info { border-color: rgba(96, 165, 250, 0.35); }
+.tema-gelap .flash.peringatan { border-color: rgba(251, 191, 36, 0.35); }
+
+/* ------------------------------------------------------------------- tombol */
+
+/* Hover tombol primer tetap menggelap (varian -700 kini terang untuk teks). */
+.tema-gelap .btn-primary:hover { background: #049669; }
+
+.tema-gelap .btn-secondary {
+    background: #16223a;
+    color: var(--slate-700);
+    border-color: #2a3958;
+}
+.tema-gelap .btn-secondary:hover {
+    background: var(--slate-50);
+    border-color: #3a4c72;
+}
+
+.tema-gelap .btn-ghost:hover { background: rgba(148, 163, 189, 0.12); }
+
+.tema-gelap .btn-danger {
+    background: rgba(248, 113, 113, 0.08);
+    color: var(--danger-600);
+    border-color: rgba(248, 113, 113, 0.32);
+}
+.tema-gelap .btn-danger:hover { background: rgba(248, 113, 113, 0.17); }
+
+/* --------------------------------------------------------------- formulir */
+
+.tema-gelap .field {
+    background: #16223a;
+    border-color: #2a3958;
+}
+.tema-gelap .field:focus-within {
+    border-color: var(--emerald-500);
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.16);
+}
+
+.tema-gelap .field ::placeholder,
+.tema-gelap .field input::placeholder,
+.tema-gelap .field textarea::placeholder { color: #64748b; }
+
+/* Opsi select di sebagian peramban mewarisi warna sistem. */
+.tema-gelap .field option {
+    background: #0f1a30;
+    color: #e8eef8;
+}
+
+/* ------------------------------------------------------- tabel & penanda */
+
+/* Badge "tertutup" tadinya gelap-di-terang; dibalik agar terbaca. */
+.tema-gelap .badge.tertutup { background: #22304f; color: var(--slate-300); }
+
+/* Baris yang sedang diubah diperkuat supaya jelas di latar gelap. */
+.tema-gelap tr.baris-diubah > td {
+    background: rgba(96, 165, 250, 0.13);
+    box-shadow: inset 3px 0 0 #60a5fa;
+}
+
+.tema-gelap .table-wrap::-webkit-scrollbar-thumb { background: #2a3958; }
+
+/* ===================================================== komponen siklus buku */
+
+/* Kartu entri jurnal (tadinya putih). */
+.tema-gelap .entri { background: #0f1a30; }
+
+/* Pil penyaring periode/jenis. */
+.tema-gelap .pemilih a {
+    background: #16223a;
+    border-color: #2a3958;
+    color: var(--slate-700);
+}
+.tema-gelap .pemilih a:hover {
+    border-color: var(--emerald-500);
+    color: var(--emerald-500);
+}
+.tema-gelap .pemilih a.aktif {
+    background: rgba(52, 211, 153, 0.15);
+    border-color: rgba(52, 211, 153, 0.4);
+    color: var(--emerald-500);
+}
+
+/* Ringkasan debit/kredit pada form catat transaksi. */
+.tema-gelap .ringkas-saldo .seimbang { color: var(--emerald-500); }
+.tema-gelap .ringkas-saldo .timpang { color: var(--danger-600); }
+
+.tema-gelap .hapus-baris:hover {
+    background: rgba(248, 113, 113, 0.12);
+    color: var(--danger-600);
+    border-color: rgba(248, 113, 113, 0.32);
+}
+
+/* Lembar laporan siap cetak: gelap di layar, tetap polos saat dicetak
+   karena aturan @media print di sia.css membuang latar dan bayangan. */
+.tema-gelap .laporan-sheet { background: #0f1a30; }

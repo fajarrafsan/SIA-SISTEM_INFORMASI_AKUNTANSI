@@ -261,6 +261,23 @@ public class JurnalService {
         return jurnalRepository.countByUserAndStatus(user, StatusJurnal.DRAFT);
     }
 
+    /**
+     * Apakah periode ini sudah punya jurnal bertipe tertentu.
+     *
+     * <p>
+     * Dipakai halaman neraca saldo dan buku besar untuk menjelaskan mengapa
+     * ketiga tahap menampilkan angka yang sama. Selama belum ada jurnal
+     * penyesuaian maupun penutup, ketiganya memang identik — dan pengguna perlu
+     * diberi tahu, bukan dibiarkan menduga halamannya rusak.
+     */
+    @Transactional(readOnly = true)
+    public boolean adaJurnalBertipe(User user, int tahun, int bulan, TipeJurnal tipe) {
+        return jurnalRepository.existsByUserAndTanggalBetweenAndTipe(user,
+                PeriodeService.awalBulan(tahun, bulan),
+                PeriodeService.akhirBulan(tahun, bulan),
+                tipe);
+    }
+
     // ------------------------------------------------------------- nomor bukti
 
     /**

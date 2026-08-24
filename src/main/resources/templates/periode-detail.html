@@ -3,7 +3,12 @@
 
 <head th:replace="~{fragments/layout :: kepala('Pratinjau Penutupan')}"></head>
 
-<body>
+<body class="halaman-tutupbuku tema-gelap">
+    <!-- Gerbang animasi: pasang sebelum konten agar elemen bergerak tidak
+         berkedip saat halaman masih dimuat. -->
+    <style>.js-motion [data-gerak] { opacity: 0; }</style>
+    <script>document.documentElement.classList.add('js-motion');</script>
+    <link rel="stylesheet" th:href="@{/css/tema-gelap.css}">
     <div class="app-shell">
         <aside th:replace="~{fragments/layout :: sidebar('periode')}"></aside>
 
@@ -22,7 +27,7 @@
 
                 <div th:replace="~{fragments/layout :: flash}"></div>
 
-                <section class="page-heading">
+                <section class="page-heading" data-gerak>
                     <div>
                         <span class="page-badge"><i class="fa-solid fa-lock"></i> TAHAP 8</span>
                         <h2 th:text="'Penutupan ' + ${labelPeriode}">Penutupan Agustus 2026</h2>
@@ -40,25 +45,25 @@
                 </div>
 
                 <div class="card-grid">
-                    <div class="stat" th:classappend="${pratinjau.jumlahDraft > 0} ? 'warn' : 'good'">
+                    <div class="stat" data-gerak th:classappend="${pratinjau.jumlahDraft > 0} ? 'warn' : 'good'">
                         <span class="stat-label">Jurnal Draft</span>
                         <strong class="stat-value" th:text="${pratinjau.jumlahDraft}">0</strong>
                         <span class="stat-note">Harus nol sebelum periode bisa ditutup.</span>
                     </div>
-                    <div class="stat" th:classappend="${pratinjau.neracaSaldo.seimbang} ? 'good' : 'bad'">
+                    <div class="stat" data-gerak th:classappend="${pratinjau.neracaSaldo.seimbang} ? 'good' : 'bad'">
                         <span class="stat-label">Neraca Saldo Disesuaikan</span>
                         <strong class="stat-value"
                             th:text="${pratinjau.neracaSaldo.seimbang} ? 'Seimbang' : 'Timpang'">Seimbang</strong>
                         <span class="stat-note"
                             th:text="'Debit Rp' + ${#numbers.formatDecimal(pratinjau.neracaSaldo.totalDebit, 1, 'POINT', 0, 'COMMA')}">Debit</span>
                     </div>
-                    <div class="stat" th:classappend="${pratinjau.labaRugi.laba} ? 'good' : 'bad'">
+                    <div class="stat" data-gerak th:classappend="${pratinjau.labaRugi.laba} ? 'good' : 'bad'">
                         <span class="stat-label" th:text="${pratinjau.labaRugi.istilahHasil}">Laba Bersih</span>
                         <strong class="stat-value"
                             th:text="'Rp' + ${#numbers.formatDecimal(pratinjau.labaRugi.labaBersih.abs(), 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
                         <span class="stat-note">Akan dipindahkan ke akun Modal.</span>
                     </div>
-                    <div class="stat info">
+                    <div class="stat info" data-gerak>
                         <span class="stat-label">Prive</span>
                         <strong class="stat-value"
                             th:text="'Rp' + ${#numbers.formatDecimal(pratinjau.prive, 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
@@ -77,7 +82,7 @@
                 </div>
 
                 <div class="grid-2">
-                    <section class="card">
+                    <section class="card" data-gerak>
                         <div class="card-header">
                             <div>
                                 <span class="section-kicker">AKAN DITUTUP</span>
@@ -117,7 +122,7 @@
                         </div>
                     </section>
 
-                    <section class="card">
+                    <section class="card" data-gerak>
                         <div class="card-header">
                             <div>
                                 <span class="section-kicker">AKAN DITUTUP</span>
@@ -158,7 +163,7 @@
                     </section>
                 </div>
 
-                <section class="card">
+                <section class="card" data-gerak>
                     <div class="card-body">
                         <div class="btn-row" style="justify-content: space-between;">
                             <a th:href="@{/periode}" class="btn btn-ghost">
@@ -201,6 +206,7 @@
     </div>
 
     <div th:replace="~{fragments/layout :: skrip}"></div>
+    <script type="module" th:src="@{/js/jurnal-motion.js}"></script>
 </body>
 
 </html>

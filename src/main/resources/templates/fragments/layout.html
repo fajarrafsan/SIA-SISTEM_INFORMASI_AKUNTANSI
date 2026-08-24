@@ -7,6 +7,7 @@
   menambah satu menu berarti menyunting delapan berkas. Sekarang keduanya
   didefinisikan sekali di sini dan dipanggil lewat th:replace.
 -->
+
 <head th:fragment="kepala(judul)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,129 +16,124 @@
     <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
     <link rel="apple-touch-icon" th:href="@{/apple-touch-icon.png}">
     <link rel="preconnect" href="https://cdnjs.cloudflare.com">
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link rel="stylesheet" th:href="@{/css/sia.css}">
 </head>
 
 <body>
 
-<!-- ==================================================================== sidebar -->
-<aside class="sidebar" id="sidebar" th:fragment="sidebar(aktif)" aria-label="Navigasi utama">
-    <div class="brand">
-        <div class="brand-mark" aria-hidden="true"><i class="fa-solid fa-chart-line"></i></div>
-        <div class="brand-copy">
-            <strong>SIA-Net</strong>
-            <span>Sistem Informasi Akuntansi</span>
-        </div>
-        <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Tutup menu">
-            <i class="fa-solid fa-xmark"></i>
-        </button>
-    </div>
-
-    <p class="sidebar-label">SIKLUS AKUNTANSI</p>
-    <nav>
-        <ul class="menu-list">
-            <li><a th:href="@{/dashboard}" class="menu-link"
-                   th:classappend="${aktif == 'dashboard'} ? 'active'">
-                <i class="fa-solid fa-table-cells-large"></i><span>Dashboard</span></a></li>
-            <li><a th:href="@{/show-account/data-akun}" class="menu-link"
-                   th:classappend="${aktif == 'akun'} ? 'active'">
-                <i class="fa-solid fa-wallet"></i><span>Bagan Akun</span></a></li>
-            <li><a th:href="@{/jurnal/show}" class="menu-link"
-                   th:classappend="${aktif == 'jurnal'} ? 'active'">
-                <i class="fa-solid fa-book"></i><span>Jurnal</span></a></li>
-            <li><a th:href="@{/buku-besar/show}" class="menu-link"
-                   th:classappend="${aktif == 'bukubesar'} ? 'active'">
-                <i class="fa-solid fa-book-open"></i><span>Buku Besar</span></a></li>
-            <li><a th:href="@{/neraca/show}" class="menu-link"
-                   th:classappend="${aktif == 'neraca'} ? 'active'">
-                <i class="fa-solid fa-scale-balanced"></i><span>Neraca Saldo</span></a></li>
-        </ul>
-    </nav>
-
-    <p class="sidebar-label">SIKLUS PENJUALAN</p>
-    <nav>
-        <ul class="menu-list">
-            <li><a th:href="@{/penjualan/faktur}" class="menu-link"
-                   th:classappend="${aktif == 'faktur'} ? 'active'">
-                <i class="fa-solid fa-file-invoice"></i><span>Faktur Penjualan</span></a></li>
-            <li><a th:href="@{/penjualan/pelanggan}" class="menu-link"
-                   th:classappend="${aktif == 'pelanggan'} ? 'active'">
-                <i class="fa-solid fa-users"></i><span>Pelanggan</span></a></li>
-            <li><a th:href="@{/penjualan/produk}" class="menu-link"
-                   th:classappend="${aktif == 'produk'} ? 'active'">
-                <i class="fa-solid fa-box"></i><span>Produk</span></a></li>
-        </ul>
-    </nav>
-
-    <p class="sidebar-label">PELAPORAN</p>
-    <nav>
-        <ul class="menu-list">
-            <li><a th:href="@{/laporan/show}" class="menu-link"
-                   th:classappend="${aktif == 'laporan'} ? 'active'">
-                <i class="fa-solid fa-file-invoice-dollar"></i><span>Laporan Keuangan</span></a></li>
-            <li><a th:href="@{/periode}" class="menu-link"
-                   th:classappend="${aktif == 'periode'} ? 'active'">
-                <i class="fa-solid fa-lock"></i><span>Tutup Buku</span></a></li>
-        </ul>
-    </nav>
-
-    <div class="sidebar-tip">
-        <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i>
-        <div>
-            <strong>Prinsip berpasangan</strong>
-            Setiap transaksi dicatat utuh, dan total debit selalu sama dengan total kredit.
-        </div>
-    </div>
-</aside>
-
-<!-- ================================================================== bilah atas -->
-<header class="topbar" th:fragment="topbar(eyebrow, judul)">
-    <div class="topbar-left">
-        <button class="menu-toggle" id="menuToggle" type="button"
-                aria-label="Buka menu" aria-controls="sidebar" aria-expanded="false">
-            <i class="fa-solid fa-bars"></i>
-        </button>
-        <div>
-            <span class="topbar-eyebrow" th:text="${eyebrow}">Sistem Informasi Akuntansi</span>
-            <h1 th:text="${judul}">Halaman</h1>
-        </div>
-    </div>
-
-    <div class="profile-area" th:if="${penggunaAktif != null}">
-        <div class="profile-avatar" aria-hidden="true"
-             th:text="${#strings.toUpperCase(#strings.substring(penggunaAktif.username, 0, 1))}">F</div>
-        <div class="profile-info">
-            <strong th:text="${penggunaAktif.username}">pengguna</strong>
-            <span class="role-chip" th:classappend="${penggunaAktif.manajer} ? 'manajer'"
-                  th:text="${penggunaAktif.role.label}">Staf</span>
-        </div>
-        <form th:action="@{/logout}" method="post">
-            <button type="submit" class="logout-btn" title="Keluar dari sistem">
-                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+    <!-- ==================================================================== sidebar -->
+    <aside class="sidebar" id="sidebar" th:fragment="sidebar(aktif)" aria-label="Navigasi utama">
+        <div class="brand">
+            <div class="brand-mark" aria-hidden="true"><i class="fa-solid fa-chart-line"></i></div>
+            <div class="brand-copy">
+                <strong>SIA-Net</strong>
+                <span>Sistem Informasi Akuntansi</span>
+            </div>
+            <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Tutup menu">
+                <i class="fa-solid fa-xmark"></i>
             </button>
-        </form>
-    </div>
-</header>
+        </div>
 
-<!-- ================================================================ pesan kilat -->
-<div th:fragment="flash" th:remove="tag">
-    <div class="flash sukses" th:if="${sukses}" role="status">
-        <i class="fa-solid fa-circle-check"></i>
-        <div th:text="${sukses}">Berhasil.</div>
-    </div>
-    <div class="flash galat" th:if="${galat}" role="alert">
-        <i class="fa-solid fa-circle-exclamation"></i>
-        <div th:text="${galat}">Gagal.</div>
-    </div>
-</div>
+        <p class="sidebar-label">SIKLUS AKUNTANSI</p>
+        <nav>
+            <ul class="menu-list">
+                <li><a th:href="@{/dashboard}" class="menu-link" th:classappend="${aktif == 'dashboard'} ? 'active'">
+                        <i class="fa-solid fa-table-cells-large"></i><span>Dashboard</span></a></li>
+                <li><a th:href="@{/show-account/data-akun}" class="menu-link"
+                        th:classappend="${aktif == 'akun'} ? 'active'">
+                        <i class="fa-solid fa-wallet"></i><span>Bagan Akun</span></a></li>
+                <li><a th:href="@{/jurnal/show}" class="menu-link" th:classappend="${aktif == 'jurnal'} ? 'active'">
+                        <i class="fa-solid fa-book"></i><span>Jurnal</span></a></li>
+                <li><a th:href="@{/buku-besar/show}" class="menu-link"
+                        th:classappend="${aktif == 'bukubesar'} ? 'active'">
+                        <i class="fa-solid fa-book-open"></i><span>Buku Besar</span></a></li>
+                <li><a th:href="@{/neraca/show}" class="menu-link" th:classappend="${aktif == 'neraca'} ? 'active'">
+                        <i class="fa-solid fa-scale-balanced"></i><span>Neraca Saldo</span></a></li>
+            </ul>
+        </nav>
 
-<!-- ==================================================================== penutup -->
-<div th:fragment="skrip" th:remove="tag">
-    <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
-    <script th:src="@{/js/sia.js}"></script>
-</div>
+        <p class="sidebar-label">SIKLUS PENJUALAN</p>
+        <nav>
+            <ul class="menu-list">
+                <li><a th:href="@{/penjualan/faktur}" class="menu-link"
+                        th:classappend="${aktif == 'faktur'} ? 'active'">
+                        <i class="fa-solid fa-file-invoice"></i><span>Faktur Penjualan</span></a></li>
+                <li><a th:href="@{/penjualan/pelanggan}" class="menu-link"
+                        th:classappend="${aktif == 'pelanggan'} ? 'active'">
+                        <i class="fa-solid fa-users"></i><span>Pelanggan</span></a></li>
+                <li><a th:href="@{/penjualan/produk}" class="menu-link"
+                        th:classappend="${aktif == 'produk'} ? 'active'">
+                        <i class="fa-solid fa-box"></i><span>Produk</span></a></li>
+            </ul>
+        </nav>
+
+        <p class="sidebar-label">PELAPORAN</p>
+        <nav>
+            <ul class="menu-list">
+                <li><a th:href="@{/laporan/show}" class="menu-link" th:classappend="${aktif == 'laporan'} ? 'active'">
+                        <i class="fa-solid fa-file-invoice-dollar"></i><span>Laporan Keuangan</span></a></li>
+                <li><a th:href="@{/periode}" class="menu-link" th:classappend="${aktif == 'periode'} ? 'active'">
+                        <i class="fa-solid fa-lock"></i><span>Tutup Buku</span></a></li>
+            </ul>
+        </nav>
+
+        <div class="sidebar-tip">
+            <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i>
+            <div>
+                <strong>Prinsip berpasangan</strong>
+                Setiap transaksi dicatat utuh, dan total debit selalu sama dengan total kredit.
+            </div>
+        </div>
+    </aside>
+
+    <!-- ================================================================== bilah atas -->
+    <header class="topbar" th:fragment="topbar(eyebrow, judul)">
+        <div class="topbar-left">
+            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Buka menu" aria-controls="sidebar"
+                aria-expanded="false">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div>
+                <span class="topbar-eyebrow" th:text="${eyebrow}">Sistem Informasi Akuntansi</span>
+                <h1 th:text="${judul}">Halaman</h1>
+            </div>
+        </div>
+
+        <div class="profile-area" th:if="${penggunaAktif != null}">
+            <div class="profile-avatar" aria-hidden="true"
+                th:text="${#strings.toUpperCase(#strings.substring(penggunaAktif.username, 0, 1))}">F</div>
+            <div class="profile-info">
+                <strong th:text="${penggunaAktif.username}">pengguna</strong>
+                <span class="role-chip" th:classappend="${penggunaAktif.manajer} ? 'manajer'"
+                    th:text="${penggunaAktif.role.label}">Staf</span>
+            </div>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="logout-btn" title="Keluar dari sistem">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <!-- ================================================================ pesan kilat -->
+    <div th:fragment="flash" th:remove="tag">
+        <div class="flash sukses" th:if="${sukses}" role="status">
+            <i class="fa-solid fa-circle-check"></i>
+            <div th:text="${sukses}">Berhasil.</div>
+        </div>
+        <div class="flash galat" th:if="${galat}" role="alert">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <div th:text="${galat}">Gagal.</div>
+        </div>
+    </div>
+
+    <!-- ==================================================================== penutup -->
+    <div th:fragment="skrip" th:remove="tag">
+        <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+        <script th:src="@{/js/sia.js}"></script>
+    </div>
 
 </body>
+
 </html>

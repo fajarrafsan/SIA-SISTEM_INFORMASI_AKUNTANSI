@@ -1,0 +1,120 @@
+/* ==========================================================================
+   Dashboard SIA-Net — lapisan khusus halaman.
+
+   Tema gelap dasar ada di tema-gelap.css (body.tema-gelap). Berkas ini
+   hanya memuat pemanis khas dashboard: cahaya ambient, kartu statistik
+   berchip ikon dengan bilah aksen gradien, dan sorotan kartu laba.
+   ========================================================================== */
+
+body.halaman-dashboard {
+    position: relative;
+    background:
+        radial-gradient(52rem 30rem at 88% -12%, rgba(52, 211, 153, 0.09), transparent 60%),
+        radial-gradient(46rem 28rem at -10% 108%, rgba(96, 165, 250, 0.09), transparent 60%),
+        linear-gradient(180deg, #0b1424, #0a1220);
+}
+
+/* ------------------------------------------------------------ kepala halaman */
+
+.halaman-dashboard .topbar h1,
+.halaman-dashboard .page-heading h2 {
+    letter-spacing: -0.01em;
+}
+
+/* ---------------------------------------------------------------- statistik */
+
+.halaman-dashboard .card-grid { perspective: 900px; }
+
+.halaman-dashboard .stat,
+.halaman-dashboard .grid-2 > .card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.halaman-dashboard .stat:hover,
+.halaman-dashboard .grid-2 > .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.6);
+}
+
+.halaman-dashboard .stat {
+    position: relative;
+    overflow: hidden;
+    border-left: 0; /* diganti bilah aksen gradien di ::before */
+}
+
+.halaman-dashboard .stat::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+}
+
+/* Baris label + chip ikon di ujung kanan kartu. */
+.halaman-dashboard .stat-atas {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.halaman-dashboard .stat-ikon {
+    flex: none;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    font-size: 15px;
+}
+
+.halaman-dashboard .stat.good .stat-ikon,
+.halaman-dashboard .stat.utama .stat-ikon { color: #34d399; background: rgba(52, 211, 153, 0.12); }
+.halaman-dashboard .stat.info .stat-ikon { color: #60a5fa; background: rgba(96, 165, 250, 0.12); }
+.halaman-dashboard .stat.warn .stat-ikon { color: #fbbf24; background: rgba(251, 191, 36, 0.12); }
+.halaman-dashboard .stat.bad .stat-ikon { color: #f87171; background: rgba(248, 113, 113, 0.12); }
+
+/* Bilah aksen gradien per variasi kartu. */
+.halaman-dashboard .stat.good::before { background: linear-gradient(180deg, #34d399, rgba(52, 211, 153, 0.15)); }
+.halaman-dashboard .stat.info::before { background: linear-gradient(180deg, #60a5fa, rgba(96, 165, 250, 0.15)); }
+.halaman-dashboard .stat.warn::before { background: linear-gradient(180deg, #fbbf24, rgba(251, 191, 36, 0.15)); }
+.halaman-dashboard .stat.bad::before { background: linear-gradient(180deg, #f87171, rgba(248, 113, 113, 0.15)); }
+
+/* Kartu laba menjadi bintang panggung: angka besar dengan gradasi warna. */
+.halaman-dashboard .stat.utama .stat-value {
+    font-size: 27px;
+    background: linear-gradient(92deg, #34d399, #60a5fa);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+}
+
+.halaman-dashboard .stat.utama.bad .stat-value {
+    background: linear-gradient(92deg, #f87171, #fbbf24);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+}
+
+/* ------------------------------------------------------- langkah siklus akuntansi */
+
+.halaman-dashboard .daftar-akun a {
+    transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.halaman-dashboard .daftar-akun a:hover { transform: translateX(4px); }
+
+.halaman-dashboard .daftar-akun a strong { color: var(--emerald-500); }
+
+.halaman-dashboard .daftar-akun a.aktif { border-color: rgba(52, 211, 153, 0.35); }
+
+/* --------------------------------------------------------------- aksesibilitas */
+
+@media (prefers-reduced-motion: reduce) {
+    .halaman-dashboard .stat,
+    .halaman-dashboard .grid-2 > .card,
+    .halaman-dashboard .daftar-akun a {
+        transition: none;
+    }
+}

@@ -1,7 +1,12 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: kepala('Rincian Faktur')}"></head>
-<body>
+<body class="halaman-faktur tema-gelap">
+    <!-- Gerbang animasi: pasang sebelum konten agar elemen bergerak tidak
+         berkedip saat halaman masih dimuat. -->
+    <style>.js-motion [data-gerak] { opacity: 0; }</style>
+    <script>document.documentElement.classList.add('js-motion');</script>
+    <link rel="stylesheet" th:href="@{/css/tema-gelap.css}">
 <div class="app-shell">
     <aside th:replace="~{fragments/layout :: sidebar('faktur')}"></aside>
 
@@ -19,7 +24,7 @@
 
             <div th:replace="~{fragments/layout :: flash}"></div>
 
-            <section class="page-heading">
+            <section class="page-heading" data-gerak>
                 <div>
                     <span class="page-badge"><i class="fa-solid fa-file-invoice"></i>
                         <span th:text="${faktur.nomor}">FJ-2026-08-0001</span></span>
@@ -35,17 +40,17 @@
             </section>
 
             <div class="card-grid">
-                <div class="stat info">
+                <div class="stat info" data-gerak>
                     <span class="stat-label">Total Penjualan</span>
                     <strong class="stat-value"
                             th:text="'Rp' + ${#numbers.formatDecimal(faktur.total, 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
                 </div>
-                <div class="stat warn">
+                <div class="stat warn" data-gerak>
                     <span class="stat-label">Harga Pokok</span>
                     <strong class="stat-value"
                             th:text="'Rp' + ${#numbers.formatDecimal(faktur.totalPokok, 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
                 </div>
-                <div class="stat good">
+                <div class="stat good" data-gerak>
                     <span class="stat-label">Laba Kotor</span>
                     <strong class="stat-value"
                             th:text="'Rp' + ${#numbers.formatDecimal(faktur.labaKotor, 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
@@ -54,7 +59,7 @@
 
             <div class="grid-2">
                 <!-- ------------------------------------------------- isi faktur -->
-                <section class="card">
+                <section class="card" data-gerak>
                     <div class="card-header">
                         <div>
                             <span class="section-kicker">BARANG</span>
@@ -94,7 +99,7 @@
                 </section>
 
                 <!-- ---------------------------------------------- jurnal otomatis -->
-                <section class="card" th:if="${jurnalFaktur != null}">
+                <section class="card" data-gerak th:if="${jurnalFaktur != null}">
                     <div class="card-header">
                         <div>
                             <span class="section-kicker">DIBUAT OTOMATIS</span>
@@ -147,5 +152,6 @@
 </div>
 
 <div th:replace="~{fragments/layout :: skrip}"></div>
+<script type="module" th:src="@{/js/jurnal-motion.js}"></script>
 </body>
 </html>

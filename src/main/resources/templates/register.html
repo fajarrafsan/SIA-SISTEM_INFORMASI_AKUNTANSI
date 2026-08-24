@@ -1,88 +1,96 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daftar | SIA-Net</title>
+    <script>document.documentElement.classList.add('js-motion');</script>
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
     <link rel="apple-touch-icon" th:href="@{/apple-touch-icon.png}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=Source+Sans+3:wght@400;600&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <link rel="stylesheet" th:href="@{/css/sia.css}">
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
 </head>
+<body>
 
-<body style="display: grid; place-items: center; min-height: 100vh; padding: 24px;
-             background: linear-gradient(160deg, #0a1e38, #07172c);">
+<div class="auth-glow auth-glow--emerald" aria-hidden="true"></div>
+<div class="auth-glow auth-glow--biru" aria-hidden="true"></div>
+<div class="auth-grid-overlay" aria-hidden="true"></div>
 
-    <main class="card" style="max-width: 440px; width: 100%;">
-        <div class="card-body" style="display: flex; flex-direction: column; gap: 20px;">
+<main class="auth-card" data-gerak>
 
-            <div style="display: flex; align-items: center; gap: 12px;">
-                <div class="brand-mark" aria-hidden="true"><i class="fa-solid fa-chart-line"></i></div>
-                <div>
-                    <h2 style="font-size: 19px;">Buat akun baru</h2>
-                    <span style="font-size: 12.5px; color: var(--slate-500);">SIA-Net</span>
-                </div>
-            </div>
-
-            <div class="flash info">
-                <i class="fa-solid fa-circle-info"></i>
-                <div>
-                    Bagan akun standar untuk perusahaan dagang akan dibuat otomatis, sehingga Anda bisa
-                    langsung mencatat transaksi.
-                </div>
-            </div>
-
-            <div class="flash galat" th:if="${error}">
-                <i class="fa-solid fa-circle-exclamation"></i>
-                <div th:text="${error}">Terjadi kesalahan.</div>
-            </div>
-
-            <form th:action="@{/register}" th:object="${user}" method="post"
-                style="display: flex; flex-direction: column; gap: 15px;">
-
-                <div class="form-group">
-                    <label for="username">Username</label>
-                    <div class="field">
-                        <i class="fa-solid fa-user"></i>
-                        <input type="text" id="username" th:field="*{username}" required minlength="3" maxlength="60"
-                            autocomplete="username">
-                    </div>
-                    <p class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></p>
-                </div>
-
-                <div class="form-group">
-                    <label for="email">Email</label>
-                    <div class="field">
-                        <i class="fa-solid fa-envelope"></i>
-                        <input type="email" id="email" th:field="*{email}" required maxlength="120"
-                            autocomplete="email">
-                    </div>
-                    <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
-                </div>
-
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <div class="field">
-                        <i class="fa-solid fa-lock"></i>
-                        <input type="password" id="password" th:field="*{password}" required
-                            autocomplete="new-password">
-                    </div>
-                    <p class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
-                </div>
-
-                <button type="submit" class="btn btn-primary">
-                    <i class="fa-solid fa-user-plus"></i> Daftar
-                </button>
-            </form>
-
-            <p style="margin: 0; text-align: center; font-size: 13.5px; color: var(--slate-500);">
-                Sudah punya akun? <a th:href="@{/login}">Masuk di sini</a>
-            </p>
+    <div class="auth-brand">
+        <div class="auth-brand-mark"><i class="fa-solid fa-chart-line"></i></div>
+        <div>
+            <h2>SIA-Net</h2>
+            <span>Sistem Informasi Akuntansi</span>
         </div>
-    </main>
+    </div>
 
+    <div class="auth-judul">
+        <h1>Buat akun baru</h1>
+        <p>
+            Bagan akun standar perusahaan dagang dibuat otomatis, dan tautan verifikasi
+            dikirim ke email Anda untuk mengaktifkan akun.
+        </p>
+    </div>
+
+    <div class="auth-flash auth-flash--galat" th:if="${error}">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <div th:text="${error}">Terjadi kesalahan.</div>
+    </div>
+
+    <form th:action="@{/register}" th:object="${user}" method="post" class="auth-form">
+
+        <div class="form-group">
+            <label for="username">Username</label>
+            <div class="auth-field">
+                <input type="text" id="username" th:field="*{username}" placeholder="Nama pengguna Anda"
+                       required minlength="3" maxlength="60" autocomplete="username">
+                <i class="fa-solid fa-user"></i>
+            </div>
+            <p class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></p>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email</label>
+            <div class="auth-field">
+                <input type="email" id="email" th:field="*{email}" placeholder="nama@email.com"
+                       required maxlength="120" autocomplete="email">
+                <i class="fa-solid fa-envelope"></i>
+            </div>
+            <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <div class="auth-field">
+                <input type="password" id="password" th:field="*{password}" placeholder="Minimal 8 karakter disarankan"
+                       required autocomplete="new-password">
+                <i class="fa-solid fa-lock"></i>
+                <button type="button" class="auth-lihat" data-lihat aria-label="Tampilkan sandi">
+                    <i class="fa-solid fa-eye"></i>
+                </button>
+            </div>
+            <p class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+        </div>
+
+        <button type="submit" class="btn-auth">
+            <span>Buat Akun</span> <i class="fa-solid fa-user-plus"></i>
+        </button>
+    </form>
+
+    <p class="auth-aksi">
+        Sudah punya akun? <a th:href="@{/login}">Masuk di sini</a>
+    </p>
+</main>
+
+<p class="auth-kaki">&copy; 2026 SIA-Net &mdash; Sistem Informasi Akuntansi</p>
+
+<script type="module" th:src="@{/js/auth-motion.js}"></script>
 </body>
-
 </html>

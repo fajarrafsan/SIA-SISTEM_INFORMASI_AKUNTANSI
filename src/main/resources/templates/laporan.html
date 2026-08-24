@@ -1,7 +1,12 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: kepala('Laporan Keuangan')}"></head>
-<body>
+<body class="halaman-laporan tema-gelap">
+    <!-- Gerbang animasi: pasang sebelum konten agar elemen bergerak tidak
+         berkedip saat halaman masih dimuat. -->
+    <style>.js-motion [data-gerak] { opacity: 0; }</style>
+    <script>document.documentElement.classList.add('js-motion');</script>
+    <link rel="stylesheet" th:href="@{/css/tema-gelap.css}">
 <div class="app-shell">
     <aside th:replace="~{fragments/layout :: sidebar('laporan')}"></aside>
 
@@ -17,7 +22,7 @@
 
             <div th:replace="~{fragments/layout :: flash}"></div>
 
-            <section class="page-heading">
+            <section class="page-heading" data-gerak>
                 <div>
                     <span class="page-badge"><i class="fa-solid fa-file-invoice-dollar"></i> TAHAP 7</span>
                     <h2>Laporan Keuangan</h2>
@@ -29,7 +34,7 @@
             </section>
 
             <div class="card-grid">
-                <article class="card">
+                <article class="card" data-gerak>
                     <div class="card-body">
                         <span class="section-kicker">LAPORAN 1</span>
                         <h3>Laba Rugi</h3>
@@ -44,7 +49,7 @@
                     </div>
                 </article>
 
-                <article class="card">
+                <article class="card" data-gerak>
                     <div class="card-body">
                         <span class="section-kicker">LAPORAN 2</span>
                         <h3>Perubahan Modal</h3>
@@ -59,7 +64,7 @@
                     </div>
                 </article>
 
-                <article class="card">
+                <article class="card" data-gerak>
                     <div class="card-body">
                         <span class="section-kicker">LAPORAN 3</span>
                         <h3>Neraca</h3>
@@ -75,11 +80,12 @@
                 </article>
             </div>
 
-            <div th:replace="~{fragments/periode-picker :: daftar('/laporan/laba-rugi', 'Atau pilih periode lain untuk laporan laba rugi.')}"></div>
+            <div data-gerak th:replace="~{fragments/periode-picker :: daftar('/laporan/laba-rugi', 'Atau pilih periode lain untuk laporan laba rugi.')}"></div>
         </main>
     </div>
 </div>
 
 <div th:replace="~{fragments/layout :: skrip}"></div>
+<script type="module" th:src="@{/js/jurnal-motion.js}"></script>
 </body>
 </html>

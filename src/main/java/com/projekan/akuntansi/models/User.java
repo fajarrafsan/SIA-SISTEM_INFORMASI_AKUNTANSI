@@ -45,6 +45,14 @@ public class User {
     @Column(length = 20, nullable = false)
     private Role role = Role.STAF;
 
+    /**
+     * Menandai bahwa pemilik email sudah mengonfirmasi kepemilikan alamatnya
+     * lewat tautan verifikasi. Login ditolak sampai bernilai true; pengguna lama
+     * yang terlanjur ada dianggap terverifikasi oleh migrasi skema.
+     */
+    @Column(name = "email_terverifikasi", nullable = false)
+    private boolean emailTerverifikasi = false;
+
     public boolean isManajer() {
         return role == Role.MANAJER;
     }

@@ -3,7 +3,12 @@
 
 <head th:replace="~{fragments/layout :: kepala('Neraca')}"></head>
 
-<body>
+<body class="halaman-laporan tema-gelap">
+    <!-- Gerbang animasi: pasang sebelum konten agar elemen bergerak tidak
+         berkedip saat halaman masih dimuat. -->
+    <style>.js-motion [data-gerak] { opacity: 0; }</style>
+    <script>document.documentElement.classList.add('js-motion');</script>
+    <link rel="stylesheet" th:href="@{/css/tema-gelap.css}">
     <div class="app-shell">
         <aside th:replace="~{fragments/layout :: sidebar('laporan')}"></aside>
 
@@ -21,7 +26,7 @@
 
                 <div th:replace="~{fragments/layout :: flash}"></div>
 
-                <section class="page-heading">
+                <section class="page-heading" data-gerak>
                     <div>
                         <span class="page-badge"><i class="fa-solid fa-scale-balanced"></i> LAPORAN 3 DARI 3</span>
                         <h2>Neraca</h2>
@@ -38,7 +43,7 @@
                     </div>
                 </section>
 
-                <div class="flash galat" th:unless="${neraca.seimbang}">
+                <div class="flash galat" data-gerak th:unless="${neraca.seimbang}">
                     <i class="fa-solid fa-triangle-exclamation"></i>
                     <div>
                         <strong>Neraca belum seimbang</strong>
@@ -49,7 +54,7 @@
                     </div>
                 </div>
 
-                <div class="flash info" th:if="${neraca.tampilkanLabaBerjalan}">
+                <div class="flash info" data-gerak th:if="${neraca.tampilkanLabaBerjalan}">
                     <i class="fa-solid fa-circle-info"></i>
                     <div>
                         <strong>Laba periode berjalan belum ditutup</strong>
@@ -58,7 +63,7 @@
                     </div>
                 </div>
 
-                <div class="laporan-sheet">
+                <div class="laporan-sheet" data-gerak>
                     <div class="laporan-kop">
                         <h2>SIA-Net</h2>
                         <h2>Neraca</h2>
@@ -167,6 +172,7 @@
     </div>
 
     <div th:replace="~{fragments/layout :: skrip}"></div>
+    <script type="module" th:src="@{/js/jurnal-motion.js}"></script>
 </body>
 
 </html>

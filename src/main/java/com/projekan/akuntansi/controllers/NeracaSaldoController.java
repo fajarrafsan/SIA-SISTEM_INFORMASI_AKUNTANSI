@@ -7,7 +7,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.projekan.akuntansi.models.TahapNeracaSaldo;
+import com.projekan.akuntansi.models.TipeJurnal;
 import com.projekan.akuntansi.models.User;
+import com.projekan.akuntansi.services.JurnalService;
 import com.projekan.akuntansi.services.NeracaSaldoService;
 import com.projekan.akuntansi.services.PeriodeService;
 import com.projekan.akuntansi.services.UserService;
@@ -17,13 +19,15 @@ public class NeracaSaldoController {
 
     private final NeracaSaldoService neracaSaldoService;
     private final PeriodeService periodeService;
+    private final JurnalService jurnalService;
     private final UserService userService;
     private final KonteksPeriode konteksPeriode;
 
     public NeracaSaldoController(NeracaSaldoService neracaSaldoService, PeriodeService periodeService,
-            UserService userService, KonteksPeriode konteksPeriode) {
+            JurnalService jurnalService, UserService userService, KonteksPeriode konteksPeriode) {
         this.neracaSaldoService = neracaSaldoService;
         this.periodeService = periodeService;
+        this.jurnalService = jurnalService;
         this.userService = userService;
         this.konteksPeriode = konteksPeriode;
     }
@@ -59,6 +63,11 @@ public class NeracaSaldoController {
         model.addAttribute("tahun", tahun);
         model.addAttribute("bulan", bulan);
         model.addAttribute("periodeTertutup", periodeService.tertutup(user, tahun, bulan));
+        // Dipakai halaman untuk menjelaskan mengapa ketiga tahap bisa tampil sama.
+        model.addAttribute("adaPenyesuaian",
+                jurnalService.adaJurnalBertipe(user, tahun, bulan, TipeJurnal.PENYESUAIAN));
+        model.addAttribute("adaPenutup",
+                jurnalService.adaJurnalBertipe(user, tahun, bulan, TipeJurnal.PENUTUP));
         konteksPeriode.isi(model, user, tahun, bulan);
 
         return "show-neraca-saldo";

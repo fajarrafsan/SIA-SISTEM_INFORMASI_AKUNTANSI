@@ -499,6 +499,16 @@ table.data tr.saldo-awal td { background: var(--blue-100); font-style: italic; }
 
 /* ================================================================== pemilih */
 
+/*
+ * Deretan tab ini memilih jurnal mana yang ikut dijumlahkan, bukan berpindah
+ * laporan. Labelnya diberi judul kecil supaya maksudnya jelas, terutama di
+ * halaman Buku Besar yang bukan neraca saldo.
+ */
+.pemilih-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--slate-500); margin-bottom: 8px;
+}
+
 .pemilih { display: flex; gap: 8px; flex-wrap: wrap; }
 .pemilih a {
     padding: 7px 14px; border-radius: 99px;
@@ -603,3 +613,22 @@ tr.baris-diubah > td {
     background: rgba(37, 99, 235, 0.07);
     box-shadow: inset 3px 0 0 var(--blue-600);
 }
+
+/* ================================================================== catatan */
+
+/*
+ * Penjelasan yang muncul ketika keadaan data membuat halaman terlihat aneh
+ * padahal sebenarnya wajar — misalnya ketiga tahap neraca saldo menampilkan
+ * angka yang sama karena belum ada jurnal penyesuaian maupun penutup.
+ */
+.catatan {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 14px 18px; margin-top: 14px;
+    background: var(--blue-100); border: 1px solid var(--blue-600);
+    border-radius: var(--radius-md); color: var(--slate-900);
+}
+.catatan > i { color: var(--blue-700); margin-top: 3px; flex-shrink: 0; }
+.catatan strong { display: block; margin-bottom: 4px; }
+.catatan p { margin: 0 0 6px; font-size: 14px; color: var(--slate-700); max-width: 78ch; }
+.catatan p:last-child { margin-bottom: 0; }
+.catatan a { color: var(--blue-700); font-weight: 600; }

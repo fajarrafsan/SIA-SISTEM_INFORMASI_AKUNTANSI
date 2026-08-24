@@ -11,9 +11,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import com.projekan.akuntansi.dto.BukuBesarAkun;
 import com.projekan.akuntansi.models.Account;
 import com.projekan.akuntansi.models.TahapNeracaSaldo;
+import com.projekan.akuntansi.models.TipeJurnal;
 import com.projekan.akuntansi.models.User;
 import com.projekan.akuntansi.services.AccountService;
 import com.projekan.akuntansi.services.BukuBesarService;
+import com.projekan.akuntansi.services.JurnalService;
 import com.projekan.akuntansi.services.UserService;
 
 @Controller
@@ -21,13 +23,15 @@ public class BukuBesarController {
 
     private final BukuBesarService bukuBesarService;
     private final AccountService accountService;
+    private final JurnalService jurnalService;
     private final UserService userService;
     private final KonteksPeriode konteksPeriode;
 
     public BukuBesarController(BukuBesarService bukuBesarService, AccountService accountService,
-            UserService userService, KonteksPeriode konteksPeriode) {
+            JurnalService jurnalService, UserService userService, KonteksPeriode konteksPeriode) {
         this.bukuBesarService = bukuBesarService;
         this.accountService = accountService;
+        this.jurnalService = jurnalService;
         this.userService = userService;
         this.konteksPeriode = konteksPeriode;
     }
@@ -79,6 +83,11 @@ public class BukuBesarController {
             model.addAttribute("bukuBesar",
                     bukuBesarService.bukuBesar(user, terpilih, tahun, bulan, tahap));
         }
+        // Dipakai halaman untuk menjelaskan mengapa ketiga tahap bisa tampil sama.
+        model.addAttribute("adaPenyesuaian",
+                jurnalService.adaJurnalBertipe(user, tahun, bulan, TipeJurnal.PENYESUAIAN));
+        model.addAttribute("adaPenutup",
+                jurnalService.adaJurnalBertipe(user, tahun, bulan, TipeJurnal.PENUTUP));
         konteksPeriode.isi(model, user, tahun, bulan);
 
         return "buku-besar-detail";

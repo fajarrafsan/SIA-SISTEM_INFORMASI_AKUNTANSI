@@ -1,7 +1,12 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: kepala('Pemberitahuan')}"></head>
-<body>
+<body class="halaman-galat tema-gelap">
+    <!-- Gerbang animasi: pasang sebelum konten agar elemen bergerak tidak
+         berkedip saat halaman masih dimuat. -->
+    <style>.js-motion [data-gerak] { opacity: 0; }</style>
+    <script>document.documentElement.classList.add('js-motion');</script>
+    <link rel="stylesheet" th:href="@{/css/tema-gelap.css}">
 <div class="app-shell">
     <aside th:replace="~{fragments/layout :: sidebar('')}"></aside>
 
@@ -9,7 +14,7 @@
         <header th:replace="~{fragments/layout :: topbar('Pemberitahuan', 'Transaksi tidak diproses')}"></header>
 
         <main class="main-content">
-            <section class="card" style="max-width: 640px;">
+            <section class="card" data-gerak style="max-width: 640px;">
                 <div class="card-body" style="display: flex; flex-direction: column; gap: 16px;">
                     <div style="display: flex; align-items: center; gap: 14px;">
                         <span style="width: 46px; height: 46px; border-radius: 12px; display: grid;
@@ -36,5 +41,6 @@
 </div>
 
 <div th:replace="~{fragments/layout :: skrip}"></div>
+<script type="module" th:src="@{/js/jurnal-motion.js}"></script>
 </body>
 </html>

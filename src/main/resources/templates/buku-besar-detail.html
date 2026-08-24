@@ -1,7 +1,12 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: kepala('Buku Besar Periode')}"></head>
-<body>
+<body class="halaman-bukubesar tema-gelap">
+    <!-- Gerbang animasi: pasang sebelum konten agar elemen bergerak tidak
+         berkedip saat halaman masih dimuat. -->
+    <style>.js-motion [data-gerak] { opacity: 0; }</style>
+    <script>document.documentElement.classList.add('js-motion');</script>
+    <link rel="stylesheet" th:href="@{/css/tema-gelap.css}">
 <div class="app-shell">
     <aside th:replace="~{fragments/layout :: sidebar('bukubesar')}"></aside>
 
@@ -19,7 +24,7 @@
 
             <div th:replace="~{fragments/layout :: flash}"></div>
 
-            <section class="page-heading">
+            <section class="page-heading" data-gerak>
                 <div>
                     <span class="page-badge"><i class="fa-solid fa-book-open"></i> TAHAP 3</span>
                     <h2 th:text="'Buku Besar ' + ${labelPeriode}">Buku Besar Agustus 2026</h2>
@@ -32,11 +37,26 @@
                 </div>
             </section>
 
-            <div class="pemilih">
+            <div class="pemilih-label">Jurnal yang ikut dihitung:</div>
+            <div class="pemilih" data-gerak>
                 <a th:each="t : ${tahapList}"
                    th:href="@{'/buku-besar/' + ${tahun} + '/' + ${bulan}(tahap=${t.slug}, akun=${akunTerpilih})}"
                    th:classappend="${tahap.name() == t.name()} ? 'aktif'"
-                   th:text="${t.judul}">Neraca Saldo</a>
+                   th:text="${t.label}">Sebelum Penyesuaian</a>
+            </div>
+
+            <div class="catatan" th:if="${!adaPenyesuaian and !adaPenutup}">
+                <i class="fa-solid fa-circle-info"></i>
+                <div>
+                    <strong>Ketiga pilihan di atas masih menampilkan angka yang sama.</strong>
+                    <p>
+                        Itu wajar. Ketiganya membaca jurnal yang sama dan hanya berbeda pada
+                        jenis jurnal yang ikut dijumlahkan. Periode ini belum punya jurnal
+                        penyesuaian maupun jurnal penutup, jadi tidak ada yang membedakan.
+                        Angkanya baru berbeda setelah Anda mencatat jurnal penyesuaian atau
+                        menutup periode.
+                    </p>
+                </div>
             </div>
 
             <div class="kosong card" th:if="${#lists.isEmpty(ringkasan)}">
@@ -51,7 +71,7 @@
             <div class="grid-sidebar" th:unless="${#lists.isEmpty(ringkasan)}">
 
                 <!-- ------------------------------------------------ daftar akun -->
-                <section class="card">
+                <section class="card" data-gerak>
                     <div class="card-header">
                         <div>
                             <span class="section-kicker">AKUN</span>
@@ -79,7 +99,7 @@
                 </section>
 
                 <!-- ------------------------------------------------- buku besar -->
-                <section class="card" th:if="${bukuBesar != null}">
+                <section class="card" data-gerak th:if="${bukuBesar != null}">
                     <div class="card-header">
                         <div>
                             <span class="section-kicker" th:text="'AKUN ' + ${bukuBesar.account.noReff}">AKUN 111</span>
@@ -163,5 +183,6 @@
 </div>
 
 <div th:replace="~{fragments/layout :: skrip}"></div>
+<script type="module" th:src="@{/js/jurnal-motion.js}"></script>
 </body>
 </html>

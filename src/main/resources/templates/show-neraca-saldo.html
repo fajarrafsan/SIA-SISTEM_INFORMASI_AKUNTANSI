@@ -1,7 +1,12 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: kepala('Neraca Saldo Periode')}"></head>
-<body>
+<body class="halaman-neraca tema-gelap">
+    <!-- Gerbang animasi: pasang sebelum konten agar elemen bergerak tidak
+         berkedip saat halaman masih dimuat. -->
+    <style>.js-motion [data-gerak] { opacity: 0; }</style>
+    <script>document.documentElement.classList.add('js-motion');</script>
+    <link rel="stylesheet" th:href="@{/css/tema-gelap.css}">
 <div class="app-shell">
     <aside th:replace="~{fragments/layout :: sidebar('neraca')}"></aside>
 
@@ -19,7 +24,7 @@
 
             <div th:replace="~{fragments/layout :: flash}"></div>
 
-            <section class="page-heading">
+            <section class="page-heading" data-gerak>
                 <div>
                     <span class="page-badge"><i class="fa-solid fa-scale-balanced"></i>
                         <span th:text="${tahap.keterangan}">Sebelum penyesuaian</span></span>
@@ -35,14 +40,35 @@
                 </div>
             </section>
 
-            <div class="pemilih no-print">
+            <div class="pemilih-label no-print">Tahap siklus:</div>
+            <div class="pemilih no-print" data-gerak>
                 <a th:each="t : ${tahapList}"
                    th:href="@{'/neraca/' + ${tahun} + '/' + ${bulan}(tahap=${t.slug})}"
                    th:classappend="${tahap.name() == t.name()} ? 'aktif'"
-                   th:text="${t.judul}">Neraca Saldo</a>
+                   th:text="${t.label}">Sebelum Penyesuaian</a>
             </div>
 
-            <div class="flash galat" th:unless="${neracaSaldo.seimbang}">
+            <div class="catatan no-print" th:if="${!adaPenyesuaian and !adaPenutup}">
+                <i class="fa-solid fa-circle-info"></i>
+                <div>
+                    <strong>Ketiga tahap masih menampilkan angka yang sama.</strong>
+                    <p>
+                        Itu wajar, bukan kesalahan. Ketiganya dihitung dari jurnal yang sama dan
+                        hanya berbeda pada jenis jurnal yang ikut dijumlahkan: tahap pertama
+                        memakai jurnal umum saja, tahap kedua menambahkan jurnal penyesuaian,
+                        tahap ketiga menambahkan jurnal penutup. Periode ini belum punya keduanya.
+                    </p>
+                    <p>
+                        Untuk melihat perbedaannya, catat
+                        <a th:href="@{/jurnal/create(tipe='PENYESUAIAN')}">jurnal penyesuaian</a>
+                        &mdash; misalnya penyusutan atau beban yang masih harus dibayar &mdash; atau
+                        <a th:href="@{'/periode/' + ${tahun} + '/' + ${bulan}}">tutup periode ini</a>
+                        untuk membangkitkan jurnal penutup.
+                    </p>
+                </div>
+            </div>
+
+            <div class="flash galat" data-gerak th:unless="${neracaSaldo.seimbang}">
                 <i class="fa-solid fa-triangle-exclamation"></i>
                 <div>
                     <strong>Neraca saldo tidak seimbang</strong>
@@ -53,7 +79,7 @@
                 </div>
             </div>
 
-            <div class="flash peringatan" th:if="${neracaSaldo.adaAnomali}">
+            <div class="flash peringatan" data-gerak th:if="${neracaSaldo.adaAnomali}">
                 <i class="fa-solid fa-circle-exclamation"></i>
                 <div>
                     <strong th:text="${#lists.size(neracaSaldo.anomali)} + ' akun bersaldo tidak wajar'">Anomali</strong>
@@ -63,7 +89,7 @@
                 </div>
             </div>
 
-            <div class="laporan-sheet">
+            <div class="laporan-sheet" data-gerak>
                 <div class="laporan-kop">
                     <h2>SIA-Net</h2>
                     <h2 th:text="${tahap.judul}">Neraca Saldo</h2>
@@ -137,5 +163,6 @@
 </div>
 
 <div th:replace="~{fragments/layout :: skrip}"></div>
+<script type="module" th:src="@{/js/jurnal-motion.js}"></script>
 </body>
 </html>

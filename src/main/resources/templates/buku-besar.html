@@ -1,7 +1,12 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: kepala('Buku Besar')}"></head>
-<body>
+<body class="halaman-bukubesar tema-gelap">
+    <!-- Gerbang animasi: pasang sebelum konten agar elemen bergerak tidak
+         berkedip saat halaman masih dimuat. -->
+    <style>.js-motion [data-gerak] { opacity: 0; }</style>
+    <script>document.documentElement.classList.add('js-motion');</script>
+    <link rel="stylesheet" th:href="@{/css/tema-gelap.css}">
 <div class="app-shell">
     <aside th:replace="~{fragments/layout :: sidebar('bukubesar')}"></aside>
 
@@ -17,7 +22,7 @@
 
             <div th:replace="~{fragments/layout :: flash}"></div>
 
-            <section class="page-heading">
+            <section class="page-heading" data-gerak>
                 <div>
                     <span class="page-badge"><i class="fa-solid fa-book-open"></i> TAHAP 3</span>
                     <h2>Buku Besar</h2>
@@ -29,11 +34,14 @@
                 </div>
             </section>
 
-            <div th:replace="~{fragments/periode-picker :: daftar('/buku-besar', 'Buka periode untuk melihat buku besar tiap akun.')}"></div>
+            <div data-gerak>
+                <div th:replace="~{fragments/periode-picker :: daftar('/buku-besar', 'Buka periode untuk melihat buku besar tiap akun.')}"></div>
+            </div>
         </main>
     </div>
 </div>
 
 <div th:replace="~{fragments/layout :: skrip}"></div>
+<script type="module" th:src="@{/js/jurnal-motion.js}"></script>
 </body>
 </html>

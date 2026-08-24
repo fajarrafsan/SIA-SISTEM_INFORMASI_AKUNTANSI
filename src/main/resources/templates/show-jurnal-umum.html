@@ -1,7 +1,12 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: kepala('Jurnal Periode')}"></head>
-<body>
+<body class="halaman-jurnal tema-gelap">
+    <!-- Gerbang animasi: pasang sebelum konten agar elemen bergerak tidak
+         berkedip saat halaman masih dimuat. -->
+    <style>.js-motion [data-gerak] { opacity: 0; }</style>
+    <script>document.documentElement.classList.add('js-motion');</script>
+    <link rel="stylesheet" th:href="@{/css/tema-gelap.css}">
 <div class="app-shell">
     <aside th:replace="~{fragments/layout :: sidebar('jurnal')}"></aside>
 
@@ -19,7 +24,7 @@
 
             <div th:replace="~{fragments/layout :: flash}"></div>
 
-            <section class="page-heading">
+            <section class="page-heading" data-gerak>
                 <div>
                     <span class="page-badge"><i class="fa-solid fa-book"></i> TAHAP 2</span>
                     <h2 th:text="'Jurnal ' + ${labelPeriode}">Jurnal Agustus 2026</h2>
@@ -37,7 +42,7 @@
                 </div>
             </section>
 
-            <div class="flash info" th:if="${periodeTertutup}">
+            <div class="flash info" data-gerak th:if="${periodeTertutup}">
                 <i class="fa-solid fa-lock"></i>
                 <div>
                     <strong>Periode ini sudah ditutup</strong>
@@ -46,7 +51,7 @@
                 </div>
             </div>
 
-            <div class="flash peringatan" th:if="${jumlahDraft > 0}">
+            <div class="flash peringatan" data-gerak th:if="${jumlahDraft > 0}">
                 <i class="fa-solid fa-clock"></i>
                 <div>
                     <strong th:text="${jumlahDraft} + ' jurnal masih draft'">0 draft</strong>
@@ -55,25 +60,35 @@
             </div>
 
             <div class="card-grid">
-                <div class="stat info">
-                    <span class="stat-label">Total Debit (diposting)</span>
+                <div class="stat info" data-gerak>
+                    <div class="stat-atas">
+                        <span class="stat-label">Total Debit (diposting)</span>
+                        <span class="stat-ikon" aria-hidden="true"><i class="fa-solid fa-arrow-down"></i></span>
+                    </div>
                     <strong class="stat-value"
                             th:text="'Rp' + ${#numbers.formatDecimal(totalDebit, 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
                 </div>
-                <div class="stat info">
-                    <span class="stat-label">Total Kredit (diposting)</span>
+                <div class="stat info" data-gerak>
+                    <div class="stat-atas">
+                        <span class="stat-label">Total Kredit (diposting)</span>
+                        <span class="stat-ikon" aria-hidden="true"><i class="fa-solid fa-arrow-up"></i></span>
+                    </div>
                     <strong class="stat-value"
                             th:text="'Rp' + ${#numbers.formatDecimal(totalKredit, 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
                 </div>
-                <div class="stat" th:classappend="${totalDebit.compareTo(totalKredit) == 0} ? 'good' : 'bad'">
-                    <span class="stat-label">Keseimbangan</span>
+                <div class="stat" data-gerak th:classappend="${totalDebit.compareTo(totalKredit) == 0} ? 'good' : 'bad'">
+                    <div class="stat-atas">
+                        <span class="stat-label">Keseimbangan</span>
+                        <span class="stat-ikon" aria-hidden="true"><i
+                                th:class="${totalDebit.compareTo(totalKredit) == 0} ? 'fa-solid fa-scale-balanced' : 'fa-solid fa-triangle-exclamation'"></i></span>
+                    </div>
                     <strong class="stat-value"
                             th:text="${totalDebit.compareTo(totalKredit) == 0} ? 'Seimbang' : 'Timpang'">Seimbang</strong>
                     <span class="stat-note">Debit dan kredit harus sama persis.</span>
                 </div>
             </div>
 
-            <div class="pemilih">
+            <div class="pemilih" data-gerak>
                 <a th:href="@{'/jurnal-umum/' + ${tahun} + '/' + ${bulan}}"
                    th:classappend="${tipeTerpilih == null} ? 'aktif'">Semua jenis</a>
                 <a th:each="t : ${tipeJurnalList}"
@@ -94,7 +109,7 @@
             <!-- Setiap transaksi ditampilkan sebagai satu entri jurnal yang utuh:
                  akun debit di atas, akun kredit menjorok ke dalam di bawahnya. -->
             <section th:unless="${#lists.isEmpty(jurnals)}">
-                <article class="entri" th:each="j : ${jurnals}">
+                <article class="entri" data-gerak th:each="j : ${jurnals}">
                     <div class="entri-head">
                         <div class="entri-judul">
                             <span class="entri-nomor" th:text="${j.noBukti}">JU-2026-08-0001</span>
@@ -183,5 +198,6 @@
 </div>
 
 <div th:replace="~{fragments/layout :: skrip}"></div>
+<script type="module" th:src="@{/js/jurnal-motion.js}"></script>
 </body>
 </html>
