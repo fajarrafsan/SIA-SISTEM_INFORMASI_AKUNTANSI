@@ -49,6 +49,7 @@ public final class SchemaMigration {
             migrasiJurnal(c);
             migrasiJurnalUmum(c);
             migrasiUser(c);
+            migrasiPembukuanBersama(c);
             log("Migrasi skema selesai.");
         } catch (SQLException e) {
             log("Tidak dapat menjalankan migrasi: " + e.getMessage());
@@ -233,6 +234,133 @@ public final class SchemaMigration {
         eksekusi(c, "ALTER TABLE \"user\" ALTER COLUMN email_terverifikasi SET NOT NULL");
     }
 
+    // ------------------------------------------------------ pembukuan bersama
+
+    /**
+     * Menyatukan data lama yang sebelumnya dibuat sebagai buku pribadi setiap
+     * pengguna. Aplikasi ini adalah satu pemasangan untuk satu perusahaan:
+     * manajer pertama menjadi pemilik teknis data, sedangkan nama staf tetap
+     * tersimpan pada kolom audit {@code dibuat_oleh}.
+     *
+     * <p>
+     * Migrasi ini idempoten. Akun dengan nomor yang sama dipetakan ke akun
+     * perusahaan sebelum salinan staf dihapus; nomor jurnal dan faktur kemudian
+     * disusun ulang agar batas uniknya tetap terpenuhi setelah kepemilikan
+     * digabung.
+     */
+    private static void migrasiPembukuanBersama(Connection c) throws SQLException {
+        if (!adaTabel(c, "user") || !adaTabel(c, "jurnal")) {
+            return;
+        }
+
+        long pemilikId;
+        try (Statement st = c.createStatement();
+                ResultSet rs = st.executeQuery(
+                        "SELECT id FROM \"user\" WHERE role = 'MANAJER' ORDER BY id LIMIT 1")) {
+            if (!rs.next()) {
+                return;
+            }
+            pemilikId = rs.getLong(1);
+        }
+
+        int dataTerpisah = hitung(c, "SELECT COUNT(*) FROM jurnal WHERE user_id IS DISTINCT FROM " + pemilikId)
+                + hitung(c, "SELECT COUNT(*) FROM account WHERE user_id IS DISTINCT FROM " + pemilikId);
+        if (dataTerpisah == 0) {
+            return;
+        }
+
+        boolean autoCommitSemula = c.getAutoCommit();
+        c.setAutoCommit(false);
+        try {
+            // Pertahankan siapa pencatat aslinya sebelum user_id menjadi pemilik buku.
+            wajib(c, "UPDATE jurnal j SET dibuat_oleh = u.username FROM \"user\" u "
+                    + "WHERE j.user_id = u.id AND (j.dibuat_oleh IS NULL OR j.dibuat_oleh = '')");
+            if (adaTabel(c, "faktur_penjualan")) {
+                wajib(c, "UPDATE faktur_penjualan f SET dibuat_oleh = u.username FROM \"user\" u "
+                        + "WHERE f.user_id = u.id AND (f.dibuat_oleh IS NULL OR f.dibuat_oleh = '')");
+            }
+
+            // Baris jurnal staf memakai akun perusahaan dengan nomor yang sama.
+            wajib(c, "UPDATE jurnal_umum ju SET account_id = tujuan.id "
+                    + "FROM account asal JOIN account tujuan ON tujuan.user_id = " + pemilikId
+                    + " AND tujuan.no_reff = asal.no_reff "
+                    + "WHERE ju.account_id = asal.id AND asal.user_id IS DISTINCT FROM " + pemilikId);
+            wajib(c, "DELETE FROM account asal USING account tujuan "
+                    + "WHERE asal.user_id IS DISTINCT FROM " + pemilikId
+                    + " AND tujuan.user_id = " + pemilikId + " AND tujuan.no_reff = asal.no_reff");
+            wajib(c, "UPDATE account SET user_id = " + pemilikId
+                    + " WHERE user_id IS DISTINCT FROM " + pemilikId);
+
+            if (adaTabel(c, "pelanggan") && adaTabel(c, "faktur_penjualan")) {
+                wajib(c, "UPDATE faktur_penjualan f SET pelanggan_id = tujuan.id "
+                        + "FROM pelanggan asal JOIN pelanggan tujuan ON tujuan.user_id = " + pemilikId
+                        + " AND tujuan.kode = asal.kode "
+                        + "WHERE f.pelanggan_id = asal.id AND asal.user_id IS DISTINCT FROM " + pemilikId);
+                wajib(c, "DELETE FROM pelanggan asal USING pelanggan tujuan "
+                        + "WHERE asal.user_id IS DISTINCT FROM " + pemilikId
+                        + " AND tujuan.user_id = " + pemilikId + " AND tujuan.kode = asal.kode");
+                wajib(c, "UPDATE pelanggan SET user_id = " + pemilikId
+                        + " WHERE user_id IS DISTINCT FROM " + pemilikId);
+            }
+
+            if (adaTabel(c, "produk") && adaTabel(c, "item_faktur")) {
+                wajib(c, "UPDATE item_faktur i SET produk_id = tujuan.id "
+                        + "FROM produk asal JOIN produk tujuan ON tujuan.user_id = " + pemilikId
+                        + " AND tujuan.kode = asal.kode "
+                        + "WHERE i.produk_id = asal.id AND asal.user_id IS DISTINCT FROM " + pemilikId);
+                wajib(c, "DELETE FROM produk asal USING produk tujuan "
+                        + "WHERE asal.user_id IS DISTINCT FROM " + pemilikId
+                        + " AND tujuan.user_id = " + pemilikId + " AND tujuan.kode = asal.kode");
+                wajib(c, "UPDATE produk SET user_id = " + pemilikId
+                        + " WHERE user_id IS DISTINCT FROM " + pemilikId);
+            }
+
+            if (adaTabel(c, "periode_akuntansi")) {
+                wajib(c, "UPDATE periode_akuntansi tujuan SET status = 'TERTUTUP', "
+                        + "ditutup_oleh = COALESCE(tujuan.ditutup_oleh, asal.ditutup_oleh), "
+                        + "ditutup_pada = COALESCE(tujuan.ditutup_pada, asal.ditutup_pada) "
+                        + "FROM periode_akuntansi asal WHERE tujuan.user_id = " + pemilikId
+                        + " AND asal.user_id IS DISTINCT FROM " + pemilikId
+                        + " AND tujuan.tahun = asal.tahun AND tujuan.bulan = asal.bulan "
+                        + "AND asal.status = 'TERTUTUP'");
+                wajib(c, "DELETE FROM periode_akuntansi asal USING periode_akuntansi tujuan "
+                        + "WHERE asal.user_id IS DISTINCT FROM " + pemilikId
+                        + " AND tujuan.user_id = " + pemilikId
+                        + " AND tujuan.tahun = asal.tahun AND tujuan.bulan = asal.bulan");
+                wajib(c, "UPDATE periode_akuntansi SET user_id = " + pemilikId
+                        + " WHERE user_id IS DISTINCT FROM " + pemilikId);
+            }
+
+            // Nama sementara mencegah benturan ketika dua buku sama-sama punya 0001.
+            wajib(c, "UPDATE jurnal SET no_bukti = CONCAT('MIG-J-', id)");
+            wajib(c, "UPDATE jurnal SET user_id = " + pemilikId);
+            wajib(c, "WITH urut AS (SELECT id, "
+                    + "CASE tipe WHEN 'PENYESUAIAN' THEN 'JP' WHEN 'PENUTUP' THEN 'JT' ELSE 'JU' END "
+                    + "|| '-' || TO_CHAR(tanggal, 'YYYY-MM') || '-' || "
+                    + "LPAD(ROW_NUMBER() OVER (PARTITION BY tipe, EXTRACT(YEAR FROM tanggal), "
+                    + "EXTRACT(MONTH FROM tanggal) ORDER BY tanggal, id)::text, 4, '0') AS nomor "
+                    + "FROM jurnal) UPDATE jurnal j SET no_bukti = urut.nomor FROM urut WHERE j.id = urut.id");
+
+            if (adaTabel(c, "faktur_penjualan")) {
+                wajib(c, "UPDATE faktur_penjualan SET nomor = CONCAT('MIG-F-', id)");
+                wajib(c, "UPDATE faktur_penjualan SET user_id = " + pemilikId);
+                wajib(c, "WITH urut AS (SELECT id, 'FJ-' || TO_CHAR(tanggal, 'YYYY-MM') || '-' || "
+                        + "LPAD(ROW_NUMBER() OVER (PARTITION BY EXTRACT(YEAR FROM tanggal), "
+                        + "EXTRACT(MONTH FROM tanggal) ORDER BY tanggal, id)::text, 4, '0') AS nomor "
+                        + "FROM faktur_penjualan) UPDATE faktur_penjualan f SET nomor = urut.nomor "
+                        + "FROM urut WHERE f.id = urut.id");
+            }
+
+            c.commit();
+            log("Data pengguna lama disatukan ke pembukuan perusahaan milik manajer.");
+        } catch (SQLException e) {
+            c.rollback();
+            throw e;
+        } finally {
+            c.setAutoCommit(autoCommitSemula);
+        }
+    }
+
     // ---------------------------------------------------------------- bantuan
 
     private static void eksekusi(Connection c, String sql) {
@@ -240,6 +368,13 @@ public final class SchemaMigration {
             st.execute(sql);
         } catch (SQLException e) {
             log("Lewati: " + sql + " -> " + e.getMessage());
+        }
+    }
+
+    /** Eksekusi wajib untuk migrasi transaksional; kegagalan harus rollback. */
+    private static void wajib(Connection c, String sql) throws SQLException {
+        try (Statement st = c.createStatement()) {
+            st.executeUpdate(sql);
         }
     }
 

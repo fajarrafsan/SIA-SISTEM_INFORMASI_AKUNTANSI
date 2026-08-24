@@ -50,7 +50,7 @@ public class JurnalController {
 
     @GetMapping("/jurnal/show")
     public String arsipJurnal(Model model) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         model.addAttribute("user", user);
         model.addAttribute("jumlahDraft", jurnalService.jumlahDraft(user));
         konteksPeriode.isi(model, user, null, null);
@@ -61,7 +61,7 @@ public class JurnalController {
     @GetMapping("/jurnal-umum/{tahun}/{bulan}")
     public String rincianPeriode(@PathVariable int tahun, @PathVariable int bulan,
             @RequestParam(value = "tipe", required = false) TipeJurnal tipe, Model model) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
 
         List<Jurnal> jurnals = tipe == null
                 ? jurnalService.jurnalPeriode(user, tahun, bulan)
@@ -109,13 +109,14 @@ public class JurnalController {
             @RequestParam(value = "aksi", defaultValue = "simpan") String aksi,
             Model model, RedirectAttributes redirect) {
 
-        User user = userService.penggunaSaatIni();
+        User pengguna = userService.penggunaSaatIni();
+        User user = userService.pemilikPembukuan(pengguna);
         if (result.hasErrors()) {
             siapkanFormBuat(model, form);
             return "add-jurnal";
         }
 
-        boolean langsungPosting = "posting".equals(aksi) && user.isManajer();
+        boolean langsungPosting = "posting".equals(aksi) && pengguna.isManajer();
         Jurnal jurnal = jurnalService.simpan(user, form, langsungPosting);
 
         redirect.addFlashAttribute("sukses", String.format(
@@ -129,7 +130,7 @@ public class JurnalController {
     }
 
     private void siapkanFormBuat(Model model, JurnalForm form) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         model.addAttribute("jurnalForm", form);
         model.addAttribute("accounts", accountService.akunAktif(user));
         model.addAttribute("jenisSaldoList", JenisSaldo.values());
@@ -143,7 +144,7 @@ public class JurnalController {
     @PostMapping("/jurnal/{id}/posting")
     @PreAuthorize("hasRole('MANAJER')")
     public String posting(@PathVariable Long id, RedirectAttributes redirect) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         Jurnal jurnal = jurnalService.posting(user, id);
         redirect.addFlashAttribute("sukses", "Jurnal " + jurnal.getNoBukti()
                 + " berhasil diposting dan kini masuk ke buku besar.");
@@ -156,7 +157,7 @@ public class JurnalController {
     public String pembalik(@PathVariable Long id,
             @RequestParam(value = "alasan", required = false) String alasan,
             RedirectAttributes redirect) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         Jurnal pembalik = jurnalService.buatPembalik(user, id, LocalDate.now(), alasan);
         redirect.addFlashAttribute("sukses", "Jurnal pembalik " + pembalik.getNoBukti()
                 + " dibuat. Jurnal asalnya sengaja dibiarkan utuh agar jejak koreksinya terlihat.");
@@ -166,8 +167,14 @@ public class JurnalController {
 
     @PostMapping("/jurnal/{id}/hapus")
     public String hapusDraft(@PathVariable Long id, RedirectAttributes redirect) {
-        User user = userService.penggunaSaatIni();
+        User pengguna = userService.penggunaSaatIni();
+        User user = userService.pemilikPembukuan(pengguna);
         Jurnal jurnal = jurnalService.ambilMilik(user, id);
+        if (!pengguna.isManajer()
+                && !pengguna.getUsername().equals(jurnal.getDibuatOleh())) {
+            throw new com.projekan.akuntansi.services.AkuntansiException(
+                    "Staf hanya dapat menghapus draft yang dibuatnya sendiri.");
+        }
         int tahun = jurnal.getTanggal().getYear();
         int bulan = jurnal.getTanggal().getMonthValue();
 

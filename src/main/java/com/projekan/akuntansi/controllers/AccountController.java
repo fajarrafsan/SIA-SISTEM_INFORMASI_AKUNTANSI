@@ -33,7 +33,7 @@ public class AccountController {
 
     @GetMapping("/data-akun")
     public String daftarAkun(Model model) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         model.addAttribute("accounts", accountService.semuaAkun(user));
         model.addAttribute("account", new Account());
         model.addAttribute("user", user);
@@ -45,7 +45,7 @@ public class AccountController {
     /** Membuka halaman yang sama dengan form terisi data akun yang dipilih. */
     @GetMapping("/edit/{id}")
     public String formEdit(@PathVariable Long id, Model model) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         model.addAttribute("accounts", accountService.semuaAkun(user));
         model.addAttribute("account", accountService.akunMilik(user, id));
         model.addAttribute("user", user);
@@ -59,7 +59,7 @@ public class AccountController {
     @PostMapping("/add")
     public String tambahAkun(@Valid @ModelAttribute("account") Account account, BindingResult result,
             Model model, RedirectAttributes redirect) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         if (result.hasErrors()) {
             model.addAttribute("accounts", accountService.semuaAkun(user));
             model.addAttribute("user", user);
@@ -76,7 +76,7 @@ public class AccountController {
     @PostMapping("/update/{id}")
     public String perbaruiAkun(@PathVariable Long id, @Valid @ModelAttribute("account") Account account,
             BindingResult result, Model model, RedirectAttributes redirect) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         if (result.hasErrors()) {
             model.addAttribute("accounts", accountService.semuaAkun(user));
             model.addAttribute("user", user);
@@ -99,7 +99,7 @@ public class AccountController {
      */
     @PostMapping("/delete/{id}")
     public String hapusAkun(@PathVariable Long id, RedirectAttributes redirect) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         String pesan = accountService.hapusAtauNonaktifkan(user, id);
         redirect.addFlashAttribute("sukses", pesan);
         return "redirect:/show-account/data-akun";
@@ -107,7 +107,7 @@ public class AccountController {
 
     @PostMapping("/aktifkan/{id}")
     public String aktifkanAkun(@PathVariable Long id, RedirectAttributes redirect) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         accountService.aktifkan(user, id);
         redirect.addFlashAttribute("sukses", "Akun berhasil diaktifkan kembali.");
         return "redirect:/show-account/data-akun";

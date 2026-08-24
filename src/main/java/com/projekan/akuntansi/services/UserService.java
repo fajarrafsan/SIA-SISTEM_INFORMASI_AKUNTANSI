@@ -61,7 +61,7 @@ public class UserService {
     }
 
     /**
-     * Mendaftarkan pengguna baru sekaligus menyiapkan bagan akun standarnya.
+     * Mendaftarkan pengguna baru ke pembukuan perusahaan yang sama.
      *
      * <p>
      * Pengguna pertama diberi peran MANAJER agar selalu ada pihak yang berwenang
@@ -88,7 +88,11 @@ public class UserService {
         user.setEmailTerverifikasi(false);
         User tersimpan = userRepository.save(user);
 
-        accountService.siapkanBaganAkunStandar(tersimpan);
+        // Bagan akun adalah milik pembukuan perusahaan, bukan salinan pribadi
+        // setiap staf. Hanya pengguna pertama (manajer) yang membuatnya.
+        if (tersimpan.isManajer()) {
+            accountService.siapkanBaganAkunStandar(tersimpan);
+        }
         HasilVerifikasi hasil = terbitkanTautanVerifikasi(tersimpan);
         return new HasilPendaftaran(tersimpan, hasil);
     }
@@ -165,6 +169,21 @@ public class UserService {
         }
         return userRepository.findByUsername(authentication.getName())
                 .orElseThrow(() -> new UsernameNotFoundException("Pengguna tidak ditemukan."));
+    }
+
+    /**
+     * Pemilik teknis data pembukuan bersama. Aplikasi ini merupakan pemasangan
+     * satu perusahaan: pengguna pertama menjadi manajer sekaligus pemilik data,
+     * sedangkan staf mencatat ke bagan akun dan buku yang sama.
+     */
+    public User pemilikPembukuan(User pengguna) {
+        return userRepository.findFirstByRoleOrderByIdAsc(Role.MANAJER)
+                .orElse(pengguna);
+    }
+
+    /** Pembukuan perusahaan untuk permintaan yang sedang aktif. */
+    public User pembukuanSaatIni() {
+        return pemilikPembukuan(penggunaSaatIni());
     }
 
     public boolean adalahManajer() {

@@ -132,7 +132,8 @@
                                 </button>
                             </form>
 
-                            <form th:if="${!j.posted}" th:action="@{'/jurnal/' + ${j.id} + '/hapus'}"
+                            <form th:if="${!j.posted and (adalahManajer or (j.dibuatOleh != null and j.dibuatOleh == penggunaAktif.username))}"
+                                  th:action="@{'/jurnal/' + ${j.id} + '/hapus'}"
                                   method="post" data-konfirmasi="Hapus draft jurnal ini?">
                                 <button type="submit" class="btn btn-danger btn-sm">
                                     <i class="fa-regular fa-trash-can"></i> Hapus

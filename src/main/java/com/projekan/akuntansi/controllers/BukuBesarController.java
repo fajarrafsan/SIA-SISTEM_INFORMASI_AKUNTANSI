@@ -38,7 +38,7 @@ public class BukuBesarController {
 
     @GetMapping("/buku-besar/show")
     public String arsip(Model model) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         model.addAttribute("user", user);
         konteksPeriode.isi(model, user, null, null);
         return "buku-besar";
@@ -58,7 +58,7 @@ public class BukuBesarController {
             @RequestParam(value = "tahap", required = false) String tahapSlug,
             Model model) {
 
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         TahapNeracaSaldo tahap = tahapSlug == null
                 ? TahapNeracaSaldo.SETELAH_PENYESUAIAN
                 : TahapNeracaSaldo.dariSlug(tahapSlug);

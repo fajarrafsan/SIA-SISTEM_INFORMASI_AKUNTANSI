@@ -35,3 +35,6 @@ build/
 ### Berkas crash JVM (dump besar, tidak perlu masuk repo) ###
 hs_err_pid*.log
 replay_pid*.log
+
+### Cadangan database lokal (berisi data aplikasi, jangan masuk repository) ###
+backup-*.dump

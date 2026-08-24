@@ -179,7 +179,8 @@ public class AuthController {
      */
     @GetMapping("/dashboard")
     public String dashboard(Model model) {
-        User user = userService.penggunaSaatIni();
+        User pengguna = userService.penggunaSaatIni();
+        User user = userService.pemilikPembukuan(pengguna);
         int[] periode = konteksPeriode.periodeBawaan(user);
         int tahun = periode[0];
         int bulan = periode[1];
@@ -189,7 +190,7 @@ public class AuthController {
                 TahapNeracaSaldo.SETELAH_PENYESUAIAN);
         LabaRugi labaRugi = laporanService.labaRugi(user, tahun, bulan);
 
-        model.addAttribute("user", user);
+        model.addAttribute("user", pengguna);
         model.addAttribute("accounts", akun);
         model.addAttribute("jumlahAkun", akun.size());
         model.addAttribute("jumlahAkunAktif", akun.stream().filter(Account::isAktif).count());

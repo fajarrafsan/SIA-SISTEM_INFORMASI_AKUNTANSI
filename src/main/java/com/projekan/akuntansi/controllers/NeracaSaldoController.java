@@ -34,7 +34,7 @@ public class NeracaSaldoController {
 
     @GetMapping("/neraca/show")
     public String arsip(Model model) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         model.addAttribute("user", user);
         konteksPeriode.isi(model, user, null, null);
         return "neraca-show";
@@ -52,7 +52,7 @@ public class NeracaSaldoController {
     public String neracaSaldo(@PathVariable int tahun, @PathVariable int bulan,
             @RequestParam(value = "tahap", required = false) String tahapSlug, Model model) {
 
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         TahapNeracaSaldo tahap = tahapSlug == null
                 ? TahapNeracaSaldo.SEBELUM_PENYESUAIAN
                 : TahapNeracaSaldo.dariSlug(tahapSlug);

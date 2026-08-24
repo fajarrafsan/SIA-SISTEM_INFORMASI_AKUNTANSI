@@ -52,7 +52,7 @@ public class PenjualanController {
 
     @GetMapping("/faktur")
     public String daftarFaktur(Model model) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         model.addAttribute("user", user);
         model.addAttribute("fakturList", penjualanService.daftarFaktur(user));
         return "faktur-list";
@@ -70,7 +70,7 @@ public class PenjualanController {
     public String simpanFaktur(@Valid @ModelAttribute("fakturForm") FakturForm form,
             BindingResult result, Model model, RedirectAttributes redirect) {
 
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         if (result.hasErrors()) {
             siapkanFormFaktur(model, form);
             return "faktur-form";
@@ -97,7 +97,7 @@ public class PenjualanController {
      */
     @GetMapping("/faktur/{id}")
     public String rincianFaktur(@PathVariable Long id, Model model) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         FakturPenjualan faktur = penjualanService.ambilFaktur(user, id);
 
         model.addAttribute("faktur", faktur);
@@ -110,7 +110,7 @@ public class PenjualanController {
     }
 
     private void siapkanFormFaktur(Model model, FakturForm form) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         model.addAttribute("fakturForm", form);
         model.addAttribute("pelangganList", penjualanService.daftarPelanggan(user));
         model.addAttribute("produkList", penjualanService.daftarProduk(user));
@@ -122,7 +122,7 @@ public class PenjualanController {
 
     @GetMapping("/pelanggan")
     public String daftarPelanggan(Model model) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         model.addAttribute("user", user);
         model.addAttribute("pelangganList", penjualanService.daftarPelanggan(user));
         model.addAttribute("pelanggan", new Pelanggan());
@@ -132,7 +132,7 @@ public class PenjualanController {
     @PostMapping("/pelanggan")
     public String simpanPelanggan(@Valid @ModelAttribute("pelanggan") Pelanggan pelanggan,
             BindingResult result, Model model, RedirectAttributes redirect) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         if (result.hasErrors()) {
             model.addAttribute("user", user);
             model.addAttribute("pelangganList", penjualanService.daftarPelanggan(user));
@@ -147,7 +147,7 @@ public class PenjualanController {
 
     @GetMapping("/produk")
     public String daftarProduk(Model model) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         model.addAttribute("user", user);
         model.addAttribute("produkList", penjualanService.daftarProduk(user));
         model.addAttribute("produk", new Produk());
@@ -157,7 +157,7 @@ public class PenjualanController {
     @PostMapping("/produk")
     public String simpanProduk(@Valid @ModelAttribute("produk") Produk produk,
             BindingResult result, Model model, RedirectAttributes redirect) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         if (result.hasErrors()) {
             model.addAttribute("user", user);
             model.addAttribute("produkList", penjualanService.daftarProduk(user));

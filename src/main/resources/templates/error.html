@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terjadi Kesalahan | SIA-Net</title>
+    <link rel="stylesheet" th:href="@{/css/sia.css}">
+</head>
+<body style="min-height: 100vh; display: grid; place-items: center; padding: 24px;">
+<main class="card" style="width: min(620px, 100%);">
+    <div class="card-body" style="display: flex; flex-direction: column; gap: 16px;">
+        <span class="page-badge"><span th:text="${status}">500</span></span>
+        <h1 style="margin: 0; font-size: 28px;">Permintaan tidak dapat diproses</h1>
+        <p style="margin: 0; color: var(--slate-700); line-height: 1.7;">
+            Sistem mengalami kendala saat membuka halaman ini. Muat ulang halaman sekali.
+            Jika masih terjadi, kembali ke dashboard dan ulangi dari sana.
+        </p>
+        <p class="kode" th:if="${path}" th:text="'Lokasi: ' + ${path}">Lokasi</p>
+        <div class="btn-row">
+            <a th:href="@{/dashboard}" class="btn btn-primary">Ke Dashboard</a>
+            <a href="javascript:location.reload()" class="btn btn-secondary">Muat Ulang</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

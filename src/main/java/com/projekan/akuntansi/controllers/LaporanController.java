@@ -40,7 +40,7 @@ public class LaporanController {
 
     @GetMapping("/show")
     public String daftarLaporan(Model model) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         int[] bawaan = konteksPeriode.periodeBawaan(user);
         model.addAttribute("user", user);
         model.addAttribute("tahunBawaan", bawaan[0]);
@@ -51,7 +51,7 @@ public class LaporanController {
 
     @GetMapping("/laba-rugi/{tahun}/{bulan}")
     public String labaRugi(@PathVariable int tahun, @PathVariable int bulan, Model model) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         model.addAttribute("labaRugi", laporanService.labaRugi(user, tahun, bulan));
         isiKonteks(model, user, tahun, bulan);
         return "laba-rugi";
@@ -59,7 +59,7 @@ public class LaporanController {
 
     @GetMapping("/perubahan-modal/{tahun}/{bulan}")
     public String perubahanModal(@PathVariable int tahun, @PathVariable int bulan, Model model) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         model.addAttribute("perubahanModal", laporanService.perubahanModal(user, tahun, bulan));
         isiKonteks(model, user, tahun, bulan);
         return "perubahan-modal";
@@ -67,7 +67,7 @@ public class LaporanController {
 
     @GetMapping("/neraca/{tahun}/{bulan}")
     public String neraca(@PathVariable int tahun, @PathVariable int bulan, Model model) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         model.addAttribute("neraca", laporanService.neraca(user, tahun, bulan));
         isiKonteks(model, user, tahun, bulan);
         return "neraca";

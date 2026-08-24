@@ -44,7 +44,7 @@ public class PeriodeController {
 
     @GetMapping
     public String daftar(Model model) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         model.addAttribute("user", user);
         model.addAttribute("periodeTercatat", periodeService.daftar(user));
         konteksPeriode.isi(model, user, null, null);
@@ -53,7 +53,7 @@ public class PeriodeController {
 
     @GetMapping("/{tahun}/{bulan}")
     public String pratinjau(@PathVariable int tahun, @PathVariable int bulan, Model model) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         model.addAttribute("pratinjau", penutupanService.pratinjau(user, tahun, bulan));
         model.addAttribute("tahun", tahun);
         model.addAttribute("bulan", bulan);
@@ -64,7 +64,7 @@ public class PeriodeController {
     @PostMapping("/{tahun}/{bulan}/tutup")
     @PreAuthorize("hasRole('MANAJER')")
     public String tutup(@PathVariable int tahun, @PathVariable int bulan, RedirectAttributes redirect) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         List<Jurnal> dibuat = penutupanService.tutup(user, tahun, bulan);
 
         redirect.addFlashAttribute("sukses", String.format(
@@ -77,7 +77,7 @@ public class PeriodeController {
     @PostMapping("/{tahun}/{bulan}/buka")
     @PreAuthorize("hasRole('MANAJER')")
     public String buka(@PathVariable int tahun, @PathVariable int bulan, RedirectAttributes redirect) {
-        User user = userService.penggunaSaatIni();
+        User user = userService.pembukuanSaatIni();
         int dihapus = penutupanService.bukaKembali(user, tahun, bulan);
 
         redirect.addFlashAttribute("sukses", String.format(
