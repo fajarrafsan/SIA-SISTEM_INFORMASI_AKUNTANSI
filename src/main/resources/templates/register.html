@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daftar | SIA-Net</title>
+    <title>Registrasi Akun | SIA-Net — Sistem Informasi Akuntansi</title>
     <script>document.documentElement.classList.add('js-motion');</script>
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=Source+Sans+3:wght@400;600&display=swap">
+          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Lexend:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link rel="stylesheet" th:href="@{/css/auth.css}">
 </head>
@@ -21,75 +21,188 @@
 <div class="auth-glow auth-glow--biru" aria-hidden="true"></div>
 <div class="auth-grid-overlay" aria-hidden="true"></div>
 
-<main class="auth-card" data-gerak>
+<div class="auth-shell">
 
-    <div class="auth-brand">
-        <div class="auth-brand-mark"><i class="fa-solid fa-chart-line"></i></div>
-        <div>
-            <h2>SIA-Net</h2>
-            <span>Sistem Informasi Akuntansi</span>
+    <!-- ==================== PANEL KIRI: ONBOARDING & OTOMATISASI AKUN SIA-NET ==================== -->
+    <aside class="auth-showcase" data-gerak>
+        <div class="auth-showcase-top">
+            <div class="auth-brand">
+                <div class="auth-brand-mark"><i class="fa-solid fa-chart-line"></i></div>
+                <div>
+                    <h2>SIA-Net</h2>
+                    <span>Sistem Informasi Akuntansi Terpadu</span>
+                </div>
+            </div>
+            <span class="auth-status-pill">
+                <span class="auth-status-dot"></span> AUTO-COA SETUP
+            </span>
         </div>
-    </div>
 
-    <div class="auth-judul">
-        <h1>Buat akun baru</h1>
-        <p>
-            Bagan akun standar perusahaan dagang dibuat otomatis, dan tautan verifikasi
-            dikirim ke email Anda untuk mengaktifkan akun.
+        <div class="auth-showcase-hero">
+            <span class="auth-eyebrow"><i class="fa-solid fa-layer-group"></i> INISIALISASI PEMBUKUAN OTOMATIS</span>
+            <h2>Mulai Pembukuan Standar Perusahaan Dagang Tanpa Setup Rumit.</h2>
+            <p>
+                Saat akun Anda dibuat, SIA-Net langsung menyiapkan struktur Bagan Akun (Chart of Accounts)
+                lengkap beserta pengelompokan laporan keuangan yang siap dipakai mencatat transaksi.
+            </p>
+        </div>
+
+        <!-- Langkah Otomatisasi & Struktur CoA -->
+        <div class="auth-steps-card" aria-hidden="true">
+            <div class="auth-step-item">
+                <div class="auth-step-icon">
+                    <i class="fa-solid fa-sitemap"></i>
+                </div>
+                <div class="auth-step-body">
+                    <strong>1. Bagan Akun (Chart of Accounts) Otomatis</strong>
+                    <p>Akun Aset (1xx), Liabilitas (2xx), Ekuitas (3xx), Pendapatan (4xx), dan Beban (5xx) langsung terbentuk.</p>
+                    <div class="auth-coa-pills">
+                        <span>1-1100 Kas</span>
+                        <span>1-1200 Piutang</span>
+                        <span>1-1300 Persediaan</span>
+                        <span>4-1100 Penjualan</span>
+                        <span>5-1100 HPP</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="auth-step-item">
+                <div class="auth-step-icon auth-step-icon--blue">
+                    <i class="fa-solid fa-user-check"></i>
+                </div>
+                <div class="auth-step-body">
+                    <strong>2. Tata Kelola Peran (Manajer &amp; Staf)</strong>
+                    <p>Pemisahan wewenang pencatatan draf jurnal oleh Staf serta persetujuan posting &amp; tutup buku oleh Manajer.</p>
+                </div>
+            </div>
+
+            <div class="auth-step-item">
+                <div class="auth-step-icon auth-step-icon--violet">
+                    <i class="fa-solid fa-envelope-circle-check"></i>
+                </div>
+                <div class="auth-step-body">
+                    <strong>3. Aktivasi Email &amp; Isolasi Data</strong>
+                    <p>Setiap akun memiliki pembukuan yang terisolasi penuh dan diamankan melalui verifikasi tautan email.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-showcase-foot">
+            <div class="auth-badges">
+                <span><i class="fa-solid fa-bolt"></i> Siap Pakai &lt; 1 Menit</span>
+                <span><i class="fa-solid fa-file-contract"></i> Siklus Akuntansi Lengkap</span>
+                <span><i class="fa-solid fa-lock"></i> Enkripsi BCrypt</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ==================== PANEL KANAN: FORMULIR REGISTRASI ==================== -->
+    <main class="auth-card" data-gerak>
+
+        <!-- Brand ringkas untuk layar mobile/tablet -->
+        <div class="auth-brand auth-brand--mobile">
+            <div class="auth-brand-mark"><i class="fa-solid fa-chart-line"></i></div>
+            <div>
+                <h2>SIA-Net</h2>
+                <span>Sistem Informasi Akuntansi</span>
+            </div>
+        </div>
+
+        <!-- Navigasi Tab Masuk / Daftar -->
+        <nav class="auth-tabs" aria-label="Navigasi Autentikasi">
+            <a th:href="@{/login}" class="auth-tab">
+                <i class="fa-solid fa-arrow-right-to-bracket"></i> Masuk Akun
+            </a>
+            <a th:href="@{/register}" class="auth-tab is-active" aria-current="page">
+                <i class="fa-solid fa-user-plus"></i> Daftar Baru
+            </a>
+        </nav>
+
+        <div class="auth-judul">
+            <span class="auth-judul-badge"><i class="fa-solid fa-sparkles fa-solid fa-wand-magic-sparkles"></i> REGISTRASI AKUN BARU</span>
+            <h1>Buat akun SIA-Net</h1>
+            <p>
+                Bagan akun standar perusahaan dagang dibuat otomatis, dan tautan verifikasi
+                dikirim ke email Anda untuk mengaktifkan akun.
+            </p>
+        </div>
+
+        <div class="auth-flash auth-flash--galat" th:if="${error}">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <div th:text="${error}">Terjadi kesalahan.</div>
+        </div>
+
+        <form th:action="@{/register}" th:object="${user}" method="post" class="auth-form">
+
+            <div class="form-group">
+                <div class="form-label-row">
+                    <label for="username">Username</label>
+                    <span class="form-hint">3&ndash;60 karakter</span>
+                </div>
+                <div class="auth-field">
+                    <input type="text" id="username" th:field="*{username}" placeholder="Contoh: fajar_akuntansi"
+                           required minlength="3" maxlength="60" autofocus autocomplete="username">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <p class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></p>
+            </div>
+
+            <div class="form-group">
+                <div class="form-label-row">
+                    <label for="email">Alamat Email Aktif</label>
+                    <span class="form-hint">Untuk tautan aktivasi</span>
+                </div>
+                <div class="auth-field">
+                    <input type="email" id="email" th:field="*{email}" placeholder="nama@perusahaan.com"
+                           required maxlength="120" autocomplete="email">
+                    <i class="fa-solid fa-envelope"></i>
+                </div>
+                <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+            </div>
+
+            <div class="form-group">
+                <div class="form-label-row">
+                    <label for="password">Password</label>
+                    <span class="caps-warning" data-caps hidden>
+                        <i class="fa-solid fa-circle-up"></i> Caps Lock aktif
+                    </span>
+                </div>
+                <div class="auth-field">
+                    <input type="password" id="password" th:field="*{password}" placeholder="Minimal 8 karakter disarankan"
+                           required autocomplete="new-password" data-sandi-ukur>
+                    <i class="fa-solid fa-lock"></i>
+                    <button type="button" class="auth-lihat" data-lihat aria-label="Tampilkan sandi">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
+                <!-- Indikator kekuatan sandi interaktif -->
+                <div class="sandi-meter" data-sandi-meter aria-hidden="true">
+                    <div class="sandi-bar">
+                        <span></span><span></span><span></span><span></span>
+                    </div>
+                    <small class="sandi-label" data-sandi-label>Gunakan kombinasi huruf, angka &amp; simbol</small>
+                </div>
+                <p class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+            </div>
+
+            <div class="auth-provision-info">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>Termasuk pembuatan otomatis <strong>Bagan Akun Standar</strong> &amp; periode akuntansi awal.</span>
+            </div>
+
+            <button type="submit" class="btn-auth">
+                <span>Buat Akun &amp; Siapkan Buku Besar</span> <i class="fa-solid fa-user-plus"></i>
+            </button>
+        </form>
+
+        <p class="auth-aksi">
+            Sudah punya akun SIA-Net? <a th:href="@{/login}">Masuk di sini</a>
         </p>
-    </div>
+    </main>
 
-    <div class="auth-flash auth-flash--galat" th:if="${error}">
-        <i class="fa-solid fa-circle-exclamation"></i>
-        <div th:text="${error}">Terjadi kesalahan.</div>
-    </div>
+</div>
 
-    <form th:action="@{/register}" th:object="${user}" method="post" class="auth-form">
-
-        <div class="form-group">
-            <label for="username">Username</label>
-            <div class="auth-field">
-                <input type="text" id="username" th:field="*{username}" placeholder="Nama pengguna Anda"
-                       required minlength="3" maxlength="60" autocomplete="username">
-                <i class="fa-solid fa-user"></i>
-            </div>
-            <p class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></p>
-        </div>
-
-        <div class="form-group">
-            <label for="email">Email</label>
-            <div class="auth-field">
-                <input type="email" id="email" th:field="*{email}" placeholder="nama@email.com"
-                       required maxlength="120" autocomplete="email">
-                <i class="fa-solid fa-envelope"></i>
-            </div>
-            <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
-        </div>
-
-        <div class="form-group">
-            <label for="password">Password</label>
-            <div class="auth-field">
-                <input type="password" id="password" th:field="*{password}" placeholder="Minimal 8 karakter disarankan"
-                       required autocomplete="new-password">
-                <i class="fa-solid fa-lock"></i>
-                <button type="button" class="auth-lihat" data-lihat aria-label="Tampilkan sandi">
-                    <i class="fa-solid fa-eye"></i>
-                </button>
-            </div>
-            <p class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
-        </div>
-
-        <button type="submit" class="btn-auth">
-            <span>Buat Akun</span> <i class="fa-solid fa-user-plus"></i>
-        </button>
-    </form>
-
-    <p class="auth-aksi">
-        Sudah punya akun? <a th:href="@{/login}">Masuk di sini</a>
-    </p>
-</main>
-
-<p class="auth-kaki">&copy; 2026 SIA-Net &mdash; Sistem Informasi Akuntansi</p>
+<p class="auth-kaki">&copy; 2026 SIA-Net &mdash; Sistem Informasi Akuntansi Perusahaan Dagang</p>
 
 <script type="module" th:src="@{/js/auth-motion.js}"></script>
 </body>

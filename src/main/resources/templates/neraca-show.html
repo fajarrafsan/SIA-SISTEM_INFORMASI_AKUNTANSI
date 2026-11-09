@@ -11,31 +11,87 @@
     <aside th:replace="~{fragments/layout :: sidebar('neraca')}"></aside>
 
     <div class="page-shell">
-        <header th:replace="~{fragments/layout :: topbar('Siklus Akuntansi — Tahap 4, 6, 9', 'Neraca Saldo')}"></header>
+        <header th:replace="~{fragments/layout :: topbar('Siklus Akuntansi — Tahap 4, 6 & 9', 'Neraca Saldo (Trial Balance)')}"></header>
 
         <main class="main-content">
-            <nav class="breadcrumb">
-                <a th:href="@{/dashboard}">Dashboard</a>
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+                <a th:href="@{/dashboard}"><i class="fa-solid fa-house" style="font-size: 11px;"></i> Dashboard</a>
                 <i class="fa-solid fa-chevron-right"></i>
-                <span>Neraca Saldo</span>
+                <strong style="color: var(--slate-700);">Neraca Saldo</strong>
             </nav>
 
             <div th:replace="~{fragments/layout :: flash}"></div>
 
-            <section class="page-heading" data-gerak>
-                <div>
-                    <span class="page-badge"><i class="fa-solid fa-scale-balanced"></i> TAHAP 4, 6, 9</span>
-                    <h2>Neraca Saldo</h2>
+            <!-- ========================================= BANNER KEPALA NERACA SALDO -->
+            <section class="page-heading jurnal-hero" data-gerak>
+                <div class="jurnal-hero-copy">
+                    <div class="jurnal-hero-badges">
+                        <span class="page-badge">
+                            <i class="fa-solid fa-scale-balanced"></i> TAHAP 04, 06 &amp; 09 &bull; UJI KESEIMBANGAN SALDO
+                        </span>
+                        <span class="jurnal-stat-pill" th:if="${daftarPeriode != null}">
+                            <i class="fa-regular fa-calendar-check"></i>
+                            <span th:text="${#lists.size(daftarPeriode)} + ' Periode Tersedia'">0 Periode Tersedia</span>
+                        </span>
+                        <span class="jurnal-draft-pill"
+                              th:classappend="${draftCount != null and draftCount > 0} ? 'warn' : 'ok'">
+                            <i class="fa-solid"
+                               th:classappend="${draftCount != null and draftCount > 0} ? 'fa-hourglass-half' : 'fa-circle-check'"></i>
+                            <span th:text="${draftCount != null and draftCount > 0}
+                                ? (${draftCount} + ' Jurnal Draft Belum Masuk Neraca Saldo')
+                                : 'Seluruh Jurnal Terposting &amp; Siap Diuji'">Status</span>
+                        </span>
+                    </div>
+                    <h2>Neraca Saldo (Trial Balance)</h2>
                     <p>
-                        Tersedia dalam tiga tahap — sebelum penyesuaian, setelah penyesuaian, dan
-                        setelah penutupan. Ketiganya dihitung dari data yang sama dan hanya dibedakan
-                        oleh jenis jurnal yang ikut dijumlahkan.
+                        Menguji keseimbangan agregat seluruh <strong>Saldo Akhir Debit</strong> dan
+                        <strong>Saldo Akhir Kredit</strong> dari Buku Besar dalam tiga tahapan siklus akuntansi:
+                        <em>Sebelum Penyesuaian</em>, <em>Setelah Penyesuaian</em>, dan <em>Setelah Penutupan</em>.
                     </p>
+                </div>
+                <div class="btn-row">
+                    <a th:href="@{/buku-besar/show}" class="btn btn-secondary">
+                        <i class="fa-solid fa-book-open"></i> Buku Besar
+                    </a>
+                    <a th:href="@{/jurnal/create(tipe='PENYESUAIAN')}" class="btn btn-primary">
+                        <i class="fa-solid fa-sliders"></i> Catat Jurnal Penyesuaian
+                    </a>
                 </div>
             </section>
 
+            <!-- ========================================= 3 TAHAP NERACA SALDO -->
+            <section class="ns-stage-overview" data-gerak aria-label="Tiga Tahap Neraca Saldo">
+                <div class="ns-stage-box">
+                    <div class="ns-stage-box-head">
+                        <span class="ns-stage-badge emerald">TAHAP 04</span>
+                        <i class="fa-solid fa-table-list"></i>
+                    </div>
+                    <strong>1. Sebelum Penyesuaian</strong>
+                    <p>Menjumlahkan saldo akun dari Jurnal Umum bulanan untuk memverifikasi kesamaan Debit dan Kredit awal.</p>
+                </div>
+
+                <div class="ns-stage-box">
+                    <div class="ns-stage-box-head">
+                        <span class="ns-stage-badge blue">TAHAP 06</span>
+                        <i class="fa-solid fa-sliders"></i>
+                    </div>
+                    <strong>2. Setelah Penyesuaian (NSSP)</strong>
+                    <p>Menggabungkan Jurnal Penyesuaian (penyusutan, akrual, beban dibayar di muka) sebagai basis Laporan Keuangan.</p>
+                </div>
+
+                <div class="ns-stage-box">
+                    <div class="ns-stage-box-head">
+                        <span class="ns-stage-badge indigo">TAHAP 09</span>
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                    <strong>3. Setelah Penutupan</strong>
+                    <p>Memastikan akun nominal (Pendapatan &amp; Beban) telah nihil dan menyisakan akun riil untuk periode berikutnya.</p>
+                </div>
+            </section>
+
+            <!-- ========================================= DAFTAR PERIODE NERACA SALDO -->
             <div data-gerak>
-                <div th:replace="~{fragments/periode-picker :: daftar('/neraca', 'Buka periode untuk melihat neraca saldonya.')}"></div>
+                <div th:replace="~{fragments/periode-picker :: daftar('/neraca', 'Pilih periode pembukuan untuk membuka lembar pengujian Neraca Saldo.')}"></div>
             </div>
         </main>
     </div>

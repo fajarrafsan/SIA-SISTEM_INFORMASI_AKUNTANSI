@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: kepala('Jurnal Periode')}"></head>
+<head th:replace="~{fragments/layout :: kepala('Jurnal ' + ${labelPeriode})}"></head>
 <body class="halaman-jurnal tema-gelap">
     <!-- Gerbang animasi: pasang sebelum konten agar elemen bergerak tidak
          berkedip saat halaman masih dimuat. -->
@@ -11,33 +11,47 @@
     <aside th:replace="~{fragments/layout :: sidebar('jurnal')}"></aside>
 
     <div class="page-shell">
-        <header th:replace="~{fragments/layout :: topbar('Siklus Akuntansi — Tahap 2', 'Jurnal')}"></header>
+        <header th:replace="~{fragments/layout :: topbar('Siklus Akuntansi — Tahap 2', 'Jurnal Periode ' + ${labelPeriode})}"></header>
 
         <main class="main-content">
             <nav class="breadcrumb">
-                <a th:href="@{/dashboard}">Dashboard</a>
+                <a th:href="@{/dashboard}"><i class="fa-solid fa-house" style="font-size: 11px;"></i> Dashboard</a>
                 <i class="fa-solid fa-chevron-right"></i>
                 <a th:href="@{/jurnal/show}">Jurnal</a>
                 <i class="fa-solid fa-chevron-right"></i>
-                <span th:text="${labelPeriode}">Agustus 2026</span>
+                <strong style="color: var(--slate-700);" th:text="${labelPeriode}">Agustus 2026</strong>
             </nav>
 
             <div th:replace="~{fragments/layout :: flash}"></div>
 
-            <section class="page-heading" data-gerak>
-                <div>
-                    <span class="page-badge"><i class="fa-solid fa-book"></i> TAHAP 2</span>
-                    <h2 th:text="'Jurnal ' + ${labelPeriode}">Jurnal Agustus 2026</h2>
-                    <p th:text="${#lists.size(jurnals)} + ' transaksi tercatat pada periode ini.'">
-                        0 transaksi.
+            <!-- ========================================= BANNER PERIODE JURNAL -->
+            <section class="page-heading jurnal-hero" data-gerak>
+                <div class="jurnal-hero-copy">
+                    <div class="jurnal-hero-badges">
+                        <span class="page-badge">
+                            <i class="fa-solid fa-book"></i> TAHAP 02 &bull; VOUCHER JURNAL
+                        </span>
+                        <span class="jurnal-stat-pill">
+                            <i class="fa-solid fa-list-check"></i>
+                            <span th:text="${#lists.size(jurnals)} + ' Transaksi Tercatat'">0 Transaksi</span>
+                        </span>
+                        <span class="jurnal-draft-pill" th:classappend="${periodeTertutup} ? 'locked' : 'ok'">
+                            <i th:class="${periodeTertutup} ? 'fa-solid fa-lock' : 'fa-solid fa-lock-open'"></i>
+                            <span th:text="${periodeTertutup} ? 'Periode Tertutup' : 'Periode Terbuka'">Status</span>
+                        </span>
+                    </div>
+                    <h2 th:text="'Jurnal Umum — Periode ' + ${labelPeriode}">Jurnal Agustus 2026</h2>
+                    <p>
+                        Rincian seluruh voucher jurnal periode berjalan. Setiap transaksi menampilkan pasangan
+                        akun Debit dan Kredit secara utuh beserta jejak pencatatnya.
                     </p>
                 </div>
                 <div class="btn-row">
-                    <a th:href="@{/jurnal/create}" class="btn btn-primary">
+                    <a th:href="@{/jurnal/create}" class="btn btn-primary" th:unless="${periodeTertutup}">
                         <i class="fa-solid fa-plus"></i> Catat Transaksi
                     </a>
                     <a th:href="@{'/buku-besar/' + ${tahun} + '/' + ${bulan}}" class="btn btn-secondary">
-                        Buku Besar <i class="fa-solid fa-arrow-right"></i>
+                        <i class="fa-solid fa-book-open"></i> Buku Besar <i class="fa-solid fa-arrow-right"></i>
                     </a>
                 </div>
             </section>
@@ -47,76 +61,104 @@
                 <div>
                     <strong>Periode ini sudah ditutup</strong>
                     Jurnal baru tidak dapat ditambahkan dan jurnal lama tidak dapat diubah,
-                    sehingga laporan yang sudah terbit tidak berubah tanpa jejak.
+                    sehingga laporan keuangan yang telah diterbitkan terjaga integritasnya.
                 </div>
             </div>
 
             <div class="flash peringatan" data-gerak th:if="${jumlahDraft > 0}">
                 <i class="fa-solid fa-clock"></i>
                 <div>
-                    <strong th:text="${jumlahDraft} + ' jurnal masih draft'">0 draft</strong>
-                    Jurnal draft belum dihitung ke dalam total di bawah maupun ke laporan mana pun.
+                    <strong th:text="${jumlahDraft} + ' voucher jurnal masih berstatus Draft'">0 draft</strong>
+                    Jurnal draft belum dihitung ke dalam total mutasi di bawah maupun ke laporan keuangan.
                 </div>
             </div>
 
+            <!-- ========================================= 3 KARTU RINGKASAN MUTASI -->
             <div class="card-grid">
                 <div class="stat info" data-gerak>
                     <div class="stat-atas">
-                        <span class="stat-label">Total Debit (diposting)</span>
-                        <span class="stat-ikon" aria-hidden="true"><i class="fa-solid fa-arrow-down"></i></span>
+                        <span class="stat-label">Total Debit (Diposting)</span>
+                        <span class="stat-ikon" aria-hidden="true"><i class="fa-solid fa-arrow-down-short-wide"></i></span>
                     </div>
                     <strong class="stat-value"
                             th:text="'Rp' + ${#numbers.formatDecimal(totalDebit, 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
+                    <span class="stat-note">Akumulasi sisi debit terposting</span>
                 </div>
+
                 <div class="stat info" data-gerak>
                     <div class="stat-atas">
-                        <span class="stat-label">Total Kredit (diposting)</span>
-                        <span class="stat-ikon" aria-hidden="true"><i class="fa-solid fa-arrow-up"></i></span>
+                        <span class="stat-label">Total Kredit (Diposting)</span>
+                        <span class="stat-ikon" aria-hidden="true"><i class="fa-solid fa-arrow-up-short-wide"></i></span>
                     </div>
                     <strong class="stat-value"
                             th:text="'Rp' + ${#numbers.formatDecimal(totalKredit, 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
+                    <span class="stat-note">Akumulasi sisi kredit terposting</span>
                 </div>
+
                 <div class="stat" data-gerak th:classappend="${totalDebit.compareTo(totalKredit) == 0} ? 'good' : 'bad'">
                     <div class="stat-atas">
-                        <span class="stat-label">Keseimbangan</span>
+                        <span class="stat-label">Keseimbangan Jurnal</span>
                         <span class="stat-ikon" aria-hidden="true"><i
                                 th:class="${totalDebit.compareTo(totalKredit) == 0} ? 'fa-solid fa-scale-balanced' : 'fa-solid fa-triangle-exclamation'"></i></span>
                     </div>
                     <strong class="stat-value"
                             th:text="${totalDebit.compareTo(totalKredit) == 0} ? 'Seimbang' : 'Timpang'">Seimbang</strong>
-                    <span class="stat-note">Debit dan kredit harus sama persis.</span>
+                    <span class="stat-note">Prinsip berpasangan: Debit = Kredit</span>
                 </div>
             </div>
 
-            <div class="pemilih" data-gerak>
-                <a th:href="@{'/jurnal-umum/' + ${tahun} + '/' + ${bulan}}"
-                   th:classappend="${tipeTerpilih == null} ? 'aktif'">Semua jenis</a>
-                <a th:each="t : ${tipeJurnalList}"
-                   th:href="@{'/jurnal-umum/' + ${tahun} + '/' + ${bulan}(tipe=${t})}"
-                   th:classappend="${tipeTerpilih != null and tipeTerpilih.name() == t.name()} ? 'aktif'"
-                   th:text="${t.label}">Jurnal Umum</a>
-            </div>
+            <!-- ========================================= BILAH FILTER & PENCARIAN VOUCHER -->
+            <section class="card jurnal-filter-bar" data-gerak>
+                <div class="pemilih">
+                    <a th:href="@{'/jurnal-umum/' + ${tahun} + '/' + ${bulan}}"
+                       th:classappend="${tipeTerpilih == null} ? 'aktif'">
+                        <i class="fa-solid fa-layer-group"></i> Semua Jenis
+                    </a>
+                    <a th:each="t : ${tipeJurnalList}"
+                       th:href="@{'/jurnal-umum/' + ${tahun} + '/' + ${bulan}(tipe=${t})}"
+                       th:classappend="${tipeTerpilih != null and tipeTerpilih.name() == t.name()} ? 'aktif'"
+                       th:text="${t.label}">Jurnal Umum</a>
+                </div>
+
+                <div class="jurnal-search-wrap" th:unless="${#lists.isEmpty(jurnals)}">
+                    <div class="field coa-search-field">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="search" id="cariEntriJurnal"
+                               placeholder="Cari no. bukti, keterangan, atau akun..."
+                               aria-label="Cari entri jurnal">
+                    </div>
+                </div>
+            </section>
 
             <div class="kosong card" th:if="${#lists.isEmpty(jurnals)}">
                 <i class="fa-solid fa-book-open"></i>
                 <h3>Belum ada jurnal pada periode ini</h3>
-                <p>Catat transaksi pertama untuk periode ini.</p>
+                <p>Catat transaksi pertama untuk memulai pembukuan periode ini.</p>
                 <a th:href="@{/jurnal/create}" class="btn btn-primary">
                     <i class="fa-solid fa-plus"></i> Catat Transaksi
                 </a>
             </div>
 
-            <!-- Setiap transaksi ditampilkan sebagai satu entri jurnal yang utuh:
-                 akun debit di atas, akun kredit menjorok ke dalam di bawahnya. -->
-            <section th:unless="${#lists.isEmpty(jurnals)}">
-                <article class="entri" data-gerak th:each="j : ${jurnals}">
+            <!-- ========================================= DAFTAR VOUCHER JURNAL -->
+            <section th:unless="${#lists.isEmpty(jurnals)}" id="daftarEntriJurnal">
+                <article class="entri jurnal-voucher" data-gerak th:each="j : ${jurnals}"
+                         th:attr="data-jurnal-teks=${#strings.toLowerCase(j.noBukti + ' ' + j.keterangan)}">
                     <div class="entri-head">
                         <div class="entri-judul">
-                            <span class="entri-nomor" th:text="${j.noBukti}">JU-2026-08-0001</span>
-                            <span class="entri-tanggal"
-                                  th:text="${#temporals.format(j.tanggal, 'd MMMM yyyy')}">5 Agustus 2026</span>
-                            <span class="badge posted" th:if="${j.posted}">Diposting</span>
-                            <span class="badge draft" th:unless="${j.posted}">Draft</span>
+                            <span class="entri-nomor">
+                                <i class="fa-solid fa-receipt"></i>
+                                <span th:text="${j.noBukti}">JU-2026-08-0001</span>
+                            </span>
+                            <span class="entri-tanggal">
+                                <i class="fa-regular fa-calendar"></i>
+                                <span th:text="${#temporals.format(j.tanggal, 'd MMMM yyyy')}">5 Agustus 2026</span>
+                            </span>
+                            <span class="badge posted" th:if="${j.posted}">
+                                <i class="fa-solid fa-check"></i> Diposting
+                            </span>
+                            <span class="badge draft" th:unless="${j.posted}">
+                                <i class="fa-solid fa-clock"></i> Draft
+                            </span>
                             <span class="badge netral" th:if="${j.tipe.name() != 'UMUM'}"
                                   th:text="${j.tipe.label}">Jurnal Penyesuaian</span>
                             <span class="badge bahaya" th:if="${j.pembalik}">
@@ -144,53 +186,62 @@
                                   th:action="@{'/jurnal/' + ${j.id} + '/pembalik'}" method="post"
                                   data-konfirmasi="Buat jurnal pembalik untuk mengoreksi entri ini? Jurnal asli tetap disimpan.">
                                 <button type="submit" class="btn btn-secondary btn-sm">
-                                    <i class="fa-solid fa-rotate-left"></i> Balik
+                                    <i class="fa-solid fa-rotate-left"></i> Buat Pembalik
                                 </button>
                             </form>
                         </div>
                     </div>
 
-                    <div style="padding: 12px 16px 4px;">
-                        <p class="entri-keterangan" th:text="${j.keterangan}" style="margin: 0 0 10px;">
-                            Keterangan transaksi
-                        </p>
+                    <div class="jurnal-voucher-desc">
+                        <i class="fa-regular fa-comment-dots"></i>
+                        <p class="entri-keterangan" th:text="${j.keterangan}">Keterangan transaksi</p>
                     </div>
 
                     <div class="table-wrap">
-                        <table class="data">
+                        <table class="data jurnal-lines-table">
                             <thead>
                             <tr>
-                                <th scope="col">Akun</th>
-                                <th scope="col">Ref</th>
-                                <th scope="col" class="num">Debit</th>
-                                <th scope="col" class="num">Kredit</th>
+                                <th scope="col">Nama Akun</th>
+                                <th scope="col" style="width: 110px;">Kode Ref</th>
+                                <th scope="col" class="num" style="width: 180px;">Debit (Rp)</th>
+                                <th scope="col" class="num" style="width: 180px;">Kredit (Rp)</th>
                             </tr>
                             </thead>
                             <tbody>
                             <tr th:each="b : ${j.baris}" th:classappend="${b.kredit} ? 'indent'">
-                                <td th:text="${b.account.namaReff}">Kas</td>
-                                <td class="kode" th:text="${b.account.noReff}">111</td>
-                                <td class="num"
-                                    th:text="${b.debit.signum() == 0} ? '—' : ${#numbers.formatDecimal(b.debit, 1, 'POINT', 0, 'COMMA')}">—</td>
-                                <td class="num"
-                                    th:text="${b.kredit.signum() == 0} ? '—' : ${#numbers.formatDecimal(b.kredit, 1, 'POINT', 0, 'COMMA')}">—</td>
+                                <td>
+                                    <span class="jurnal-kredit-indent" th:if="${b.kredit}" aria-hidden="true">&rdsh;</span>
+                                    <strong th:text="${b.account.namaReff}" style="font-weight: 600;">Kas</strong>
+                                </td>
+                                <td>
+                                    <span class="coa-code-pill" th:text="${b.account.noReff}">111</span>
+                                </td>
+                                <td class="num jurnal-num-debit"
+                                    th:text="${b.debit.signum() == 0} ? '—' : 'Rp' + ${#numbers.formatDecimal(b.debit, 1, 'POINT', 0, 'COMMA')}">—</td>
+                                <td class="num jurnal-num-kredit"
+                                    th:text="${b.kredit.signum() == 0} ? '—' : 'Rp' + ${#numbers.formatDecimal(b.kredit, 1, 'POINT', 0, 'COMMA')}">—</td>
                             </tr>
                             <tr class="total">
-                                <td colspan="2">Total</td>
+                                <td colspan="2">Total Pasangan Transaksi</td>
                                 <td class="num"
-                                    th:text="${#numbers.formatDecimal(j.totalDebit, 1, 'POINT', 0, 'COMMA')}">0</td>
+                                    th:text="'Rp' + ${#numbers.formatDecimal(j.totalDebit, 1, 'POINT', 0, 'COMMA')}">0</td>
                                 <td class="num"
-                                    th:text="${#numbers.formatDecimal(j.totalKredit, 1, 'POINT', 0, 'COMMA')}">0</td>
+                                    th:text="'Rp' + ${#numbers.formatDecimal(j.totalKredit, 1, 'POINT', 0, 'COMMA')}">0</td>
                             </tr>
                             </tbody>
                         </table>
                     </div>
 
-                    <div style="padding: 10px 16px; font-size: 12px; color: var(--slate-500);"
-                         th:if="${j.dibuatOleh != null}">
-                        Dicatat oleh <strong th:text="${j.dibuatOleh}">pengguna</strong>
-                        <span th:if="${j.dibuatPada != null}"
-                              th:text="' pada ' + ${#temporals.format(j.dibuatPada, 'd MMM yyyy HH:mm')}"></span>
+                    <div class="jurnal-voucher-foot" th:if="${j.dibuatOleh != null}">
+                        <span>
+                            <i class="fa-regular fa-user"></i>
+                            Dicatat oleh <strong th:text="${j.dibuatOleh}">pengguna</strong>
+                            <span th:if="${j.dibuatPada != null}"
+                                  th:text="' • ' + ${#temporals.format(j.dibuatPada, 'd MMM yyyy HH:mm')}"></span>
+                        </span>
+                        <span class="jurnal-balance-ok">
+                            <i class="fa-solid fa-check-double"></i> Seimbang
+                        </span>
                     </div>
                 </article>
             </section>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk | SIA-Net</title>
+    <title>Masuk Portal | SIA-Net — Sistem Informasi Akuntansi</title>
     <script>document.documentElement.classList.add('js-motion');</script>
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=Source+Sans+3:wght@400;600&display=swap">
+          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Lexend:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link rel="stylesheet" th:href="@{/css/auth.css}">
 </head>
@@ -21,150 +21,286 @@
 <div class="auth-glow auth-glow--biru" aria-hidden="true"></div>
 <div class="auth-grid-overlay" aria-hidden="true"></div>
 
-<main class="auth-card" data-gerak>
+<div class="auth-shell">
 
-    <div class="auth-brand">
-        <div class="auth-brand-mark"><i class="fa-solid fa-chart-line"></i></div>
-        <div>
-            <h2>SIA-Net</h2>
-            <span>Sistem Informasi Akuntansi</span>
-        </div>
-    </div>
-
-    <div class="auth-judul">
-        <h1>Selamat datang kembali</h1>
-        <p>Masuk untuk melanjutkan pembukuan Anda.</p>
-    </div>
-
-    <!--
-        Jalan cadangan saat email verifikasi gagal terkirim, apa pun sebabnya:
-        kunci API belum aktif di proses yang sedang berjalan, Brevo menolak,
-        atau alamatnya salah ketik. Tanpa ini pengguna hanya bisa menunggu
-        email yang tidak akan pernah datang, tanpa tahu kenapa dan tanpa jalan
-        keluar — sebab mendaftar ulang ditolak (email sudah dipakai) dan masuk
-        pun ditolak (belum terverifikasi).
-    -->
-    <div class="auth-flash auth-flash--galat" th:if="${tautanAktivasi}">
-        <i class="fa-solid fa-triangle-exclamation"></i>
-        <div>
-            <strong>Tautan verifikasi tidak berhasil dikirim lewat email</strong>
-            <p style="margin: 4px 0 8px;">
-                Akun Anda tetap tersimpan. Klik tombol di bawah untuk mengaktifkannya
-                langsung, tanpa menunggu email.
-            </p>
-            <a th:href="${tautanAktivasi}" class="btn-auth" style="display: inline-flex; width: auto; padding: 8px 18px; font-size: 13.5px;">
-                <span>Aktifkan akun sekarang</span> <i class="fa-solid fa-arrow-right"></i>
-            </a>
-        </div>
-    </div>
-
-    <div class="auth-flash auth-flash--sukses" th:if="${param.daftar != null and tautanAktivasi == null}">
-        <i class="fa-solid fa-circle-check"></i>
-        <div>
-            <strong>Pendaftaran berhasil</strong>
-            Tautan verifikasi telah dikirim ke email Anda. Buka tautan itu untuk mengaktifkan akun.
-        </div>
-    </div>
-
-    <div class="auth-flash auth-flash--sukses" th:if="${param.terverifikasi}">
-        <i class="fa-solid fa-circle-check"></i>
-        <div>
-            <strong>Email terverifikasi</strong>
-            Akun Anda aktif. Silakan masuk.
-        </div>
-    </div>
-
-    <div class="auth-flash auth-flash--galat" th:if="${param['verifikasi-gagal']}">
-        <i class="fa-solid fa-circle-exclamation"></i>
-        <div>Tautan verifikasi tidak valid atau sudah kedaluwarsa.</div>
-    </div>
-
-    <div class="auth-flash auth-flash--galat" th:if="${param['belum-verifikasi']}">
-        <i class="fa-solid fa-envelope-circle-check"></i>
-        <div>
-            <strong>Email belum diverifikasi</strong>
-            Cek kotak masuk Anda dan klik tautan aktivasi sebelum masuk. Belum menerima
-            emailnya? Gunakan <em>Kirim ulang tautan verifikasi</em> di bawah.
-        </div>
-    </div>
-
-    <div class="auth-flash auth-flash--galat" th:if="${param.error}">
-        <i class="fa-solid fa-circle-exclamation"></i>
-        <div>Username atau password salah.</div>
-    </div>
-
-    <div class="auth-flash auth-flash--info" th:if="${param.logout}">
-        <i class="fa-solid fa-circle-info"></i>
-        <div>Anda sudah keluar dari sistem.</div>
-    </div>
-
-    <div class="auth-flash auth-flash--sukses" th:if="${sukses}">
-        <i class="fa-solid fa-circle-check"></i>
-        <div th:text="${sukses}">Tautan verifikasi baru sudah dikirim.</div>
-    </div>
-
-    <div class="auth-flash auth-flash--galat" th:if="${error}">
-        <i class="fa-solid fa-circle-exclamation"></i>
-        <div th:text="${error}">Terjadi kesalahan.</div>
-    </div>
-
-    <form th:action="@{/login}" method="post" class="auth-form">
-
-        <div class="form-group">
-            <label for="username">Username</label>
-            <div class="auth-field">
-                <input type="text" id="username" name="username" placeholder="Nama pengguna Anda"
-                       required autofocus autocomplete="username">
-                <i class="fa-solid fa-user"></i>
-            </div>
-        </div>
-
-        <div class="form-group">
-            <label for="password">Password</label>
-            <div class="auth-field">
-                <input type="password" id="password" name="password" placeholder="Kata sandi Anda"
-                       required autocomplete="current-password">
-                <i class="fa-solid fa-lock"></i>
-                <button type="button" class="auth-lihat" data-lihat aria-label="Tampilkan sandi">
-                    <i class="fa-solid fa-eye"></i>
-                </button>
-            </div>
-        </div>
-
-        <button type="submit" class="btn-auth">
-            <span>Masuk</span> <i class="fa-solid fa-arrow-right-to-bracket"></i>
-        </button>
-    </form>
-
-    <p class="auth-aksi">
-        Belum punya akun? <a th:href="@{/register}">Daftar sekarang</a>
-    </p>
-
-    <!--
-        Jalur kirim ulang. Diciutkan lewat <details> bawaan HTML supaya tidak
-        mengganggu tampilan login sehari-hari, tetapi selalu tersedia — tanpa
-        ini, satu-satunya pemulihan dari email yang gagal terkirim adalah
-        menghubungi seseorang yang bisa mengubah data lewat basis data langsung.
-    -->
-    <details class="auth-kirim-ulang">
-        <summary>Belum menerima email verifikasi?</summary>
-        <form th:action="@{/kirim-ulang-verifikasi}" method="post" class="auth-form">
-            <div class="form-group">
-                <label for="usernameAtauEmail">Username atau email akun Anda</label>
-                <div class="auth-field">
-                    <input type="text" id="usernameAtauEmail" name="usernameAtauEmail"
-                           placeholder="Username atau email saat mendaftar" required autocomplete="username">
-                    <i class="fa-solid fa-envelope"></i>
+    <!-- ==================== PANEL KIRI: IDENTITAS & PREVIEW SIA-NET ==================== -->
+    <aside class="auth-showcase" data-gerak>
+        <div class="auth-showcase-top">
+            <div class="auth-brand">
+                <div class="auth-brand-mark"><i class="fa-solid fa-chart-line"></i></div>
+                <div>
+                    <h2>SIA-Net</h2>
+                    <span>Sistem Informasi Akuntansi Terpadu</span>
                 </div>
             </div>
-            <button type="submit" class="btn-auth btn-auth--sekunder">
-                <span>Kirim ulang tautan verifikasi</span> <i class="fa-solid fa-paper-plane"></i>
+            <span class="auth-status-pill">
+                <span class="auth-status-dot"></span> DOUBLE-ENTRY ENGINE
+            </span>
+        </div>
+
+        <div class="auth-showcase-hero">
+            <span class="auth-eyebrow"><i class="fa-solid fa-building-columns"></i> PLATFORM PEMBUKUAN &amp; KEUANGAN</span>
+            <h2>Kendali Penuh Siklus Akuntansi &amp; Laporan Keuangan Real-Time.</h2>
+            <p>
+                Catat jurnal umum, kelola faktur penjualan &amp; piutang dagang, pantau buku besar,
+                hingga sajikan laporan keuangan yang selalu seimbang dan siap diaudit setiap periode.
+            </p>
+        </div>
+
+        <!-- Ilustrasi Mini Ledger & Ringkasan Modul SIA-Net -->
+        <div class="auth-ledger-card" aria-hidden="true">
+            <div class="auth-ledger-head">
+                <div class="auth-ledger-title">
+                    <i class="fa-solid fa-book-bookmark"></i>
+                    <span>Ikhtisar Buku Besar &amp; Jurnal Otomatis</span>
+                </div>
+                <span class="auth-ledger-badge">
+                    <i class="fa-solid fa-check-double"></i> DEBIT = KREDIT
+                </span>
+            </div>
+
+            <div class="auth-ledger-table">
+                <div class="auth-ledger-row auth-ledger-row--head">
+                    <span>KODE AKUN</span>
+                    <span>NAMA AKUN</span>
+                    <span class="kanan">DEBIT</span>
+                    <span class="kanan">KREDIT</span>
+                </div>
+                <div class="auth-ledger-row">
+                    <span class="mono">1-1100</span>
+                    <span>Kas &amp; Setara Kas</span>
+                    <span class="mono emerald kanan">Rp 18.500.000</span>
+                    <span class="mono redup kanan">&mdash;</span>
+                </div>
+                <div class="auth-ledger-row">
+                    <span class="mono">1-1200</span>
+                    <span>Piutang Dagang</span>
+                    <span class="mono emerald kanan">Rp 6.250.000</span>
+                    <span class="mono redup kanan">&mdash;</span>
+                </div>
+                <div class="auth-ledger-row">
+                    <span class="mono">4-1100</span>
+                    <span>Penjualan Barang Dagang</span>
+                    <span class="mono redup kanan">&mdash;</span>
+                    <span class="mono sky kanan">Rp 24.750.000</span>
+                </div>
+            </div>
+
+            <div class="auth-module-strip">
+                <div class="auth-module-item">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                    <div>
+                        <strong>Jurnal &amp; Faktur</strong>
+                        <span>Otomatisasi HPP &amp; Piutang</span>
+                    </div>
+                </div>
+                <div class="auth-module-item">
+                    <i class="fa-solid fa-scale-balanced"></i>
+                    <div>
+                        <strong>Neraca &amp; Laba Rugi</strong>
+                        <span>Deteksi Anomali Saldo</span>
+                    </div>
+                </div>
+                <div class="auth-module-item">
+                    <i class="fa-solid fa-lock"></i>
+                    <div>
+                        <strong>Tutup Periode</strong>
+                        <span>Jurnal Penutup Otomatis</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-showcase-foot">
+            <div class="auth-badges">
+                <span><i class="fa-solid fa-shield-halved"></i> Keamanan JWT HttpOnly</span>
+                <span><i class="fa-solid fa-user-shield"></i> Otorisasi Manajer &amp; Staf</span>
+                <span><i class="fa-solid fa-check-circle"></i> Standar Perusahaan Dagang</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ==================== PANEL KANAN: FORMULIR LOGIN ==================== -->
+    <main class="auth-card" data-gerak>
+
+        <!-- Brand ringkas (tampil pada layar mobile/tablet saat panel kiri disembunyikan) -->
+        <div class="auth-brand auth-brand--mobile">
+            <div class="auth-brand-mark"><i class="fa-solid fa-chart-line"></i></div>
+            <div>
+                <h2>SIA-Net</h2>
+                <span>Sistem Informasi Akuntansi</span>
+            </div>
+        </div>
+
+        <!-- Navigasi Tab Masuk / Daftar -->
+        <nav class="auth-tabs" aria-label="Navigasi Autentikasi">
+            <a th:href="@{/login}" class="auth-tab is-active" aria-current="page">
+                <i class="fa-solid fa-arrow-right-to-bracket"></i> Masuk Akun
+            </a>
+            <a th:href="@{/register}" class="auth-tab">
+                <i class="fa-solid fa-user-plus"></i> Daftar Baru
+            </a>
+        </nav>
+
+        <div class="auth-judul">
+            <span class="auth-judul-badge"><i class="fa-solid fa-key"></i> PORTAL AUTENTIKASI</span>
+            <h1>Selamat datang kembali</h1>
+            <p>Masuk ke ruang kerja SIA-Net untuk melanjutkan pembukuan dan pelaporan keuangan Anda.</p>
+        </div>
+
+        <!--
+            Jalan cadangan saat email verifikasi gagal terkirim, apa pun sebabnya:
+            kunci API belum aktif di proses yang sedang berjalan, Brevo menolak,
+            atau alamatnya salah ketik. Tanpa ini pengguna hanya bisa menunggu
+            email yang tidak akan pernah datang, tanpa tahu kenapa dan tanpa jalan
+            keluar — sebab mendaftar ulang ditolak (email sudah dipakai) dan masuk
+            pun ditolak (belum terverifikasi).
+        -->
+        <div class="auth-flash auth-flash--galat" th:if="${tautanAktivasi}">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <div>
+                <strong>Tautan verifikasi tidak berhasil dikirim lewat email</strong>
+                <p style="margin: 4px 0 10px;">
+                    Akun Anda tetap tersimpan. Klik tombol di bawah untuk mengaktifkannya
+                    langsung, tanpa menunggu email.
+                </p>
+                <a th:href="${tautanAktivasi}" class="btn-auth" style="display: inline-flex; width: auto; padding: 8px 18px; font-size: 13.5px;">
+                    <span>Aktifkan akun sekarang</span> <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="auth-flash auth-flash--sukses" th:if="${param.daftar != null and tautanAktivasi == null}">
+            <i class="fa-solid fa-circle-check"></i>
+            <div>
+                <strong>Pendaftaran berhasil</strong>
+                Tautan verifikasi telah dikirim ke email Anda. Buka tautan itu untuk mengaktifkan akun.
+            </div>
+        </div>
+
+        <div class="auth-flash auth-flash--sukses" th:if="${param.terverifikasi}">
+            <i class="fa-solid fa-circle-check"></i>
+            <div>
+                <strong>Email terverifikasi</strong>
+                Akun Anda aktif. Silakan masuk.
+            </div>
+        </div>
+
+        <div class="auth-flash auth-flash--galat" th:if="${param['verifikasi-gagal']}">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <div>Tautan verifikasi tidak valid atau sudah kedaluwarsa.</div>
+        </div>
+
+        <div class="auth-flash auth-flash--galat" th:if="${param['belum-verifikasi']}">
+            <i class="fa-solid fa-envelope-circle-check"></i>
+            <div>
+                <strong>Email belum diverifikasi</strong>
+                Cek kotak masuk Anda dan klik tautan aktivasi sebelum masuk. Belum menerima
+                emailnya? Gunakan <em>Kirim ulang tautan verifikasi</em> di bawah.
+            </div>
+        </div>
+
+        <div class="auth-flash auth-flash--galat" th:if="${param.error}">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <div>
+                <strong>Gagal masuk ke sistem</strong>
+                Username atau password yang Anda masukkan tidak sesuai.
+            </div>
+        </div>
+
+        <div class="auth-flash auth-flash--info" th:if="${param.logout}">
+            <i class="fa-solid fa-circle-info"></i>
+            <div>
+                <strong>Sesi berakhir dengan aman</strong>
+                Anda sudah keluar dari sistem SIA-Net.
+            </div>
+        </div>
+
+        <div class="auth-flash auth-flash--sukses" th:if="${sukses}">
+            <i class="fa-solid fa-circle-check"></i>
+            <div th:text="${sukses}">Tautan verifikasi baru sudah dikirim.</div>
+        </div>
+
+        <div class="auth-flash auth-flash--galat" th:if="${error}">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <div th:text="${error}">Terjadi kesalahan.</div>
+        </div>
+
+        <form th:action="@{/login}" method="post" class="auth-form">
+
+            <div class="form-group">
+                <div class="form-label-row">
+                    <label for="username">Username</label>
+                    <span class="form-hint">Akun SIA-Net</span>
+                </div>
+                <div class="auth-field">
+                    <input type="text" id="username" name="username" placeholder="Masukkan nama pengguna Anda"
+                           required autofocus autocomplete="username">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="form-label-row">
+                    <label for="password">Password</label>
+                    <span class="caps-warning" data-caps hidden>
+                        <i class="fa-solid fa-circle-up"></i> Caps Lock aktif
+                    </span>
+                </div>
+                <div class="auth-field">
+                    <input type="password" id="password" name="password" placeholder="Masukkan kata sandi Anda"
+                           required autocomplete="current-password">
+                    <i class="fa-solid fa-lock"></i>
+                    <button type="button" class="auth-lihat" data-lihat aria-label="Tampilkan sandi">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-auth">
+                <span>Masuk ke SIA-Net</span> <i class="fa-solid fa-arrow-right-to-bracket"></i>
             </button>
         </form>
-    </details>
-</main>
 
-<p class="auth-kaki">&copy; 2026 SIA-Net &mdash; Sistem Informasi Akuntansi</p>
+        <div class="auth-security-note">
+            <i class="fa-solid fa-shield-check fa-solid fa-lock"></i>
+            <span>Koneksi diamankan dengan token sesi terenkripsi &amp; proteksi CSRF.</span>
+        </div>
+
+        <p class="auth-aksi">
+            Belum punya akun pembukuan? <a th:href="@{/register}">Daftar sekarang</a>
+        </p>
+
+        <!--
+            Jalur kirim ulang. Diciutkan lewat <details> bawaan HTML supaya tidak
+            mengganggu tampilan login sehari-hari, tetapi selalu tersedia — tanpa
+            ini, satu-satunya pemulihan dari email yang gagal terkirim adalah
+            menghubungi seseorang yang bisa mengubah data lewat basis data langsung.
+        -->
+        <details class="auth-kirim-ulang">
+            <summary>
+                <i class="fa-solid fa-envelope-open-text"></i>
+                <span>Belum menerima email verifikasi aktivasi?</span>
+            </summary>
+            <form th:action="@{/kirim-ulang-verifikasi}" method="post" class="auth-form">
+                <div class="form-group">
+                    <label for="usernameAtauEmail">Username atau email akun Anda</label>
+                    <div class="auth-field">
+                        <input type="text" id="usernameAtauEmail" name="usernameAtauEmail"
+                               placeholder="Username atau email saat mendaftar" required autocomplete="username">
+                        <i class="fa-solid fa-envelope"></i>
+                    </div>
+                </div>
+                <button type="submit" class="btn-auth btn-auth--sekunder">
+                    <span>Kirim ulang tautan verifikasi</span> <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+        </details>
+    </main>
+
+</div>
+
+<p class="auth-kaki">&copy; 2026 SIA-Net &mdash; Sistem Informasi Akuntansi Perusahaan Dagang</p>
 
 <script type="module" th:src="@{/js/auth-motion.js}"></script>
 </body>

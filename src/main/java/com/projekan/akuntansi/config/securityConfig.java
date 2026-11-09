@@ -53,7 +53,7 @@ import jakarta.servlet.http.HttpServletRequest;
  */
 @Configuration
 @EnableMethodSecurity
-public class securityConfig {
+public class SecurityConfig {
 
     /**
      * Nama cookie dibuat khusus aplikasi ini. Cookie tidak mengenal nomor port,
@@ -65,7 +65,7 @@ public class securityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final String namaCookieSession;
 
-    public securityConfig(JwtAuthenticationFilter jwtAuthenticationFilter,
+    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter,
             @Value("${server.port:8080}") String serverPort) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         // Cookie browser tidak mengenal port. Menambahkan port mencegah instance

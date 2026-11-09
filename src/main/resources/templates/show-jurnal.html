@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: kepala('Jurnal')}"></head>
+<head th:replace="~{fragments/layout :: kepala('Jurnal Umum &amp; Penyesuaian')}"></head>
 <body class="halaman-jurnal tema-gelap">
     <!-- Gerbang animasi: pasang sebelum konten agar elemen bergerak tidak
          berkedip saat halaman masih dimuat. -->
@@ -11,39 +11,103 @@
     <aside th:replace="~{fragments/layout :: sidebar('jurnal')}"></aside>
 
     <div class="page-shell">
-        <header th:replace="~{fragments/layout :: topbar('Siklus Akuntansi — Tahap 2', 'Jurnal')}"></header>
+        <header th:replace="~{fragments/layout :: topbar('Siklus Akuntansi — Tahap 2', 'Jurnal Umum &amp; Arsip Periode')}"></header>
 
         <main class="main-content">
             <nav class="breadcrumb">
-                <a th:href="@{/dashboard}">Dashboard</a>
+                <a th:href="@{/dashboard}"><i class="fa-solid fa-house" style="font-size: 11px;"></i> Dashboard</a>
                 <i class="fa-solid fa-chevron-right"></i>
-                <span>Jurnal</span>
+                <span>Siklus Akuntansi</span>
+                <i class="fa-solid fa-chevron-right"></i>
+                <strong style="color: var(--slate-700);">Jurnal</strong>
             </nav>
 
             <div th:replace="~{fragments/layout :: flash}"></div>
 
-            <section class="page-heading" data-gerak>
-                <div>
-                    <span class="page-badge"><i class="fa-solid fa-book"></i> TAHAP 2</span>
-                    <h2>Jurnal</h2>
+            <!-- ========================================= BANNER KEPALA JURNAL -->
+            <section class="page-heading jurnal-hero" data-gerak>
+                <div class="jurnal-hero-copy">
+                    <div class="jurnal-hero-badges">
+                        <span class="page-badge">
+                            <i class="fa-solid fa-book"></i> TAHAP 02 &bull; PENCATATAN BERPASANGAN
+                        </span>
+                        <span class="jurnal-stat-pill">
+                            <i class="fa-regular fa-calendar-check"></i>
+                            <span th:text="${#lists.size(daftarPeriode)} + ' Periode Tercatat'">0 Periode</span>
+                        </span>
+                        <span class="jurnal-draft-pill" th:classappend="${jumlahDraft > 0} ? 'warn' : 'ok'">
+                            <i th:class="${jumlahDraft > 0} ? 'fa-solid fa-clock' : 'fa-solid fa-circle-check'"></i>
+                            <span th:text="${jumlahDraft > 0} ? (${jumlahDraft} + ' Draft Menunggu Posting') : 'Semua Jurnal Terposting'">Status</span>
+                        </span>
+                    </div>
+                    <h2>Pusat Pencatatan &amp; Arsip Jurnal</h2>
                     <p>
-                        Setiap transaksi tercatat sebagai satu entri utuh dengan nomor bukti sendiri,
-                        sehingga pasangan debit dan kreditnya selalu bisa ditelusuri.
+                        Setiap transaksi dicatat sebagai satu entri berpasangan utuh dengan nomor bukti otomatis,
+                        memastikan jumlah sisi <strong>Debit</strong> dan <strong>Kredit</strong> selalu seimbang sebelum masuk ke Buku Besar.
                     </p>
+                </div>
+                <div class="btn-row">
+                    <a th:href="@{/jurnal/create}" class="btn btn-primary">
+                        <i class="fa-solid fa-plus"></i> Catat Jurnal Umum
+                    </a>
+                    <a th:href="@{/jurnal/create(tipe='PENYESUAIAN')}" class="btn btn-secondary">
+                        <i class="fa-solid fa-sliders"></i> Buat Jurnal Penyesuaian
+                    </a>
                 </div>
             </section>
 
+            <!-- ========================================= PERINGATAN DRAFT -->
             <div class="flash peringatan" data-gerak th:if="${jumlahDraft > 0}">
                 <i class="fa-solid fa-clock"></i>
                 <div>
-                    <strong th:text="${jumlahDraft} + ' jurnal masih berstatus draft'">0 draft</strong>
-                    Jurnal draft belum diperhitungkan di buku besar maupun laporan.
-                    Manajer Keuangan perlu mempostingnya lebih dulu.
+                    <strong th:text="${jumlahDraft} + ' jurnal masih berstatus Draft (menunggu otorisasi posting)'">0 draft</strong>
+                    Jurnal berstatus draft belum dihitung ke dalam Buku Besar, Neraca Saldo, maupun Laporan Keuangan.
+                    Buka periode terkait untuk memeriksa dan mempostingnya.
                 </div>
             </div>
 
+            <!-- ========================================= 3 PILAR JENIS JURNAL -->
+            <section class="jurnal-types-grid" data-gerak aria-label="Kategori Jurnal Akuntansi">
+                <div class="jurnal-type-card jurnal-type--umum">
+                    <div class="jurnal-type-top">
+                        <span class="jurnal-type-icon"><i class="fa-solid fa-file-pen"></i></span>
+                        <span class="jurnal-type-code">KODE: JU</span>
+                    </div>
+                    <h3>Jurnal Umum Harian</h3>
+                    <p>Pencatatan kronologis transaksi operasional harian seperti penerimaan kas, penjualan, pembelian, dan pembayaran beban.</p>
+                    <a th:href="@{/jurnal/create}" class="jurnal-type-link">
+                        <span>Catat Jurnal Umum</span> <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="jurnal-type-card jurnal-type--ajp">
+                    <div class="jurnal-type-top">
+                        <span class="jurnal-type-icon"><i class="fa-solid fa-scale-unbalanced-flip"></i></span>
+                        <span class="jurnal-type-code">KODE: AJP</span>
+                    </div>
+                    <h3>Jurnal Penyesuaian (AJP)</h3>
+                    <p>Penyesuaian saldo akun pada akhir periode untuk mencerminkan akrual beban/pendapatan, penyusutan aset, serta persediaan.</p>
+                    <a th:href="@{/jurnal/create(tipe='PENYESUAIAN')}" class="jurnal-type-link">
+                        <span>Buat Jurnal Penyesuaian</span> <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="jurnal-type-card jurnal-type--penutup">
+                    <div class="jurnal-type-top">
+                        <span class="jurnal-type-icon"><i class="fa-solid fa-lock"></i></span>
+                        <span class="jurnal-type-code">KODE: JP &amp; BALIK</span>
+                    </div>
+                    <h3>Jurnal Penutup &amp; Pembalik</h3>
+                    <p>Dibuat otomatis saat penutupan buku akhir periode untuk mengenolkan akun nominal (Pendapatan &amp; Beban) ke Modal.</p>
+                    <a th:href="@{/periode}" class="jurnal-type-link">
+                        <span>Kelola Tutup Buku</span> <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            </section>
+
+            <!-- ========================================= DAFTAR ARSIP PERIODE -->
             <div data-gerak>
-                <div th:replace="~{fragments/periode-picker :: daftar('/jurnal-umum', 'Buka periode untuk melihat seluruh entri jurnalnya.')}"></div>
+                <div th:replace="~{fragments/periode-picker :: daftar('/jurnal-umum', 'Pilih periode akuntansi untuk membuka rincian seluruh voucher jurnal, memposting draft, atau menelusuri transaksi.')}"></div>
             </div>
         </main>
     </div>

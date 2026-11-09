@@ -1,17 +1,15 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <!--
-  Kerangka halaman bersama.
-
-  Sidebar dan bilah atas sebelumnya disalin utuh di setiap template, sehingga
-  menambah satu menu berarti menyunting delapan berkas. Sekarang keduanya
-  didefinisikan sekali di sini dan dipanggil lewat th:replace.
+  Kerangka halaman bersama SIA-Net (Tema Light Corporate / Clean ERP).
+  Menyediakan kepala dokumen, sidebar navigasi siklus akuntansi, bilah atas,
+  pesan kilat (flash), serta skrip perilaku antarmuka.
 -->
 
 <head th:fragment="kepala(judul)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${judul} + ' | SIA-Net'">SIA-Net</title>
+    <title th:text="${judul} + ' | SIA-Net — Sistem Informasi Akuntansi'">SIA-Net</title>
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
     <link rel="apple-touch-icon" th:href="@{/apple-touch-icon.png}">
@@ -23,66 +21,181 @@
 <body>
 
     <!-- ==================================================================== sidebar -->
-    <aside class="sidebar" id="sidebar" th:fragment="sidebar(aktif)" aria-label="Navigasi utama">
+    <aside class="sidebar" id="sidebar" th:fragment="sidebar(aktif)" aria-label="Navigasi utama SIA-Net">
+
+        <!-- Kepala Identitas Merek -->
         <div class="brand">
-            <div class="brand-mark" aria-hidden="true"><i class="fa-solid fa-chart-line"></i></div>
-            <div class="brand-copy">
-                <strong>SIA-Net</strong>
-                <span>Sistem Informasi Akuntansi</span>
-            </div>
+            <a th:href="@{/dashboard}" class="brand-link" title="Ke Dashboard SIA-Net">
+                <div class="brand-mark" aria-hidden="true">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <div class="brand-copy">
+                    <div class="brand-title-row">
+                        <strong>SIA-Net</strong>
+                        <span class="brand-edition">ERP</span>
+                    </div>
+                    <span>Sistem Informasi Akuntansi</span>
+                </div>
+            </a>
+            <button class="sidebar-collapse-btn" id="sidebarCollapse" type="button"
+                    aria-label="Ciutkan atau bentangkan sidebar" title="Ciutkan / bentangkan menu">
+                <i class="fa-solid fa-angles-left"></i>
+            </button>
             <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Tutup menu">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
 
-        <p class="sidebar-label">SIKLUS AKUNTANSI</p>
-        <nav>
-            <ul class="menu-list">
-                <li><a th:href="@{/dashboard}" class="menu-link" th:classappend="${aktif == 'dashboard'} ? 'active'">
-                        <i class="fa-solid fa-table-cells-large"></i><span>Dashboard</span></a></li>
-                <li><a th:href="@{/show-account/data-akun}" class="menu-link"
-                        th:classappend="${aktif == 'akun'} ? 'active'">
-                        <i class="fa-solid fa-wallet"></i><span>Bagan Akun</span></a></li>
-                <li><a th:href="@{/jurnal/show}" class="menu-link" th:classappend="${aktif == 'jurnal'} ? 'active'">
-                        <i class="fa-solid fa-book"></i><span>Jurnal</span></a></li>
-                <li><a th:href="@{/buku-besar/show}" class="menu-link"
-                        th:classappend="${aktif == 'bukubesar'} ? 'active'">
-                        <i class="fa-solid fa-book-open"></i><span>Buku Besar</span></a></li>
-                <li><a th:href="@{/neraca/show}" class="menu-link" th:classappend="${aktif == 'neraca'} ? 'active'">
-                        <i class="fa-solid fa-scale-balanced"></i><span>Neraca Saldo</span></a></li>
-            </ul>
-        </nav>
+        <!-- Tombol Pintas Catat Transaksi -->
+        <div class="sidebar-cta">
+            <a th:href="@{/jurnal/create}" class="sidebar-cta-btn" title="Catat Transaksi Jurnal Baru">
+                <i class="fa-solid fa-plus"></i>
+                <span class="sidebar-cta-text">Catat Jurnal Baru</span>
+            </a>
+        </div>
 
-        <p class="sidebar-label">SIKLUS PENJUALAN</p>
-        <nav>
-            <ul class="menu-list">
-                <li><a th:href="@{/penjualan/faktur}" class="menu-link"
-                        th:classappend="${aktif == 'faktur'} ? 'active'">
-                        <i class="fa-solid fa-file-invoice"></i><span>Faktur Penjualan</span></a></li>
-                <li><a th:href="@{/penjualan/pelanggan}" class="menu-link"
-                        th:classappend="${aktif == 'pelanggan'} ? 'active'">
-                        <i class="fa-solid fa-users"></i><span>Pelanggan</span></a></li>
-                <li><a th:href="@{/penjualan/produk}" class="menu-link"
-                        th:classappend="${aktif == 'produk'} ? 'active'">
-                        <i class="fa-solid fa-box"></i><span>Produk</span></a></li>
-            </ul>
-        </nav>
+        <!-- Area Navigasi Utama -->
+        <div class="sidebar-nav-scroll">
 
-        <p class="sidebar-label">PELAPORAN</p>
-        <nav>
-            <ul class="menu-list">
-                <li><a th:href="@{/laporan/show}" class="menu-link" th:classappend="${aktif == 'laporan'} ? 'active'">
-                        <i class="fa-solid fa-file-invoice-dollar"></i><span>Laporan Keuangan</span></a></li>
-                <li><a th:href="@{/periode}" class="menu-link" th:classappend="${aktif == 'periode'} ? 'active'">
-                        <i class="fa-solid fa-lock"></i><span>Tutup Buku</span></a></li>
-            </ul>
-        </nav>
+            <div class="sidebar-group">
+                <p class="sidebar-label"><span>SIKLUS AKUNTANSI</span></p>
+                <nav aria-label="Siklus Akuntansi">
+                    <ul class="menu-list">
+                        <li>
+                            <a th:href="@{/dashboard}" class="menu-link"
+                               th:classappend="${aktif == 'dashboard'} ? 'active'" title="Dashboard Eksekutif">
+                                <span class="menu-icon"><i class="fa-solid fa-table-cells-large"></i></span>
+                                <span class="menu-text">
+                                    <strong>Dashboard</strong>
+                                    <small>Ikhtisar &amp; Rasio</small>
+                                </span>
+                            </a>
+                        </li>
+                        <li>
+                            <a th:href="@{/show-account/data-akun}" class="menu-link"
+                               th:classappend="${aktif == 'akun'} ? 'active'" title="Bagan Akun (Chart of Accounts)">
+                                <span class="menu-icon"><i class="fa-solid fa-sitemap"></i></span>
+                                <span class="menu-text">
+                                    <strong>Bagan Akun</strong>
+                                    <small>Struktur CoA (1xx&ndash;5xx)</small>
+                                </span>
+                            </a>
+                        </li>
+                        <li>
+                            <a th:href="@{/jurnal/show}" class="menu-link"
+                               th:classappend="${aktif == 'jurnal'} ? 'active'" title="Jurnal Umum &amp; Penyesuaian">
+                                <span class="menu-icon"><i class="fa-solid fa-book"></i></span>
+                                <span class="menu-text">
+                                    <strong>Jurnal Umum</strong>
+                                    <small>Entri &amp; Posting Harian</small>
+                                </span>
+                                <span class="menu-badge" th:if="${jumlahDraft != null and jumlahDraft > 0}"
+                                      th:text="${jumlahDraft}" title="Jurnal Draft">0</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a th:href="@{/buku-besar/show}" class="menu-link"
+                               th:classappend="${aktif == 'bukubesar'} ? 'active'" title="Buku Besar (General Ledger)">
+                                <span class="menu-icon"><i class="fa-solid fa-book-open"></i></span>
+                                <span class="menu-text">
+                                    <strong>Buku Besar</strong>
+                                    <small>Mutasi &amp; Saldo Akun</small>
+                                </span>
+                            </a>
+                        </li>
+                        <li>
+                            <a th:href="@{/neraca/show}" class="menu-link"
+                               th:classappend="${aktif == 'neraca'} ? 'active'" title="Neraca Saldo">
+                                <span class="menu-icon"><i class="fa-solid fa-scale-balanced"></i></span>
+                                <span class="menu-text">
+                                    <strong>Neraca Saldo</strong>
+                                    <small>Uji Keseimbangan D/K</small>
+                                </span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
 
+            <div class="sidebar-group">
+                <p class="sidebar-label"><span>PENJUALAN &amp; PERSEDIAAN</span></p>
+                <nav aria-label="Siklus Penjualan">
+                    <ul class="menu-list">
+                        <li>
+                            <a th:href="@{/penjualan/faktur}" class="menu-link"
+                               th:classappend="${aktif == 'faktur'} ? 'active'" title="Faktur Penjualan">
+                                <span class="menu-icon"><i class="fa-solid fa-file-invoice"></i></span>
+                                <span class="menu-text">
+                                    <strong>Faktur Penjualan</strong>
+                                    <small>Tagihan Tunai &amp; Piutang</small>
+                                </span>
+                            </a>
+                        </li>
+                        <li>
+                            <a th:href="@{/penjualan/pelanggan}" class="menu-link"
+                               th:classappend="${aktif == 'pelanggan'} ? 'active'" title="Data Pelanggan">
+                                <span class="menu-icon"><i class="fa-solid fa-users"></i></span>
+                                <span class="menu-text">
+                                    <strong>Pelanggan</strong>
+                                    <small>Mitra &amp; Debitur Dagang</small>
+                                </span>
+                            </a>
+                        </li>
+                        <li>
+                            <a th:href="@{/penjualan/produk}" class="menu-link"
+                               th:classappend="${aktif == 'produk'} ? 'active'" title="Produk &amp; Persediaan">
+                                <span class="menu-icon"><i class="fa-solid fa-boxes-stacked"></i></span>
+                                <span class="menu-text">
+                                    <strong>Produk &amp; Stok</strong>
+                                    <small>Persediaan &amp; HPP</small>
+                                </span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+
+            <div class="sidebar-group">
+                <p class="sidebar-label"><span>PELAPORAN &amp; PERIODE</span></p>
+                <nav aria-label="Pelaporan Keuangan">
+                    <ul class="menu-list">
+                        <li>
+                            <a th:href="@{/laporan/show}" class="menu-link"
+                               th:classappend="${aktif == 'laporan'} ? 'active'" title="Laporan Keuangan">
+                                <span class="menu-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+                                <span class="menu-text">
+                                    <strong>Laporan Keuangan</strong>
+                                    <small>Laba Rugi, Neraca, Modal</small>
+                                </span>
+                            </a>
+                        </li>
+                        <li>
+                            <a th:href="@{/periode}" class="menu-link"
+                               th:classappend="${aktif == 'periode'} ? 'active'" title="Tutup Buku Periode">
+                                <span class="menu-icon"><i class="fa-solid fa-lock"></i></span>
+                                <span class="menu-text">
+                                    <strong>Tutup Buku</strong>
+                                    <small>Jurnal Penutup &amp; Kunci</small>
+                                </span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+
+        </div>
+
+        <!-- Kaki Sidebar: Status Prinsip Berpasangan -->
         <div class="sidebar-tip">
-            <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i>
-            <div>
-                <strong>Prinsip berpasangan</strong>
-                Setiap transaksi dicatat utuh, dan total debit selalu sama dengan total kredit.
+            <div class="sidebar-tip-icon" aria-hidden="true">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div class="sidebar-tip-body">
+                <div class="sidebar-tip-head">
+                    <strong>Double-Entry Aktif</strong>
+                    <span class="sidebar-dot"></span>
+                </div>
+                <span>Validasi otomatis keseimbangan Debit &amp; Kredit di setiap transaksi.</span>
             </div>
         </div>
     </aside>
@@ -101,16 +214,19 @@
         </div>
 
         <div class="profile-area" th:if="${penggunaAktif != null}">
-            <div class="profile-avatar" aria-hidden="true"
-                th:text="${#strings.toUpperCase(#strings.substring(penggunaAktif.username, 0, 1))}">F</div>
-            <div class="profile-info">
-                <strong th:text="${penggunaAktif.username}">pengguna</strong>
-                <span class="role-chip" th:classappend="${penggunaAktif.manajer} ? 'manajer'"
-                    th:text="${penggunaAktif.role.label}">Staf</span>
+            <div class="profile-card">
+                <div class="profile-avatar" aria-hidden="true"
+                    th:text="${#strings.toUpperCase(#strings.substring(penggunaAktif.username, 0, 1))}">F</div>
+                <div class="profile-info">
+                    <strong th:text="${penggunaAktif.username}">pengguna</strong>
+                    <span class="role-chip" th:classappend="${penggunaAktif.manajer} ? 'manajer'"
+                        th:text="${penggunaAktif.role.label}">Staf</span>
+                </div>
             </div>
             <form th:action="@{/logout}" method="post">
-                <button type="submit" class="logout-btn" title="Keluar dari sistem">
+                <button type="submit" class="logout-btn" title="Keluar dari sistem SIA-Net">
                     <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    <span class="logout-label">Keluar</span>
                 </button>
             </form>
         </div>

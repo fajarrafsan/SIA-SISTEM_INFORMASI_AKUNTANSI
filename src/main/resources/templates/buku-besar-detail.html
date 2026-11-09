@@ -11,169 +11,368 @@
     <aside th:replace="~{fragments/layout :: sidebar('bukubesar')}"></aside>
 
     <div class="page-shell">
-        <header th:replace="~{fragments/layout :: topbar('Siklus Akuntansi — Tahap 3', 'Buku Besar')}"></header>
+        <header th:replace="~{fragments/layout :: topbar('Siklus Akuntansi — Tahap 3', 'Rincian Buku Besar Periode')}"></header>
 
         <main class="main-content">
-            <nav class="breadcrumb">
-                <a th:href="@{/dashboard}">Dashboard</a>
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+                <a th:href="@{/dashboard}"><i class="fa-solid fa-house" style="font-size: 11px;"></i> Dashboard</a>
                 <i class="fa-solid fa-chevron-right"></i>
                 <a th:href="@{/buku-besar/show}">Buku Besar</a>
                 <i class="fa-solid fa-chevron-right"></i>
-                <span th:text="${labelPeriode}">Agustus 2026</span>
+                <strong style="color: var(--slate-700);" th:text="${labelPeriode}">Agustus 2026</strong>
             </nav>
 
             <div th:replace="~{fragments/layout :: flash}"></div>
 
-            <section class="page-heading" data-gerak>
-                <div>
-                    <span class="page-badge"><i class="fa-solid fa-book-open"></i> TAHAP 3</span>
-                    <h2 th:text="'Buku Besar ' + ${labelPeriode}">Buku Besar Agustus 2026</h2>
-                    <p>Saldo berjalan dihitung menurut saldo normal akun, dimulai dari saldo awal periode.</p>
+            <!-- ========================================= BANNER KEPALA PERIODE BUKU BESAR -->
+            <section class="page-heading jurnal-hero" data-gerak>
+                <div class="jurnal-hero-copy">
+                    <div class="jurnal-hero-badges">
+                        <span class="page-badge">
+                            <i class="fa-solid fa-book-open"></i> TAHAP 03 &bull; BUKU BESAR PERIODE
+                        </span>
+                        <span class="jurnal-stat-pill">
+                            <i class="fa-regular fa-calendar-check"></i>
+                            <span th:text="${labelPeriode}">Agustus 2026</span>
+                        </span>
+                        <span class="jurnal-draft-pill ok" th:if="${ringkasan != null}">
+                            <i class="fa-solid fa-layer-group"></i>
+                            <span th:text="${#lists.size(ringkasan)} + ' Akun Aktif Bermutasi'">0 Akun</span>
+                        </span>
+                    </div>
+                    <h2 th:text="'Buku Besar — ' + ${labelPeriode}">Buku Besar — Agustus 2026</h2>
+                    <p>
+                        Saldo berjalan dihitung secara kronologis menurut <strong>Saldo Normal</strong> tiap akun,
+                        dimulai dari saldo awal bawaan periode sebelumnya hingga saldo akhir periode.
+                    </p>
                 </div>
                 <div class="btn-row">
-                    <a th:href="@{'/neraca/' + ${tahun} + '/' + ${bulan}}" class="btn btn-secondary">
+                    <a th:href="@{'/jurnal-umum/' + ${tahun} + '/' + ${bulan}}" class="btn btn-secondary">
+                        <i class="fa-solid fa-book"></i> Jurnal Periode Ini
+                    </a>
+                    <a th:href="@{'/neraca/' + ${tahun} + '/' + ${bulan}}" class="btn btn-primary">
                         Neraca Saldo <i class="fa-solid fa-arrow-right"></i>
                     </a>
                 </div>
             </section>
 
-            <div class="pemilih-label">Jurnal yang ikut dihitung:</div>
-            <div class="pemilih" data-gerak>
-                <a th:each="t : ${tahapList}"
-                   th:href="@{'/buku-besar/' + ${tahun} + '/' + ${bulan}(tahap=${t.slug}, akun=${akunTerpilih})}"
-                   th:classappend="${tahap.name() == t.name()} ? 'aktif'"
-                   th:text="${t.label}">Sebelum Penyesuaian</a>
-            </div>
+            <!-- ========================================= BILAH FILTER TAHAP PERHITUNGAN -->
+            <section class="card bb-stage-card" data-gerak>
+                <div class="bb-stage-bar">
+                    <div class="bb-stage-info">
+                        <span class="section-kicker">CAKUPAN JURNAL YANG DIHITUNG</span>
+                        <strong>Tahap Penyusunan Buku Besar</strong>
+                    </div>
+                    <div class="pemilih bb-stage-tabs" role="tablist" aria-label="Pilih tahap buku besar">
+                        <a th:each="t, s : ${tahapList}"
+                           th:href="@{'/buku-besar/' + ${tahun} + '/' + ${bulan}(tahap=${t.slug}, akun=${akunTerpilih})}"
+                           th:classappend="${tahap.name() == t.name()} ? 'aktif'"
+                           class="bb-stage-tab">
+                            <span class="bb-stage-num" th:text="'0' + ${s.count}">01</span>
+                            <span th:text="${t.label}">Sebelum Penyesuaian</span>
+                        </a>
+                    </div>
+                </div>
 
-            <div class="catatan" th:if="${!adaPenyesuaian and !adaPenutup}">
-                <i class="fa-solid fa-circle-info"></i>
-                <div>
-                    <strong>Ketiga pilihan di atas masih menampilkan angka yang sama.</strong>
-                    <p>
-                        Itu wajar. Ketiganya membaca jurnal yang sama dan hanya berbeda pada
-                        jenis jurnal yang ikut dijumlahkan. Periode ini belum punya jurnal
-                        penyesuaian maupun jurnal penutup, jadi tidak ada yang membedakan.
-                        Angkanya baru berbeda setelah Anda mencatat jurnal penyesuaian atau
-                        menutup periode.
-                    </p>
+                <div class="bb-stage-note" th:if="${!adaPenyesuaian and !adaPenutup}">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <div>
+                        <strong>Ketiga tahap di atas menampilkan posisi angka yang sama pada periode ini.</strong>
+                        <span>
+                            Periode <strong th:text="${labelPeriode}">ini</strong> belum memiliki
+                            <em>Jurnal Penyesuaian (AJP)</em> maupun <em>Jurnal Penutup</em>. Perbedaan saldo antar-tahap
+                            akan otomatis terlihat setelah Anda mencatat penyesuaian atau menutup buku periode.
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================= EMPTY STATE BILA BELUM ADA MUTASI -->
+            <div class="kosong card" data-gerak th:if="${#lists.isEmpty(ringkasan)}">
+                <i class="fa-solid fa-book-open"></i>
+                <h3>Belum Ada Mutasi Buku Besar pada Periode Ini</h3>
+                <p>Buku besar akan terisi secara otomatis setelah terdapat transaksi jurnal yang diposting pada periode ini.</p>
+                <div class="btn-row" style="margin-top: 6px;">
+                    <a th:href="@{'/jurnal-umum/' + ${tahun} + '/' + ${bulan}}" class="btn btn-secondary">
+                        <i class="fa-solid fa-book"></i> Lihat Jurnal Periode Ini
+                    </a>
+                    <a th:href="@{/jurnal/create}" class="btn btn-primary">
+                        <i class="fa-solid fa-plus"></i> Catat Jurnal Baru
+                    </a>
                 </div>
             </div>
 
-            <div class="kosong card" th:if="${#lists.isEmpty(ringkasan)}">
-                <i class="fa-solid fa-book-open"></i>
-                <h3>Belum ada mutasi pada periode ini</h3>
-                <p>Buku besar terisi setelah ada jurnal yang diposting.</p>
-                <a th:href="@{'/jurnal-umum/' + ${tahun} + '/' + ${bulan}}" class="btn btn-primary">
-                    Lihat jurnal periode ini
-                </a>
-            </div>
+            <!-- ========================================= WORKSPACE MASTER-DETAIL BUKU BESAR -->
+            <div class="grid-sidebar bb-workspace" th:unless="${#lists.isEmpty(ringkasan)}">
 
-            <div class="grid-sidebar" th:unless="${#lists.isEmpty(ringkasan)}">
-
-                <!-- ------------------------------------------------ daftar akun -->
-                <section class="card" data-gerak>
-                    <div class="card-header">
+                <!-- ===================================== PANEL KIRI: NAVIGATOR AKUN -->
+                <section class="card bb-sidebar-card" data-gerak>
+                    <div class="card-header bb-sidebar-header">
                         <div>
-                            <span class="section-kicker">AKUN</span>
-                            <h3>Pilih akun</h3>
+                            <span class="section-kicker">NAVIGATOR AKUN</span>
+                            <h3>Daftar Akun Buku Besar</h3>
+                        </div>
+                        <span class="badge netral" th:text="${#lists.size(ringkasan)} + ' akun'">0 akun</span>
+                    </div>
+
+                    <div class="bb-sidebar-controls">
+                        <div class="field bb-search-field">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="search" id="cariAkunBukuBesar"
+                                   placeholder="Cari kode atau nama akun..."
+                                   aria-label="Cari akun di daftar buku besar">
+                        </div>
+                        <div class="bb-type-pills" role="group" aria-label="Saring kelompok akun">
+                            <button type="button" class="bb-type-pill is-active" data-bb-tipe="SEMUA">Semua</button>
+                            <button type="button" class="bb-type-pill" data-bb-tipe="ASET">Aset</button>
+                            <button type="button" class="bb-type-pill" data-bb-tipe="KEWAJIBAN">Kewajiban</button>
+                            <button type="button" class="bb-type-pill" data-bb-tipe="EKUITAS">Ekuitas</button>
+                            <button type="button" class="bb-type-pill" data-bb-tipe="PENDAPATAN">Pendapatan</button>
+                            <button type="button" class="bb-type-pill" data-bb-tipe="BEBAN">Beban</button>
                         </div>
                     </div>
-                    <div class="card-body">
-                        <div class="daftar-akun">
+
+                    <div class="card-body bb-sidebar-body">
+                        <div class="daftar-akun bb-account-list" id="daftarAkunBukuBesar">
                             <a th:each="r : ${ringkasan}"
                                th:href="@{'/buku-besar/' + ${tahun} + '/' + ${bulan}(akun=${r.account.id}, tahap=${tahap.slug})}"
-                               th:classappend="${akunTerpilih != null and akunTerpilih == r.account.id} ? 'aktif'">
-                                <span>
-                                    <span class="kode" th:text="${r.account.noReff}">111</span>
-                                    <span th:text="' ' + ${r.account.namaReff}"> Kas</span>
-                                </span>
-                                <span>
-                                    <i class="fa-solid fa-triangle-exclamation"
-                                       th:if="${r.anomali}" style="color: var(--danger-600);"
-                                       title="Saldo berlawanan dengan saldo normalnya"></i>
-                                    <span th:text="${#numbers.formatDecimal(r.nilaiSaldoAkhir, 1, 'POINT', 0, 'COMMA')}">0</span>
-                                </span>
+                               class="bb-account-item"
+                               th:classappend="${akunTerpilih != null and akunTerpilih == r.account.id} ? 'aktif'"
+                               th:attr="data-tipe=${r.account.tipeAkun.name()},
+                                        data-cari=${#strings.toLowerCase(r.account.noReff + ' ' + r.account.namaReff + ' ' + r.account.tipeAkun.label)}">
+                                <div class="bb-acc-top">
+                                    <span class="bb-acc-title">
+                                        <span class="kode bb-acc-code" th:text="${r.account.noReff}">111</span>
+                                        <strong class="bb-acc-name" th:text="${r.account.namaReff}">Kas</strong>
+                                    </span>
+                                    <span class="bb-acc-side-tag"
+                                          th:classappend="${r.sisiSaldoAkhir.name() == 'DEBIT'} ? 'debit' : 'kredit'"
+                                          th:text="${r.sisiSaldoAkhir.name() == 'DEBIT'} ? 'D' : 'K'">D</span>
+                                </div>
+                                <div class="bb-acc-bottom">
+                                    <span class="bb-acc-meta"
+                                          th:text="${r.account.tipeAkun.label} + ' &bull; ' + (${#lists.size(r.baris) - 1}) + ' mutasi'">
+                                        Aset &bull; 3 mutasi
+                                    </span>
+                                    <span class="bb-acc-balance">
+                                        <i class="fa-solid fa-triangle-exclamation bb-anomali-icon"
+                                           th:if="${r.anomali}"
+                                           title="Saldo berlawanan dengan saldo normalnya"></i>
+                                        <span th:text="'Rp' + ${#numbers.formatDecimal(r.nilaiSaldoAkhir, 1, 'POINT', 0, 'COMMA')}">Rp0</span>
+                                    </span>
+                                </div>
                             </a>
+                        </div>
+                        <div class="bb-sidebar-empty" id="kosongAkunBukuBesar" hidden>
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <span>Tidak ada akun yang cocok dengan pencarian.</span>
                         </div>
                     </div>
                 </section>
 
-                <!-- ------------------------------------------------- buku besar -->
-                <section class="card" data-gerak th:if="${bukuBesar != null}">
-                    <div class="card-header">
-                        <div>
-                            <span class="section-kicker" th:text="'AKUN ' + ${bukuBesar.account.noReff}">AKUN 111</span>
-                            <h3 th:text="${bukuBesar.account.namaReff}">Kas</h3>
-                            <p>
+                <!-- ===================================== PANEL KANAN: LEMBAR BUKU BESAR AKUN -->
+                <section class="card bb-ledger-card" data-gerak th:if="${bukuBesar != null}">
+                    <div class="card-header bb-ledger-header">
+                        <div class="bb-ledger-title-group">
+                            <div class="bb-ledger-kicker-row">
+                                <span class="bb-code-pill">
+                                    <i class="fa-solid fa-hashtag"></i>
+                                    <span th:text="'AKUN ' + ${bukuBesar.account.noReff}">AKUN 111</span>
+                                </span>
                                 <span class="badge"
                                       th:classappend="${#strings.toLowerCase(bukuBesar.account.tipeAkun.name())}"
                                       th:text="${bukuBesar.account.tipeAkun.label}">Aset</span>
-                                <span class="badge netral"
-                                      th:text="'Saldo normal ' + ${bukuBesar.account.saldoNormal.label}">Saldo normal Debit</span>
-                                <span class="badge bahaya" th:if="${bukuBesar.account.kontra}">Akun kontra</span>
-                            </p>
+                                <span class="badge netral">
+                                    <i class="fa-solid fa-scale-balanced" style="font-size: 10px; margin-right: 4px;"></i>
+                                    <span th:text="'Saldo Normal: ' + ${bukuBesar.account.saldoNormal.label}">Saldo Normal: Debit</span>
+                                </span>
+                                <span class="badge bahaya" th:if="${bukuBesar.account.kontra}">
+                                    <i class="fa-solid fa-code-compare" style="font-size: 10px; margin-right: 4px;"></i>
+                                    Akun Kontra
+                                </span>
+                            </div>
+                            <h3 class="bb-ledger-account-name" th:text="${bukuBesar.account.namaReff}">Kas</h3>
                         </div>
-                        <div>
-                            <span class="section-kicker">SALDO AKHIR</span>
-                            <strong style="font-family: Lexend, sans-serif; font-size: 20px;"
-                                    th:text="'Rp' + ${#numbers.formatDecimal(bukuBesar.nilaiSaldoAkhir, 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
-                            <span class="badge"
-                                  th:classappend="${bukuBesar.sisiSaldoAkhir.name() == 'DEBIT'} ? 'debit' : 'kredit'"
-                                  th:text="${bukuBesar.sisiSaldoAkhir.label}">Debit</span>
+
+                        <div class="bb-ledger-ending-box">
+                            <span class="section-kicker">POSISI SALDO AKHIR</span>
+                            <div class="bb-ending-amount-row">
+                                <strong class="bb-ending-value"
+                                        th:text="'Rp' + ${#numbers.formatDecimal(bukuBesar.nilaiSaldoAkhir, 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
+                                <span class="badge"
+                                      th:classappend="${bukuBesar.sisiSaldoAkhir.name() == 'DEBIT'} ? 'debit' : 'kredit'"
+                                      th:text="${bukuBesar.sisiSaldoAkhir.label}">Debit</span>
+                            </div>
                         </div>
                     </div>
 
+                    <!-- ================================= 4 KARTU RINGKASAN MUTASI AKUN -->
+                    <div class="bb-kpi-strip">
+                        <div class="bb-kpi-tile tile-awal">
+                            <div class="bb-kpi-top">
+                                <span>SALDO AWAL PERIODE</span>
+                                <i class="fa-solid fa-clock-rotate-left"></i>
+                            </div>
+                            <strong th:text="'Rp' + ${#numbers.formatDecimal(bukuBesar.saldoAwal.saldo, 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
+                            <small th:text="${bukuBesar.saldoAwal.nol}
+                                ? 'Tidak ada saldo bawaan'
+                                : ('Posisi awal di sisi ' + ${bukuBesar.saldoAwal.sisi.label})">
+                                Posisi awal
+                            </small>
+                        </div>
+
+                        <div class="bb-kpi-tile tile-debit">
+                            <div class="bb-kpi-top">
+                                <span>MUTASI DEBIT</span>
+                                <i class="fa-solid fa-arrow-down-short-wide"></i>
+                            </div>
+                            <strong class="bb-val-debit"
+                                    th:text="'Rp' + ${#numbers.formatDecimal(bukuBesar.totalDebitPeriode, 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
+                            <small th:text="${bukuBesar.account.saldoNormal.name() == 'DEBIT'}
+                                ? 'Menambah saldo berjalan (+)'
+                                : 'Mengurangi saldo berjalan (-)'">
+                                Akumulasi sisi Debit
+                            </small>
+                        </div>
+
+                        <div class="bb-kpi-tile tile-kredit">
+                            <div class="bb-kpi-top">
+                                <span>MUTASI KREDIT</span>
+                                <i class="fa-solid fa-arrow-up-short-wide"></i>
+                            </div>
+                            <strong class="bb-val-kredit"
+                                    th:text="'Rp' + ${#numbers.formatDecimal(bukuBesar.totalKreditPeriode, 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
+                            <small th:text="${bukuBesar.account.saldoNormal.name() == 'KREDIT'}
+                                ? 'Menambah saldo berjalan (+)'
+                                : 'Mengurangi saldo berjalan (-)'">
+                                Akumulasi sisi Kredit
+                            </small>
+                        </div>
+
+                        <div class="bb-kpi-tile tile-akhir">
+                            <div class="bb-kpi-top">
+                                <span>SALDO AKHIR BERJALAN</span>
+                                <span class="badge"
+                                      th:classappend="${bukuBesar.sisiSaldoAkhir.name() == 'DEBIT'} ? 'debit' : 'kredit'"
+                                      th:text="${bukuBesar.sisiSaldoAkhir.label}">Debit</span>
+                            </div>
+                            <strong th:text="'Rp' + ${#numbers.formatDecimal(bukuBesar.nilaiSaldoAkhir, 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
+                            <small th:text="(${#lists.size(bukuBesar.baris) - 1}) + ' transaksi terposting bulan ini'">0 transaksi</small>
+                        </div>
+                    </div>
+
+                    <!-- ================================= PERINGATAN ANOMALI SALDO -->
                     <div class="flash galat" th:if="${bukuBesar.anomali}" style="margin: 16px 22px 0;">
                         <i class="fa-solid fa-triangle-exclamation"></i>
                         <div>
-                            <strong>Saldo tidak wajar</strong>
-                            Akun ini bersaldo normal
-                            <span th:text="${#strings.toLowerCase(bukuBesar.account.saldoNormal.label)}">debit</span>,
-                            tetapi saldo akhirnya berada di sisi
-                            <span th:text="${#strings.toLowerCase(bukuBesar.sisiSaldoAkhir.label)}">kredit</span>.
-                            Biasanya ini pertanda ada jurnal yang salah sisi atau salah akun.
+                            <strong>Peringatan Audit: Posisi Saldo Tidak Wajar (Anomali)</strong>
+                            Akun <strong th:text="${bukuBesar.account.namaReff}">ini</strong> memiliki saldo normal
+                            <strong th:text="${bukuBesar.account.saldoNormal.label}">Debit</strong>, namun saldo akhirnya
+                            berada di sisi <strong th:text="${bukuBesar.sisiSaldoAkhir.label}">Kredit</strong>.
+                            Periksa kembali apakah ada transaksi jurnal yang terbalik sisinya atau salah memilih akun.
                         </div>
                     </div>
 
+                    <!-- ================================= BILAH PENCARIAN BARIS MUTASI -->
+                    <div class="bb-table-toolbar">
+                        <div class="field bb-row-search">
+                            <i class="fa-solid fa-filter"></i>
+                            <input type="search" id="cariBarisBukuBesar"
+                                   placeholder="Saring nomor bukti, tanggal, atau uraian transaksi pada akun ini..."
+                                   aria-label="Saring baris mutasi buku besar">
+                        </div>
+                        <div class="bb-table-meta">
+                            <span class="periode-count-pill">
+                                <i class="fa-solid fa-list-ol"></i>
+                                <strong th:text="${#lists.size(bukuBesar.baris) - 1}">0</strong>
+                                <span>baris mutasi</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- ================================= TABEL RINCIAN BUKU BESAR 7 KOLOM -->
                     <div class="table-wrap">
-                        <table class="data">
+                        <table class="data bb-ledger-table" id="tabelRincianBukuBesar">
                             <thead>
+                            <tr class="bb-thead-group">
+                                <th colspan="3" class="bb-th-identitas">Identitas Transaksi Jurnal</th>
+                                <th colspan="2" class="num bb-th-mutasi">Mutasi Transaksi (Rp)</th>
+                                <th colspan="2" class="num bb-th-saldo">Posisi Saldo Berjalan (Rp)</th>
+                            </tr>
                             <tr>
-                                <th scope="col">Tanggal</th>
-                                <th scope="col">No. Bukti</th>
-                                <th scope="col">Keterangan</th>
-                                <th scope="col" class="num">Debit</th>
-                                <th scope="col" class="num">Kredit</th>
-                                <th scope="col" class="num">Saldo Debit</th>
-                                <th scope="col" class="num">Saldo Kredit</th>
+                                <th scope="col" style="width: 110px;">Tanggal</th>
+                                <th scope="col" style="width: 155px;">No. Bukti</th>
+                                <th scope="col">Uraian / Keterangan</th>
+                                <th scope="col" class="num" style="width: 135px;">Debit</th>
+                                <th scope="col" class="num" style="width: 135px;">Kredit</th>
+                                <th scope="col" class="num" style="width: 140px;">Saldo Debit</th>
+                                <th scope="col" class="num" style="width: 140px;">Saldo Kredit</th>
                             </tr>
                             </thead>
                             <tbody>
-                            <tr th:each="b : ${bukuBesar.baris}" th:classappend="${b.saldoAwal} ? 'saldo-awal'">
-                                <td th:text="${#temporals.format(b.tanggal, 'dd/MM/yyyy')}">01/08/2026</td>
-                                <td class="kode" th:text="${b.noBukti}">JU-2026-08-0001</td>
-                                <td th:text="${b.keterangan}">Keterangan</td>
-                                <td class="num"
-                                    th:text="${b.adaDebit} ? ${#numbers.formatDecimal(b.debit, 1, 'POINT', 0, 'COMMA')} : '—'">—</td>
-                                <td class="num"
-                                    th:text="${b.adaKredit} ? ${#numbers.formatDecimal(b.kredit, 1, 'POINT', 0, 'COMMA')} : '—'">—</td>
-                                <td class="num"
-                                    th:text="${b.saldoDebit.signum() == 0} ? '—' : ${#numbers.formatDecimal(b.saldoDebit, 1, 'POINT', 0, 'COMMA')}">—</td>
-                                <td class="num"
-                                    th:text="${b.saldoKredit.signum() == 0} ? '—' : ${#numbers.formatDecimal(b.saldoKredit, 1, 'POINT', 0, 'COMMA')}">—</td>
-                            </tr>
-                            <tr class="total">
-                                <td colspan="3">Mutasi periode ini</td>
-                                <td class="num"
-                                    th:text="${#numbers.formatDecimal(bukuBesar.totalDebitPeriode, 1, 'POINT', 0, 'COMMA')}">0</td>
-                                <td class="num"
-                                    th:text="${#numbers.formatDecimal(bukuBesar.totalKreditPeriode, 1, 'POINT', 0, 'COMMA')}">0</td>
-                                <td class="num" colspan="2"
-                                    th:text="'Saldo akhir: ' + ${#numbers.formatDecimal(bukuBesar.nilaiSaldoAkhir, 1, 'POINT', 0, 'COMMA')} + ' (' + ${bukuBesar.sisiSaldoAkhir.label} + ')'">
-                                    Saldo akhir
+                            <tr th:each="b : ${bukuBesar.baris}"
+                                th:classappend="${b.saldoAwal} ? 'saldo-awal bb-row-opening' : 'bb-row-mutasi'"
+                                th:attr="data-baris-bb=${b.saldoAwal ? 'awal' : 'mutasi'}">
+                                <td>
+                                    <span class="bb-date-cell" th:text="${#temporals.format(b.tanggal, 'dd/MM/yyyy')}">01/08/2026</span>
+                                </td>
+                                <td class="kode">
+                                    <span th:if="${b.saldoAwal}" class="bb-opening-badge">
+                                        <i class="fa-solid fa-clock-rotate-left"></i> SALDO AWAL
+                                    </span>
+                                    <a th:unless="${b.saldoAwal}"
+                                       th:href="@{'/jurnal-umum/' + ${tahun} + '/' + ${bulan}}"
+                                       class="bb-voucher-link"
+                                       title="Lihat di Jurnal Umum periode ini">
+                                        <i class="fa-solid fa-receipt"></i>
+                                        <span th:text="${b.noBukti}">JU-2026-08-0001</span>
+                                    </a>
+                                </td>
+                                <td>
+                                    <span th:classappend="${b.saldoAwal} ? 'bb-desc-opening' : 'bb-desc-mutasi'"
+                                          th:text="${b.keterangan}">Keterangan</span>
+                                </td>
+                                <td class="num">
+                                    <span th:if="${b.adaDebit}" class="jurnal-num-debit"
+                                          th:text="${#numbers.formatDecimal(b.debit, 1, 'POINT', 0, 'COMMA')}">0</span>
+                                    <span th:unless="${b.adaDebit}" class="muted">&mdash;</span>
+                                </td>
+                                <td class="num">
+                                    <span th:if="${b.adaKredit}" class="jurnal-num-kredit"
+                                          th:text="${#numbers.formatDecimal(b.kredit, 1, 'POINT', 0, 'COMMA')}">0</span>
+                                    <span th:unless="${b.adaKredit}" class="muted">&mdash;</span>
+                                </td>
+                                <td class="num">
+                                    <strong th:if="${b.saldoDebit.signum() != 0}" class="bb-run-debit"
+                                            th:text="${#numbers.formatDecimal(b.saldoDebit, 1, 'POINT', 0, 'COMMA')}">0</strong>
+                                    <span th:if="${b.saldoDebit.signum() == 0}" class="muted">&mdash;</span>
+                                </td>
+                                <td class="num">
+                                    <strong th:if="${b.saldoKredit.signum() != 0}" class="bb-run-kredit"
+                                            th:text="${#numbers.formatDecimal(b.saldoKredit, 1, 'POINT', 0, 'COMMA')}">0</strong>
+                                    <span th:if="${b.saldoKredit.signum() == 0}" class="muted">&mdash;</span>
                                 </td>
                             </tr>
                             </tbody>
+                            <tfoot>
+                            <tr class="total bb-tfoot-row">
+                                <td colspan="3">
+                                    <i class="fa-solid fa-calculator" style="color: #059669; margin-right: 6px;"></i>
+                                    Total Mutasi &amp; Posisi Akhir Periode
+                                </td>
+                                <td class="num jurnal-num-debit"
+                                    th:text="'Rp' + ${#numbers.formatDecimal(bukuBesar.totalDebitPeriode, 1, 'POINT', 0, 'COMMA')}">Rp0</td>
+                                <td class="num jurnal-num-kredit"
+                                    th:text="'Rp' + ${#numbers.formatDecimal(bukuBesar.totalKreditPeriode, 1, 'POINT', 0, 'COMMA')}">Rp0</td>
+                                <td class="num" colspan="2">
+                                    <span class="bb-final-pill"
+                                          th:classappend="${bukuBesar.sisiSaldoAkhir.name() == 'DEBIT'} ? 'debit' : 'kredit'">
+                                        <span th:text="'Saldo Akhir: Rp' + ${#numbers.formatDecimal(bukuBesar.nilaiSaldoAkhir, 1, 'POINT', 0, 'COMMA')}">Saldo Akhir: Rp0</span>
+                                        <strong th:text="'(' + ${bukuBesar.sisiSaldoAkhir.label} + ')'">(Debit)</strong>
+                                    </span>
+                                </td>
+                            </tr>
+                            </tfoot>
                         </table>
                     </div>
                 </section>

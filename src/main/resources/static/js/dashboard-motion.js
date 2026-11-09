@@ -106,14 +106,22 @@
             document.querySelectorAll('.main-content > .flash').forEach(function (f, i) {
                 Motion.animate(f,
                     { opacity: [0, 1], x: [-12, 0] },
-                    { duration: 0.35, delay: 0.5 + i * 0.07, ease: 'easeOut' });
+                    { duration: 0.35, delay: 0.45 + i * 0.07, ease: 'easeOut' });
             });
+
+            // 3b. Panel analisis eksekutif.
+            var panelEksekutif = document.querySelector('.dash-exec-card');
+            if (panelEksekutif) {
+                Motion.animate(panelEksekutif,
+                    { opacity: [0, 1], y: [20, 0], scale: [0.98, 1] },
+                    { duration: 0.45, delay: 0.48, ease: EASE });
+            }
 
             // 4. Dua kartu besar (siklus & bagan akun) menutup rangkaian.
             document.querySelectorAll('.grid-2 > .card').forEach(function (kartu, i) {
                 Motion.animate(kartu,
                     { opacity: [0, 1], y: [26, 0], scale: [0.97, 1] },
-                    { duration: 0.5, delay: 0.55 + i * 0.1, ease: EASE });
+                    { duration: 0.5, delay: 0.56 + i * 0.1, ease: EASE });
             });
         } catch (e) {
             // apa pun yang gagal, jangan sampai halaman tak terlihat
