@@ -92,6 +92,84 @@
 
     </div>
 
+    <div th:fragment="arsip(basePath, labelBuka, ikon)" class="arsip-periode" th:with="adaPeriode=${!#lists.isEmpty(daftarPeriode)}">
+        <section class="workspace-panel arsip-panel" aria-labelledby="arsip-judul-periode" data-saring="periode">
+            <header class="arsip-panel-kepala">
+                <div>
+                    <h3 id="arsip-judul-periode">Periode pembukuan</h3>
+                    <p data-saring-jumlah role="status" th:text="|${#lists.size(daftarPeriode)} periode|">0 periode</p>
+                </div>
+                <div class="workspace-search arsip-cari" th:if="${adaPeriode}" data-saring-kontrol hidden>
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <label class="workspace-sr-only" for="arsip-cari-periode">Cari periode pembukuan</label>
+                    <input id="arsip-cari-periode" type="search"
+                           placeholder="Bulan atau tahun…" data-saring-input autocomplete="off">
+                </div>
+            </header>
+
+            <div class="arsip-daftar-periode" th:if="${adaPeriode}" data-saring-hasil>
+                <div class="arsip-kolom-periode arsip-kolom-judul" aria-hidden="true">
+                    <span>Periode</span><span>Diposting</span><span>Status buku</span>
+                </div>
+                <ul class="arsip-daftar">
+                    <li th:each="p : ${daftarPeriode}"
+                        th:attr="data-saring-item=|${p.label} ${p.bulan}/${p.tahun} ${p.tahun}-${#numbers.formatInteger(p.bulan, 2)}|">
+                        <a class="arsip-kolom-periode arsip-periode-tautan"
+                           th:href="@{${basePath} + '/' + ${p.tahun} + '/' + ${p.bulan}}">
+                            <span class="arsip-periode-identitas">
+                                <span class="arsip-ikon" aria-hidden="true"><i class="fa-regular fa-calendar-days"></i></span>
+                                <strong th:text="${p.label}">Desember 2026</strong>
+                            </span>
+                            <span class="arsip-periode-volume">
+                                <span th:text="${p.jumlahJurnal - p.jumlahDraf}">0</span>
+                                <span class="arsip-volume-label">diposting</span>
+                                <small th:if="${p.jumlahDraf > 0}" th:text="|${p.jumlahDraf} draf|">1 draf</small>
+                            </span>
+                            <span class="arsip-status" th:classappend="${p.tertutup ? 'arsip-status-netral' : 'arsip-status-baik'}"
+                                  th:text="${p.tertutup ? 'Ditutup' : 'Terbuka'}">Terbuka</span>
+                            <i class="fa-solid fa-chevron-right arsip-periode-panah" aria-hidden="true"></i>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="arsip-kosong" th:unless="${adaPeriode}">
+                <span class="arsip-ikon" aria-hidden="true"><i class="fa-regular fa-calendar"></i></span>
+                <h4>Belum ada periode pembukuan</h4>
+                <p>Periode akan muncul setelah jurnal pertama disimpan.</p>
+            </div>
+            <div class="arsip-kosong" th:if="${adaPeriode}" data-saring-kosong hidden>
+                <span class="arsip-ikon" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span>
+                <h4>Periode tidak ditemukan</h4>
+                <button class="workspace-button" type="button" data-saring-reset>Bersihkan pencarian</button>
+            </div>
+        </section>
+
+        <aside class="arsip-samping" th:if="${adaPeriode}" th:with="terbaru=${daftarPeriode[0]}" aria-labelledby="arsip-terbaru">
+            <section class="arsip-sorotan arsip-terbaru">
+                <div class="arsip-terbaru-kepala">
+                    <h3 id="arsip-terbaru">Periode terbaru</h3>
+                    <span class="arsip-ikon" aria-hidden="true"><i class="fa-solid" th:classappend="${ikon}"></i></span>
+                </div>
+                <p class="arsip-terbaru-bulan" th:text="${terbaru.label}">Desember 2026</p>
+                <p class="arsip-terbaru-meta" th:text="|${terbaru.jumlahJurnal - terbaru.jumlahDraf} jurnal diposting|">0 jurnal diposting</p>
+                <a class="arsip-terbaru-tautan"
+                   th:href="@{${basePath} + '/' + ${terbaru.tahun} + '/' + ${terbaru.bulan}}">
+                    <span th:text="${labelBuka}">Buka periode</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </a>
+            </section>
+            <div class="workspace-panel arsip-draf" th:if="${terbaru.jumlahDraf > 0}">
+                <span class="arsip-ikon" aria-hidden="true"><i class="fa-regular fa-clock"></i></span>
+                <div>
+                    <strong th:text="|${terbaru.jumlahDraf} draf menunggu posting|">1 draf menunggu posting</strong>
+                    <a class="arsip-tautan" th:href="@{/jurnal-umum/{tahun}/{bulan}(tahun=${terbaru.tahun},bulan=${terbaru.bulan},status='DRAFT')}">
+                        Lihat draf periode ini
+                    </a>
+                </div>
+            </div>
+        </aside>
+    </div>
+
 </body>
 
 </html>

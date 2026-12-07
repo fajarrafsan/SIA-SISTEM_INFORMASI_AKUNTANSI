@@ -1,0 +1,118 @@
+.pelanggan-daftar {
+    container-type: inline-size;
+    overflow: hidden;
+}
+
+.pelanggan-daftar [hidden] { display: none; }
+
+.pelanggan-daftar-kepala {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    padding: clamp(14px, 2.2vw, 22px);
+}
+
+.pelanggan-jumlah {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--workspace-ink);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.pelanggan-jumlah p { margin: 0; }
+
+.pelanggan-daftar-kepala .workspace-search { width: min(100%, 340px); }
+
+.pelanggan-tabel {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    color: var(--workspace-text);
+    font-size: 15px;
+    text-align: start;
+}
+
+.pelanggan-tabel :is(th, td) {
+    padding: 13px clamp(14px, 2.2vw, 22px);
+    border-top: 1px solid var(--workspace-line);
+    overflow-wrap: anywhere;
+    text-align: start;
+    vertical-align: middle;
+}
+
+.pelanggan-tabel thead {
+    background: var(--workspace-soft);
+    color: var(--workspace-muted);
+    font-size: 13px;
+}
+
+.pelanggan-tabel thead th:first-child { width: 38%; }
+.pelanggan-tabel thead th:nth-child(2) { width: 23%; }
+.pelanggan-entri:hover { background: var(--workspace-soft); }
+
+.pelanggan-identitas strong {
+    display: block;
+    color: var(--workspace-ink);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.pelanggan-identitas code {
+    display: inline-block;
+    max-width: 100%;
+    margin-top: 4px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: var(--workspace-accent-soft);
+    color: var(--workspace-accent-dark);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.pelanggan-kontak { font-variant-numeric: tabular-nums; }
+.pelanggan-alamat-teks { white-space: pre-line; }
+.pelanggan-label-ponsel { display: none; }
+.pelanggan-tanpa-data { color: var(--workspace-muted); font-size: 14px; }
+
+.pelanggan-kosong {
+    padding: 38px 16px;
+    border-top: 1px solid var(--workspace-line);
+    text-align: center;
+}
+
+.pelanggan-kosong h3 { color: var(--workspace-ink); font-size: 17px; }
+.pelanggan-kosong p { margin: 5px 0 0; color: var(--workspace-muted); }
+.pelanggan-kosong .workspace-button { margin-top: 14px; }
+
+@container (max-width: 620px) {
+    .pelanggan-daftar-kepala .workspace-search { width: 100%; }
+
+    .pelanggan-tabel thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
+        overflow: hidden;
+        white-space: nowrap;
+    }
+
+    .pelanggan-tabel, .pelanggan-tabel tbody { display: block; }
+
+    .pelanggan-entri {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        gap: 8px 14px;
+        padding: 13px 14px;
+        border-top: 1px solid var(--workspace-line);
+    }
+
+    .pelanggan-tabel .pelanggan-entri > * { display: block; padding: 0; border: 0; }
+    .pelanggan-label-ponsel { display: block; color: var(--workspace-muted); font-size: 13px; font-weight: 650; }
+    .pelanggan-identitas { grid-column: 1 / -1; margin-bottom: 2px; }
+    .pelanggan-tabel :is(.pelanggan-kontak, .pelanggan-alamat) { font-size: 14px; }
+}

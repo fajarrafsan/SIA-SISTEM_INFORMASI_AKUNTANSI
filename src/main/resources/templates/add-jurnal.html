@@ -1,298 +1,216 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: kepala('Catat Transaksi Jurnal')}"></head>
-<body class="halaman-jurnal tema-gelap">
-    <!-- Gerbang animasi: pasang sebelum konten agar elemen bergerak tidak
-         berkedip saat halaman masih dimuat. -->
-    <style>.js-motion [data-gerak] { opacity: 0; }</style>
-    <script>document.documentElement.classList.add('js-motion');</script>
+<head th:replace="~{fragments/layout :: kepala('Catat Jurnal')}"></head>
+<body class="halaman-catat-jurnal tema-gelap workspace-theme">
     <link rel="stylesheet" th:href="@{/css/tema-gelap.css}">
-<div class="app-shell">
-    <aside th:replace="~{fragments/layout :: sidebar('jurnal')}"></aside>
+    <link rel="stylesheet" th:href="@{/css/workspace.css}">
+    <link rel="stylesheet" th:href="@{/css/catat-jurnal.css}">
+    <div class="app-shell">
+        <aside th:replace="~{fragments/layout :: sidebar('jurnal')}"></aside>
 
-    <div class="page-shell">
-        <header th:replace="~{fragments/layout :: topbar('Siklus Akuntansi — Tahap 2', 'Formulir Voucher Jurnal')}"></header>
+        <div class="page-shell">
+            <header th:replace="~{fragments/layout :: topbar('SIA-Net', 'Jurnal Umum')}"></header>
+            <main class="main-content workspace-content">
+                <div th:replace="~{fragments/layout :: flash}"></div>
 
-        <main class="main-content">
-            <nav class="breadcrumb" aria-label="Breadcrumb">
-                <a th:href="@{/dashboard}"><i class="fa-solid fa-house" style="font-size: 11px;"></i> Dashboard</a>
-                <i class="fa-solid fa-chevron-right"></i>
-                <a th:href="@{/jurnal/show}">Jurnal</a>
-                <i class="fa-solid fa-chevron-right"></i>
-                <strong style="color: var(--slate-700);">Catat Transaksi Baru</strong>
-            </nav>
-
-            <div th:replace="~{fragments/layout :: flash}"></div>
-
-            <!-- ========================================= BANNER KEPALA FORM JURNAL -->
-            <section class="page-heading jurnal-hero" data-gerak>
-                <div class="jurnal-hero-copy">
-                    <div class="jurnal-hero-badges">
-                        <span class="page-badge">
-                            <i class="fa-solid fa-pen-to-square"></i> TAHAP 02 &bull; VOUCHER TRANSAKSI BARU
-                        </span>
-                        <span class="jurnal-stat-pill">
-                            <i class="fa-solid fa-hashtag"></i>
-                            <span id="pratinjauNoBukti">No. Bukti Otomatis (JU)</span>
-                        </span>
-                        <span class="jurnal-draft-pill ok">
-                            <i class="fa-solid fa-scale-balanced"></i>
-                            <span>Prinsip Double-Entry Wajib Seimbang</span>
-                        </span>
-                    </div>
-                    <h2>Catat Transaksi Jurnal Berpasangan</h2>
-                    <p>
-                        Satu transaksi dicatat utuh beserta seluruh baris akunnya. Sistem memvalidasi bahwa
-                        <strong>Total Debit sama persis dengan Total Kredit</strong> sebelum menyimpan ke pembukuan.
-                    </p>
-                </div>
-                <div class="btn-row">
-                    <a th:href="@{/jurnal/show}" class="btn btn-secondary">
-                        <i class="fa-solid fa-clock-rotate-left"></i> Arsip Periode Jurnal
+                <div class="workspace-heading">
+                    <h2>Catat jurnal</h2>
+                    <a class="workspace-button" th:href="@{/jurnal/show}">
+                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Arsip jurnal
                     </a>
                 </div>
-            </section>
 
-            <div class="flash peringatan" data-gerak th:if="${#lists.isEmpty(accounts)}" role="alert">
-                <i class="fa-solid fa-triangle-exclamation"></i>
-                <div>
-                    <strong>Belum ada akun aktif di Bagan Akun</strong>
-                    Tambahkan atau aktifkan akun di halaman Bagan Akun sebelum mencatat transaksi jurnal.
-                    <a th:href="@{/show-account/data-akun}">Buka Bagan Akun &rarr;</a>
+                <div class="flash peringatan" th:if="${#lists.isEmpty(accounts)}" role="alert">
+                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                    <div>
+                        <strong>Belum ada akun aktif</strong>
+                        <a th:href="@{/show-account/data-akun}">Tambahkan atau aktifkan akun di Bagan Akun</a> untuk mulai mencatat jurnal.
+                    </div>
                 </div>
-            </div>
 
-            <form id="formJurnal" th:action="@{/jurnal/create}" th:object="${jurnalForm}" method="post">
-
-                <!-- ========================================= KARTU 1: IDENTITAS VOUCHER -->
-                <section class="card jurnal-create-card" data-gerak>
-                    <div class="card-header">
-                        <div>
-                            <span class="section-kicker">LANGKAH 01 &bull; IDENTITAS VOUCHER</span>
-                            <h3>Tanggal, Jenis Jurnal &amp; Uraian Transaksi</h3>
-                            <p>Nomor bukti jurnal diterbitkan otomatis berdasarkan tahun, bulan, dan jenis jurnal.</p>
-                        </div>
-                        <span class="badge aset" id="badgeTipeJurnal">Jurnal Umum</span>
+                <form id="formJurnal" class="catat-jurnal" th:action="@{/jurnal/create}" th:object="${jurnalForm}" method="post">
+                    <div class="flash galat catat-galat-form" th:if="${#fields.hasAnyErrors()}" role="alert">
+                        <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                        Periksa isian yang ditandai sebelum menyimpan jurnal.
                     </div>
 
-                    <div class="card-body">
-                        <div class="form-grid jurnal-meta-grid">
-                            <div class="form-group">
-                                <label for="tanggal">Tanggal Transaksi <span class="wajib">*</span></label>
-                                <div class="field">
-                                    <i class="fa-regular fa-calendar"></i>
-                                    <input type="date" id="tanggal" th:field="*{tanggal}" required>
+                    <div class="catat-isian">
+                        <section class="catat-panel" aria-labelledby="judul-identitas">
+                            <header class="catat-panel-heading">
+                                <span class="catat-panel-icon" aria-hidden="true">
+                                    <i class="fa-regular fa-file-lines"></i>
+                                </span>
+                                <h3 id="judul-identitas">Identitas transaksi</h3>
+                            </header>
+                            <div class="catat-meta">
+                                <div class="catat-form-group">
+                                    <label for="tanggal">Tanggal transaksi</label>
+                                    <input class="catat-control" type="date" th:field="*{tanggal}" required
+                                           th:attr="aria-invalid=${#fields.hasErrors('tanggal') ? 'true' : null},
+                                                    aria-describedby=${#fields.hasErrors('tanggal') ? 'galat-tanggal' : null}">
+                                    <p class="catat-error" id="galat-tanggal" th:if="${#fields.hasErrors('tanggal')}"
+                                       th:errors="*{tanggal}"></p>
                                 </div>
-                                <p class="field-help">Menentukan periode bulan &amp; tahun buku jurnal.</p>
-                                <p class="field-error" th:if="${#fields.hasErrors('tanggal')}"
-                                   th:errors="*{tanggal}"></p>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="tipe">Kategori Jurnal <span class="wajib">*</span></label>
-                                <div class="field">
-                                    <i class="fa-solid fa-layer-group"></i>
-                                    <select id="tipe" th:field="*{tipe}" required>
-                                        <option th:each="t : ${tipeJurnalList}"
-                                                th:value="${t}" th:text="${t.label}">Jurnal Umum</option>
+                                <div class="catat-form-group">
+                                    <label for="tipe">Jenis jurnal</label>
+                                    <select class="catat-control" th:field="*{tipe}" required
+                                            th:attr="aria-invalid=${#fields.hasErrors('tipe') ? 'true' : null},
+                                                     aria-describedby=${#fields.hasErrors('tipe') ? 'galat-tipe' : null}">
+                                        <option th:each="t : ${tipeJurnalList}" th:value="${t}"
+                                                th:text="${t.label}" th:attr="data-kode-bukti=${t.kodeBukti}">Jurnal Umum</option>
                                     </select>
+                                    <p class="catat-error" id="galat-tipe" th:if="${#fields.hasErrors('tipe')}"
+                                       th:errors="*{tipe}"></p>
                                 </div>
-                                <p class="field-help">
-                                    Gunakan <strong>Jurnal Penyesuaian</strong> untuk akrual/penyusutan akhir bulan.
-                                </p>
+                                <div class="catat-form-group catat-keterangan">
+                                    <label for="keterangan">Keterangan</label>
+                                    <textarea class="catat-control" th:field="*{keterangan}" rows="2" maxlength="200" required
+                                              placeholder="Mis. Penerimaan kas dari penjualan"
+                                              th:attr="aria-invalid=${#fields.hasErrors('keterangan') ? 'true' : null},
+                                                       aria-describedby=${#fields.hasErrors('keterangan') ? 'galat-keterangan' : null}"></textarea>
+                                    <p class="catat-error" id="galat-keterangan" th:if="${#fields.hasErrors('keterangan')}"
+                                       th:errors="*{keterangan}"></p>
+
+                                    <details class="catat-contoh" data-contoh-keterangan hidden>
+                                        <summary>Contoh keterangan<i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                                        <div class="catat-contoh-list">
+                                            <button type="button" data-isi-ket="Setoran modal awal pemilik ke kas perusahaan">Setoran modal</button>
+                                            <button type="button" data-isi-ket="Penjualan barang dagang secara tunai">Penjualan tunai</button>
+                                            <button type="button" data-isi-ket="Pembelian persediaan barang dagang">Pembelian persediaan</button>
+                                            <button type="button" data-isi-ket="Pembayaran beban operasional bulanan (listrik, air, internet)">Beban operasional</button>
+                                            <button type="button" data-isi-ket="Penerimaan pelunasan piutang dagang dari pelanggan">Pelunasan piutang</button>
+                                        </div>
+                                    </details>
+                                </div>
                             </div>
+                        </section>
 
-                            <div class="form-group">
-                                <label>Format Nomor Bukti</label>
-                                <div class="field jurnal-readonly-field">
-                                    <i class="fa-solid fa-barcode"></i>
-                                    <span id="kodeBuktiPreview" class="mono-input">JU-2026-11-XXXX</span>
-                                    <span class="jurnal-auto-tag">Otomatis</span>
+                        <section class="catat-panel catat-editor" aria-labelledby="judul-baris">
+                            <header class="catat-panel-heading">
+                                <span class="catat-panel-icon" aria-hidden="true">
+                                    <i class="fa-solid fa-list-ul"></i>
+                                </span>
+                                <div>
+                                    <h3 id="judul-baris">Baris jurnal</h3>
+                                    <p>Isi minimal satu baris debit dan satu baris kredit.</p>
                                 </div>
-                                <p class="field-help">Berurutan per periode akuntansi.</p>
+                            </header>
+
+                            <div class="catat-kolom catat-kolom-judul" aria-hidden="true">
+                                <span>Akun</span>
+                                <span>Posisi</span>
+                                <span>Nominal (Rp)</span>
                             </div>
-
-                            <div class="form-group full">
-                                <div class="coa-label-row">
-                                    <label for="keterangan">Keterangan / Uraian Transaksi <span class="wajib">*</span></label>
-                                    <span class="coa-hint-text">Maks. 200 karakter</span>
-                                </div>
-                                <div class="field">
-                                    <i class="fa-regular fa-note-sticky"></i>
-                                    <input type="text" id="keterangan" th:field="*{keterangan}"
-                                           maxlength="200" required
-                                           placeholder="Contoh: Penerimaan kas atas penjualan barang dagang tunai">
-                                </div>
-
-                                <!-- Pintasan Template Uraian Transaksi -->
-                                <div class="jurnal-presets" aria-label="Contoh uraian transaksi cepat">
-                                    <span class="jurnal-preset-label"><i class="fa-solid fa-wand-magic-sparkles"></i> Isi cepat:</span>
-                                    <button type="button" class="jurnal-preset-chip"
-                                            data-isi-ket="Setoran modal awal pemilik ke kas perusahaan">Setoran Modal</button>
-                                    <button type="button" class="jurnal-preset-chip"
-                                            data-isi-ket="Penjualan barang dagang secara tunai">Penjualan Tunai</button>
-                                    <button type="button" class="jurnal-preset-chip"
-                                            data-isi-ket="Pembelian persediaan barang dagang">Pembelian Persediaan</button>
-                                    <button type="button" class="jurnal-preset-chip"
-                                            data-isi-ket="Pembayaran beban operasional bulanan (listrik, air, internet)">Beban Operasional</button>
-                                    <button type="button" class="jurnal-preset-chip"
-                                            data-isi-ket="Penerimaan pelunasan piutang dagang dari pelanggan">Pelunasan Piutang</button>
-                                </div>
-
-                                <p class="field-error" th:if="${#fields.hasErrors('keterangan')}"
-                                   th:errors="*{keterangan}"></p>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- ========================================= KARTU 2: BARIS DEBIT & KREDIT -->
-                <section class="card jurnal-create-card" data-gerak style="margin-top: 20px;">
-                    <div class="card-header">
-                        <div>
-                            <span class="section-kicker">LANGKAH 02 &bull; RINCIAN PASANGAN AKUN</span>
-                            <h3>Baris Entri Debit &amp; Kredit</h3>
-                            <p>Minimal dua baris transaksi: pilih akun dari Bagan Akun, tentukan posisi Debit/Kredit, dan isi nominalnya.</p>
-                        </div>
-                        <div class="btn-row">
-                            <button type="button" class="btn btn-secondary btn-sm" id="btnIsiSelisih"
-                                    title="Isi nominal baris kosong dengan nilai selisih saat ini">
-                                <i class="fa-solid fa-scale-balanced"></i> Samakan Selisih
-                            </button>
-                            <button type="button" class="btn btn-primary btn-sm" id="tambahBaris">
-                                <i class="fa-solid fa-plus"></i> Tambah Baris Akun
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="card-body">
-                        <div class="baris-jurnal jurnal-lines-editor">
-                            <div class="baris-head">
-                                <span>Akun Buku Besar (Kode &mdash; Nama Akun)</span>
-                                <span>Posisi Saldo</span>
-                                <span class="num">Nominal (Rp)</span>
-                                <span class="center">Hapus</span>
-                            </div>
-
-                            <div id="wadahBaris">
-                                <div class="baris-item" data-baris th:each="b, s : *{baris}">
-                                    <div class="field jurnal-account-field">
-                                        <i class="fa-solid fa-sitemap"></i>
-                                        <select th:field="*{baris[__${s.index}__].accountId}"
-                                                th:attr="aria-label='Akun baris ' + ${s.count}">
-                                            <option value="">-- Pilih akun pembukuan --</option>
-                                            <option th:each="a : ${accounts}"
-                                                    th:value="${a.id}"
-                                                    th:text="${a.label}">111 — Kas</option>
-                                        </select>
-                                    </div>
-
-                                    <div class="jurnal-side-field" data-posisi-wrap>
-                                        <select data-sisi class="posisi-select-native"
-                                                th:field="*{baris[__${s.index}__].jenisSaldo}"
-                                                th:attr="aria-label='Posisi baris ' + ${s.count}">
-                                            <option value="">Pilih Posisi</option>
-                                            <option th:each="j : ${jenisSaldoList}"
-                                                    th:value="${j}" th:text="${j}">DEBIT</option>
-                                        </select>
-                                        <div class="posisi-segmented" role="group" aria-label="Pilih Posisi Debit atau Kredit">
-                                            <button type="button" class="posisi-pill pill-debit"
-                                                    data-pilih-sisi="DEBIT" title="Catat pada sisi Debit">
-                                                <i class="fa-solid fa-arrow-down"></i>
-                                                <span>DEBIT</span>
-                                            </button>
-                                            <button type="button" class="posisi-pill pill-kredit"
-                                                    data-pilih-sisi="KREDIT" title="Catat pada sisi Kredit">
-                                                <i class="fa-solid fa-arrow-up"></i>
-                                                <span>KREDIT</span>
-                                            </button>
+                            <div class="catat-baris-list" id="wadahBaris">
+                                <div class="baris-item catat-kolom catat-baris" data-baris role="group"
+                                     th:each="b, s : *{baris}"
+                                     th:with="jalur=|baris[${s.index}]|, galatBaris=${#fields.hasErrors(jalur + '.*')}, idGalat=|jurnal-galat-baris-${s.index}|"
+                                     th:attr="aria-label=|Baris jurnal ${s.count}|, aria-describedby=${galatBaris ? idGalat : null}">
+                                    <div class="catat-baris-akun">
+                                        <span class="catat-label-ponsel" aria-hidden="true">Akun</span>
+                                        <div class="field catat-control">
+                                            <select data-akun th:field="*{baris[__${s.index}__].accountId}"
+                                                    th:attr="aria-label=|Akun baris ${s.count}|">
+                                                <option value="">Pilih akun</option>
+                                                <option th:each="a : ${accounts}" th:value="${a.id}" th:text="${a.label}">111 — Kas</option>
+                                            </select>
                                         </div>
                                     </div>
 
-                                    <div class="field num jurnal-nominal-field">
-                                        <span class="prefix">Rp</span>
-                                        <input type="number" data-nominal step="0.01" min="0"
-                                               inputmode="decimal" placeholder="0"
-                                               th:field="*{baris[__${s.index}__].nominal}"
-                                               th:attr="aria-label='Nominal baris ' + ${s.count}">
+                                    <div class="catat-baris-posisi">
+                                        <span class="catat-label-ponsel" aria-hidden="true">Posisi</span>
+                                        <select class="catat-control" data-sisi th:field="*{baris[__${s.index}__].jenisSaldo}"
+                                                th:attr="aria-label=|Posisi baris ${s.count}|">
+                                            <option value="">Pilih posisi</option>
+                                            <option th:each="j : ${jenisSaldoList}" th:value="${j}"
+                                                    th:text="${j.name() == 'DEBIT' ? 'Debit' : 'Kredit'}">Debit</option>
+                                        </select>
+                                        <div class="catat-posisi" role="group"
+                                             th:attr="aria-label=|Posisi baris ${s.count}|">
+                                            <button type="button" data-pilih-sisi="DEBIT" aria-pressed="false">Debit</button>
+                                            <button type="button" data-pilih-sisi="KREDIT" aria-pressed="false">Kredit</button>
+                                        </div>
                                     </div>
 
-                                    <button type="button" class="hapus-baris" title="Hapus atau kosongkan baris ini">
-                                        <i class="fa-regular fa-trash-can"></i>
+                                    <div class="catat-baris-nominal">
+                                        <span class="catat-label-ponsel" aria-hidden="true">Nominal</span>
+                                        <div class="field num catat-control">
+                                            <span class="prefix" aria-hidden="true">Rp</span>
+                                            <input type="number" data-nominal step="0.01" min="0" inputmode="decimal" placeholder="0"
+                                                   th:field="*{baris[__${s.index}__].nominal}"
+                                                   th:attr="aria-label=|Nominal rupiah baris ${s.count}|">
+                                        </div>
+                                    </div>
+
+                                    <button type="button" class="hapus-baris" title="Hapus atau kosongkan baris"
+                                            th:attr="aria-label=|Hapus atau kosongkan baris ${s.count}|" hidden>
+                                        <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
                                     </button>
+
+                                    <p class="catat-error" data-galat-baris th:if="${galatBaris}" th:id="${idGalat}"
+                                       th:text="${#strings.listJoin(#fields.errors(jalur + '.*'), ' ')}"></p>
                                 </div>
                             </div>
-                        </div>
-
-                        <!-- ========================================= PANEL KONTROL KESEIMBANGAN -->
-                        <div class="ringkas-saldo jurnal-balance-board">
-                            <div class="jurnal-balance-tile tile-debit">
-                                <div class="tile-head">
-                                    <span>TOTAL SISI DEBIT</span>
-                                    <i class="fa-solid fa-arrow-down-short-wide"></i>
-                                </div>
-                                <strong id="totalDebit">Rp0</strong>
-                                <small>Akumulasi baris posisi Debit</small>
-                            </div>
-
-                            <div class="jurnal-balance-tile tile-kredit">
-                                <div class="tile-head">
-                                    <span>TOTAL SISI KREDIT</span>
-                                    <i class="fa-solid fa-arrow-up-short-wide"></i>
-                                </div>
-                                <strong id="totalKredit">Rp0</strong>
-                                <small>Akumulasi baris posisi Kredit</small>
-                            </div>
-
-                            <div class="jurnal-balance-tile tile-status">
-                                <div class="tile-head">
-                                    <span>SELISIH &amp; STATUS VALIDASI</span>
-                                    <span class="badge bahaya" id="statusSeimbang">Belum seimbang</span>
-                                </div>
-                                <strong id="selisih" class="timpang">Rp0</strong>
-                                <small>Wajib Rp0 (Debit = Kredit) untuk disimpan</small>
-                            </div>
-                        </div>
-
-                        <p class="field-help" style="margin-top: 12px;">
-                            <i class="fa-solid fa-shield-halved" style="color: #059669;"></i>
-                            Kalkulator di atas menghitung keseimbangan secara langsung saat Anda mengetik, dan server
-                            memverifikasi ulang kesamaan Debit &amp; Kredit sebelum transaksi disimpan.
-                        </p>
-                    </div>
-
-                    <div class="card-footer jurnal-create-footer">
-                        <div class="btn-row" style="justify-content: space-between; width: 100%;">
-                            <a th:href="@{/jurnal/show}" class="btn btn-secondary">
-                                <i class="fa-solid fa-arrow-left"></i> Batal &amp; Kembali
-                            </a>
-                            <div class="btn-row">
-                                <button type="submit" name="aksi" value="simpan" class="btn btn-secondary"
-                                        th:disabled="${#lists.isEmpty(accounts)}">
-                                    <i class="fa-regular fa-floppy-disk"></i> Simpan sebagai Draft
-                                </button>
-                                <button type="submit" name="aksi" value="posting" class="btn btn-primary"
-                                        th:if="${adalahManajer}"
-                                        th:disabled="${#lists.isEmpty(accounts)}">
-                                    <i class="fa-solid fa-check-double"></i> Simpan &amp; Langsung Posting
+                            <div class="catat-tambah" id="aksiTambahBaris" hidden>
+                                <button type="button" class="workspace-button" id="tambahBaris" th:disabled="${#lists.isEmpty(accounts)}">
+                                    <i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah baris
                                 </button>
                             </div>
-                        </div>
-                        <div class="jurnal-role-notice" th:unless="${adalahManajer}">
-                            <i class="fa-solid fa-user-check"></i>
-                            <span>
-                                Anda masuk sebagai <strong>Staf</strong>. Jurnal yang disimpan berstatus <strong>Draft</strong>
-                                dan akan masuk ke Buku Besar setelah disetujui (diposting) oleh <strong>Manajer</strong>.
-                            </span>
-                        </div>
+                        </section>
                     </div>
-                </section>
-            </form>
-        </main>
+
+                    <aside class="catat-panel catat-ringkasan" aria-labelledby="judul-ringkasan">
+                        <header class="catat-ringkasan-heading">
+                            <h3 id="judul-ringkasan">Ringkasan jurnal</h3>
+                            <div data-ringkasan-jurnal hidden>
+                                <div class="catat-ringkasan-label">
+                                    <span>Selisih</span>
+                                    <span class="catat-status" id="statusSeimbang" role="status">Belum diisi</span>
+                                </div>
+                                <strong class="catat-selisih" id="selisih">Rp0</strong>
+                            </div>
+                        </header>
+                        <div class="catat-ringkasan-body">
+                            <div class="catat-saldo" data-ringkasan-jurnal hidden>
+                                <dl class="catat-total">
+                                    <div>
+                                        <dt><span class="catat-tanda-saldo tanda-debit" aria-hidden="true"></span>Total debit</dt>
+                                        <dd id="totalDebit">Rp0</dd>
+                                    </div>
+                                    <div>
+                                        <dt><span class="catat-tanda-saldo tanda-kredit" aria-hidden="true"></span>Total kredit</dt>
+                                        <dd id="totalKredit">Rp0</dd>
+                                    </div>
+                                </dl>
+                                <p class="catat-panduan" id="panduanSaldo" hidden></p>
+                                <button type="button" class="workspace-button" id="btnIsiSelisih" hidden>
+                                    <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> Isi selisih
+                                </button>
+                            </div>
+                            <dl class="catat-nomor-bukti">
+                                <dt>Format nomor bukti</dt>
+                                <dd id="kodeBuktiPreview">Otomatis saat disimpan</dd>
+                            </dl>
+                            <div class="catat-submit">
+                                <button type="submit" name="aksi" value="simpan" class="workspace-button"
+                                        th:classappend="${adalahManajer ? '' : 'workspace-button-primary'}"
+                                        th:disabled="${#lists.isEmpty(accounts)}">
+                                    <i class="fa-regular fa-floppy-disk" aria-hidden="true"></i> Simpan draf
+                                </button>
+                                <button type="submit" name="aksi" value="posting" class="workspace-button workspace-button-primary"
+                                        th:if="${adalahManajer}" th:disabled="${#lists.isEmpty(accounts)}">
+                                    <i class="fa-solid fa-check-double" aria-hidden="true"></i> Simpan dan posting
+                                </button>
+                            </div>
+                            <p class="catat-catatan-staf" th:unless="${adalahManajer}">Draf dapat diposting oleh manajer.</p>
+                        </div>
+                    </aside>
+                </form>
+            </main>
+        </div>
     </div>
-</div>
 
-<div th:replace="~{fragments/layout :: skrip}"></div>
-<script type="module" th:src="@{/js/jurnal-motion.js}"></script>
+    <div th:replace="~{fragments/layout :: skrip}"></div>
+    <script th:src="@{/js/jurnal.js}"></script>
 </body>
 </html>

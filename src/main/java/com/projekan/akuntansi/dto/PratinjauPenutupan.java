@@ -3,6 +3,8 @@ package com.projekan.akuntansi.dto;
 import java.math.BigDecimal;
 import java.util.List;
 
+import com.projekan.akuntansi.models.Jurnal;
+
 import lombok.Getter;
 
 /**
@@ -24,9 +26,11 @@ public class PratinjauPenutupan {
     private final LabaRugi labaRugi;
     private final BigDecimal prive;
     private final List<String> penghalang;
+    private final List<Jurnal> jurnalPenutup;
 
     public PratinjauPenutupan(int tahun, int bulan, boolean sudahTertutup, long jumlahDraft,
-            NeracaSaldo neracaSaldo, LabaRugi labaRugi, BigDecimal prive, List<String> penghalang) {
+            NeracaSaldo neracaSaldo, LabaRugi labaRugi, BigDecimal prive, List<String> penghalang,
+            List<Jurnal> jurnalPenutup) {
         this.tahun = tahun;
         this.bulan = bulan;
         this.sudahTertutup = sudahTertutup;
@@ -35,6 +39,7 @@ public class PratinjauPenutupan {
         this.labaRugi = labaRugi;
         this.prive = prive;
         this.penghalang = penghalang;
+        this.jurnalPenutup = jurnalPenutup;
     }
 
     public boolean isBisaDitutup() {

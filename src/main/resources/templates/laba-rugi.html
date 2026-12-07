@@ -1,132 +1,88 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: kepala('Laporan Laba Rugi')}"></head>
-<body class="halaman-laporan tema-gelap">
-    <!-- Gerbang animasi: pasang sebelum konten agar elemen bergerak tidak
-         berkedip saat halaman masih dimuat. -->
-    <style>.js-motion [data-gerak] { opacity: 0; }</style>
-    <script>document.documentElement.classList.add('js-motion');</script>
-    <link rel="stylesheet" th:href="@{/css/tema-gelap.css}">
-<div class="app-shell">
-    <aside th:replace="~{fragments/layout :: sidebar('laporan')}"></aside>
+<body class="halaman-laporan tema-gelap workspace-theme">
+    <th:block th:replace="~{fragments/laporan :: gaya}"></th:block>
+    <div class="app-shell">
+        <aside th:replace="~{fragments/layout :: sidebar('laporan')}"></aside>
 
-    <div class="page-shell">
-        <header th:replace="~{fragments/layout :: topbar('Siklus Akuntansi — Tahap 7', 'Laporan Laba Rugi')}"></header>
+        <div class="page-shell">
+            <header th:replace="~{fragments/layout :: topbar('Siklus Akuntansi', 'Laba Rugi')}"></header>
 
-        <main class="main-content">
-            <nav class="breadcrumb">
-                <a th:href="@{/dashboard}">Dashboard</a>
-                <i class="fa-solid fa-chevron-right"></i>
-                <a th:href="@{/laporan/show}">Laporan Keuangan</a>
-                <i class="fa-solid fa-chevron-right"></i>
-                <span>Laba Rugi</span>
-            </nav>
+            <main class="main-content workspace-content laporan-detail"
+                  th:with="hasil=${labaRugi.labaBersih}, pendapatan=${labaRugi.totalPendapatan}, beban=${labaRugi.totalBeban}">
+                <div th:replace="~{fragments/layout :: flash}"></div>
+                <th:block th:replace="~{fragments/laporan :: kepalaDetail('laba-rugi', 'Laporan laba rugi', ${rentangTanggal})}"></th:block>
+                <aside th:replace="~{fragments/laporan :: draf}"></aside>
 
-            <div th:replace="~{fragments/layout :: flash}"></div>
+                <dl class="laporan-metrik no-print" aria-label="Ringkasan laba rugi" th:unless="${labaRugi.kosong}">
+                    <div class="workspace-panel">
+                        <dt>Pendapatan</dt>
+                        <dd><span th:replace="~{fragments/laporan :: nominal(${pendapatan})}"></span></dd>
+                    </div>
+                    <div class="workspace-panel">
+                        <dt>Beban</dt>
+                        <dd><span th:replace="~{fragments/laporan :: nominal(${beban})}"></span></dd>
+                    </div>
+                    <div class="workspace-panel laporan-metrik-sorot">
+                        <dt th:text="${labaRugi.istilahHasil}">Laba bersih</dt>
+                        <dd><span th:replace="~{fragments/laporan :: nominal(${hasil})}"></span></dd>
+                    </div>
+                </dl>
 
-            <section class="page-heading" data-gerak>
-                <div>
-                    <span class="page-badge"><i class="fa-solid fa-chart-line"></i> LAPORAN 1 DARI 3</span>
-                    <h2>Laporan Laba Rugi</h2>
-                    <p>
-                        Hanya mutasi dalam periode ini yang dihitung, karena pendapatan dan beban
-                        selalu bicara tentang satu rentang waktu. Jurnal penutup sengaja tidak
-                        diikutkan agar laporan tidak menjadi nol.
-                    </p>
-                </div>
-                <div class="btn-row no-print">
-                    <button type="button" class="btn btn-secondary" onclick="window.print()">
-                        <i class="fa-solid fa-print"></i> Cetak
-                    </button>
-                </div>
-            </section>
+                <section class="workspace-panel laporan-lembar" aria-labelledby="judul-rincian-laba-rugi">
+                    <header th:replace="~{fragments/laporan :: kopCetak('Laporan laba rugi', ${rentangTanggal})}"></header>
+                    <header class="laporan-lembar-kepala">
+                        <h3 id="judul-rincian-laba-rugi">Pendapatan dan beban</h3>
+                    </header>
 
-            <div class="laporan-sheet" data-gerak>
-                <div class="laporan-kop">
-                    <h2>SIA-Net</h2>
-                    <h2>Laporan Laba Rugi</h2>
-                    <p th:text="'Untuk periode yang berakhir ' + ${labelPeriode}">
-                        Untuk periode yang berakhir Agustus 2026</p>
-                </div>
+                    <div class="laporan-kosong" th:if="${labaRugi.kosong}">
+                        <span class="laporan-ikon" aria-hidden="true"><i class="fa-solid fa-chart-line"></i></span>
+                        <p>Tidak ada saldo pendapatan atau beban pada periode ini.</p>
+                        <a class="workspace-button no-print"
+                           th:href="@{/jurnal-umum/{tahun}/{bulan}(tahun=${tahun},bulan=${bulan})}">
+                            Lihat jurnal periode
+                        </a>
+                    </div>
 
-                <div class="kosong" th:if="${labaRugi.kosong}">
-                    <i class="fa-solid fa-chart-line"></i>
-                    <h3>Belum ada pendapatan maupun beban</h3>
-                    <p>Laporan terisi setelah ada jurnal pendapatan atau beban yang diposting pada periode ini.</p>
-                </div>
-
-                <div class="table-wrap" th:unless="${labaRugi.kosong}">
-                    <table class="data">
+                    <table class="laporan-tabel" aria-labelledby="judul-rincian-laba-rugi" th:unless="${labaRugi.kosong}">
+                        <thead>
+                            <tr><th scope="col">Akun</th><th scope="col" class="laporan-nominal">Jumlah</th></tr>
+                        </thead>
                         <tbody>
-                        <!-- ------------------------------------------ pendapatan -->
-                        <tr class="group">
-                            <td colspan="2">Pendapatan</td>
-                            <td class="num"></td>
-                        </tr>
-                        <tr th:each="p : ${labaRugi.pendapatan}">
-                            <td class="kode" th:text="${p.account.noReff}">411</td>
-                            <td>
-                                <span th:text="${p.account.namaReff}">Penjualan</span>
-                                <span class="badge netral" th:if="${p.account.kontra}">pengurang</span>
-                            </td>
-                            <td class="num"
-                                th:text="${#numbers.formatDecimal(p.kontribusi, 1, 'POINT', 0, 'COMMA')}">0</td>
-                        </tr>
-                        <tr class="subtotal">
-                            <td colspan="2">Total Pendapatan</td>
-                            <td class="num"
-                                th:text="${#numbers.formatDecimal(labaRugi.totalPendapatan, 1, 'POINT', 0, 'COMMA')}">0</td>
-                        </tr>
-
-                        <!-- ----------------------------------------------- beban -->
-                        <tr class="group">
-                            <td colspan="2">Beban</td>
-                            <td class="num"></td>
-                        </tr>
-                        <tr th:each="b : ${labaRugi.beban}">
-                            <td class="kode" th:text="${b.account.noReff}">521</td>
-                            <td th:text="${b.account.namaReff}">Beban Gaji</td>
-                            <td class="num"
-                                th:text="'(' + ${#numbers.formatDecimal(b.kontribusi, 1, 'POINT', 0, 'COMMA')} + ')'">(0)</td>
-                        </tr>
-                        <tr class="subtotal">
-                            <td colspan="2">Total Beban</td>
-                            <td class="num"
-                                th:text="'(' + ${#numbers.formatDecimal(labaRugi.totalBeban, 1, 'POINT', 0, 'COMMA')} + ')'">(0)</td>
-                        </tr>
-
-                        <!-- ------------------------------------------ laba bersih -->
-                        <tr class="total">
-                            <td colspan="2" th:text="${labaRugi.istilahHasil}">Laba Bersih</td>
-                            <td class="num"
-                                th:style="${labaRugi.laba} ? 'color: var(--emerald-700)' : 'color: var(--danger-600)'"
-                                th:text="${#numbers.formatDecimal(labaRugi.labaBersih.abs(), 1, 'POINT', 0, 'COMMA')}">0</td>
-                        </tr>
+                            <tr class="laporan-grup"><th colspan="2" scope="rowgroup">Pendapatan</th></tr>
+                            <tr th:if="${#lists.isEmpty(labaRugi.pendapatan)}">
+                                <td class="laporan-tanpa-baris" colspan="2">Tidak ada saldo pendapatan.</td>
+                            </tr>
+                            <th:block th:each="saldo : ${labaRugi.pendapatan}">
+                                <tr th:replace="~{fragments/laporan :: barisAkun(${saldo}, 'setelah-penyesuaian')}"></tr>
+                            </th:block>
+                            <tr th:replace="~{fragments/laporan :: subtotal('Total pendapatan', ${pendapatan})}"></tr>
                         </tbody>
+                        <tbody>
+                            <tr class="laporan-grup"><th colspan="2" scope="rowgroup">Beban</th></tr>
+                            <tr th:if="${#lists.isEmpty(labaRugi.beban)}">
+                                <td class="laporan-tanpa-baris" colspan="2">Tidak ada saldo beban.</td>
+                            </tr>
+                            <th:block th:each="saldo : ${labaRugi.beban}">
+                                <tr th:replace="~{fragments/laporan :: barisAkun(${saldo}, 'setelah-penyesuaian')}"></tr>
+                            </th:block>
+                            <tr th:replace="~{fragments/laporan :: subtotal('Total beban', ${beban})}"></tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="laporan-total">
+                                <th scope="row" th:text="${labaRugi.istilahHasil}">Laba bersih</th>
+                                <td class="laporan-nominal"><span th:replace="~{fragments/laporan :: nominal(${hasil})}"></span></td>
+                            </tr>
+                        </tfoot>
                     </table>
-                </div>
+                </section>
 
-                <p style="margin-top: 20px; font-size: 13px; color: var(--slate-500);"
-                   th:unless="${labaRugi.kosong}">
-                    Nilai negatif tidak dipaksa menjadi nol. Bila ada akun pendapatan yang bersaldo
-                    debit atau beban yang bersaldo kredit, angkanya tetap tampil apa adanya karena
-                    kondisi itu adalah petunjuk retur, jurnal koreksi, atau salah pencatatan.
-                </p>
-            </div>
-
-            <div class="btn-row no-print">
-                <a th:href="@{'/neraca/' + ${tahun} + '/' + ${bulan}}" class="btn btn-secondary">
-                    <i class="fa-solid fa-arrow-left"></i> Neraca Saldo
-                </a>
-                <a th:href="@{'/laporan/perubahan-modal/' + ${tahun} + '/' + ${bulan}}" class="btn btn-primary">
-                    Lanjut: Perubahan Modal <i class="fa-solid fa-arrow-right"></i>
-                </a>
-            </div>
-        </main>
+                <nav th:replace="~{fragments/laporan :: sumber('setelah-penyesuaian', false)}"></nav>
+            </main>
+        </div>
     </div>
-</div>
 
-<div th:replace="~{fragments/layout :: skrip}"></div>
-<script type="module" th:src="@{/js/jurnal-motion.js}"></script>
+    <th:block th:replace="~{fragments/laporan :: skrip}"></th:block>
 </body>
 </html>

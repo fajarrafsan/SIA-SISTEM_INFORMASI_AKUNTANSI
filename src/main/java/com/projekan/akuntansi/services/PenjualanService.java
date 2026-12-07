@@ -76,7 +76,7 @@ public class PenjualanService {
     @Transactional
     public void simpanPelanggan(User user, Pelanggan pelanggan) {
         if (pelangganRepository.existsByUserAndKode(user, pelanggan.getKode())) {
-            throw new AkuntansiException("Kode pelanggan " + pelanggan.getKode() + " sudah dipakai.");
+            throw new KodeMasterException("Kode pelanggan " + pelanggan.getKode() + " sudah dipakai.");
         }
         pelanggan.setUser(user);
         pelangganRepository.save(pelanggan);
@@ -85,10 +85,16 @@ public class PenjualanService {
     @Transactional
     public void simpanProduk(User user, Produk produk) {
         if (produkRepository.existsByUserAndKode(user, produk.getKode())) {
-            throw new AkuntansiException("Kode produk " + produk.getKode() + " sudah dipakai.");
+            throw new KodeMasterException("Kode produk " + produk.getKode() + " sudah dipakai.");
         }
         produk.setUser(user);
         produkRepository.save(produk);
+    }
+
+    public static class KodeMasterException extends AkuntansiException {
+        public KodeMasterException(String message) {
+            super(message);
+        }
     }
 
     // ------------------------------------------------------------------ faktur

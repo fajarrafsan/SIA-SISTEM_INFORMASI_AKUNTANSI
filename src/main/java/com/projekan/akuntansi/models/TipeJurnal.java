@@ -10,17 +10,23 @@ package com.projekan.akuntansi.models;
  */
 public enum TipeJurnal {
 
-    UMUM("Jurnal Umum"),
-    PENYESUAIAN("Jurnal Penyesuaian"),
-    PENUTUP("Jurnal Penutup");
+    UMUM("Jurnal Umum", "JU"),
+    PENYESUAIAN("Jurnal Penyesuaian", "JP"),
+    PENUTUP("Jurnal Penutup", "JT");
 
     private final String label;
+    private final String kodeBukti;
 
-    TipeJurnal(String label) {
+    TipeJurnal(String label, String kodeBukti) {
         this.label = label;
+        this.kodeBukti = kodeBukti;
     }
 
     public String getLabel() {
         return label;
+    }
+
+    public String getKodeBukti() {
+        return kodeBukti;
     }
 }

@@ -1,0 +1,499 @@
+.halaman-faktur { --faktur-inset: clamp(14px, 1.55vw, 23px); }
+.halaman-faktur [hidden] { display: none !important; }
+
+.faktur-kepala-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 9px 14px;
+    padding: var(--faktur-inset);
+}
+.faktur-kepala-ikon { justify-content: flex-start; flex-wrap: nowrap; }
+.faktur-kepala-panel h3,
+.faktur-ringkasan-kepala h3 { margin: 0; font-size: 16px; font-weight: 650; line-height: 1.35; }
+.faktur-kepala-panel p { margin: 3px 0 0; color: var(--workspace-muted); font-size: 13px; }
+
+.faktur-ikon {
+    display: inline-grid;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border-radius: 9px;
+    background: var(--workspace-accent-soft);
+    color: var(--workspace-accent-dark);
+}
+.faktur-link { color: var(--workspace-accent-dark); font-weight: 650; text-decoration: none; }
+.faktur-link:hover { text-decoration: underline; color: var(--workspace-accent); }
+.faktur-nomor,
+.faktur-kode { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; overflow-wrap: anywhere; }
+.faktur-kode {
+    display: inline-block;
+    margin-right: 4px;
+    padding: 2px 6px;
+    border: 1px solid var(--workspace-control);
+    border-radius: 5px;
+    background: var(--workspace-soft);
+    color: var(--workspace-accent-dark);
+    font-weight: 650;
+}
+.faktur-status {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 650;
+}
+.faktur-status-tunai { color: var(--workspace-good); background: var(--workspace-good-soft); }
+.faktur-status-kredit { color: var(--workspace-accent-dark); background: var(--workspace-accent-soft); }
+.faktur-status-waspada { color: var(--workspace-warn); background: var(--workspace-warn-soft); }
+
+.faktur-metrik {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) repeat(2, minmax(0, .75fr));
+    gap: var(--workspace-gap);
+    margin: 0;
+}
+.faktur-metrik > div { display: grid; align-content: center; gap: 4px; padding: 15px var(--faktur-inset); }
+.faktur-metrik dt { display: flex; align-items: center; gap: 7px; color: var(--workspace-muted); font-size: 14px; font-weight: 650; }
+.faktur-metrik dd { margin: 0; }
+.faktur-metrik-angka {
+    font-size: clamp(23px, 2.4vw, 36px);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: -.04em;
+    line-height: 1.14;
+    overflow-wrap: anywhere;
+}
+.faktur-metrik-utama,
+.faktur-ringkasan-kepala {
+    border-color: var(--workspace-feature-border);
+    background: var(--workspace-feature-bg);
+    color: #fff;
+}
+.faktur-metrik-utama dt,
+.faktur-metrik-catatan { color: #e5dfff; }
+.faktur-metrik-catatan { font-size: 13px; }
+.faktur-tanda { flex: 0 0 8px; height: 8px; border-radius: 2px; }
+.faktur-tanda-tunai { background: #1d826c; }
+.faktur-tanda-kredit { background: #6c55d1; }
+
+.faktur-daftar,
+.faktur-dokumen,
+.faktur-jurnal { container: faktur-data / inline-size; }
+.faktur-saring {
+    display: grid;
+    flex: 0 1 460px;
+    grid-template-columns: minmax(0, 1fr) minmax(140px, .54fr);
+    gap: 8px;
+}
+.faktur-input {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    border: 1px solid var(--workspace-control);
+    border-radius: 8px;
+    background: var(--workspace-paper);
+    color: var(--workspace-ink);
+    font: inherit;
+}
+.faktur-input:not(.field) { padding: 8px 10px; }
+.faktur-input[type="date"] { appearance: none; }
+.faktur-input::placeholder { color: var(--workspace-muted); opacity: 1; }
+.faktur-input:not(.field):focus,
+.faktur-input.field:focus-within {
+    border-color: var(--workspace-focus);
+    outline: 0;
+    box-shadow: 0 0 0 3px rgba(103, 86, 211, .13);
+}
+.faktur-input[aria-invalid="true"],
+.faktur-input:has([aria-invalid="true"]),
+.faktur-baris-barang[aria-describedby] .faktur-input { border-color: var(--workspace-alert); }
+
+.faktur-kosong {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 25px var(--faktur-inset) 36px;
+    text-align: center;
+}
+.faktur-kosong h4,
+.faktur-kosong p { margin: 0; }
+.faktur-tabel { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
+.faktur-tabel th,
+.faktur-tabel td { padding: 10px 11px; text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
+.faktur-tabel tr > :first-child { padding-left: var(--faktur-inset); }
+.faktur-tabel tr > :last-child { padding-right: var(--faktur-inset); }
+.faktur-tabel thead {
+    border-block: 1px solid var(--workspace-line);
+    background: var(--workspace-soft);
+    color: var(--workspace-muted);
+    font-size: 13px;
+}
+.faktur-tabel tbody tr + tr { border-top: 1px solid var(--workspace-line); }
+.faktur-tabel tbody .faktur-entri:hover { background: var(--workspace-soft); }
+.faktur-harga { text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.faktur-tabel :is(th, td).faktur-harga { text-align: right; }
+.faktur-daftar-tabel thead th:nth-child(1) { width: 18%; }
+.faktur-daftar-tabel thead th:nth-child(2) { width: 23%; }
+.faktur-daftar-tabel thead th:nth-child(3) { width: 12%; }
+.faktur-daftar-tabel thead .faktur-harga { width: 15%; }
+.faktur-daftar-tabel thead th:last-child { width: 17%; }
+.faktur-identitas time { display: block; margin-top: 3px; color: var(--workspace-muted); font-size: 12.5px; font-weight: 550; }
+.faktur-tabel-kosong td { padding-block: 19px; text-align: center; color: var(--workspace-muted); }
+.faktur-tabel-kosong p { margin: 0 0 6px; }
+.faktur-tabel tfoot { border-top: 1px solid var(--workspace-line); background: var(--workspace-soft); }
+.faktur-tabel tfoot td { font-weight: 700; }
+.faktur-label-ponsel { display: none; color: var(--workspace-muted); font-size: 12.5px; font-weight: 650; }
+
+.faktur-grid,
+.faktur-isian { display: grid; align-items: start; gap: var(--workspace-gap); min-width: 0; }
+.faktur-galat-form { grid-column: 1 / -1; }
+.faktur-form-meta {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(152px, 1fr);
+    gap: 13px;
+    padding: 0 var(--faktur-inset) var(--faktur-inset);
+}
+.faktur-form-group { display: grid; align-content: start; gap: 5px; min-width: 0; }
+.faktur-form-group label,
+.faktur-metode legend { color: var(--workspace-text); font-size: 14px; font-weight: 650; }
+.faktur-metode { grid-column: 1 / -1; min-width: 0; margin: 0; padding: 0; border: 0; }
+.faktur-metode legend { margin-bottom: 5px; padding: 0; }
+.faktur-metode-daftar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.faktur-metode-opsi {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 58px;
+    padding: 8px 10px;
+    border: 1px solid var(--workspace-control);
+    border-radius: 9px;
+    background: var(--workspace-paper);
+    cursor: pointer;
+}
+.faktur-metode-opsi input {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--workspace-accent);
+}
+.faktur-metode-opsi span { min-width: 0; }
+.faktur-metode-opsi strong { display: block; font-size: 14px; line-height: 1.2; }
+.faktur-metode-opsi small { display: block; margin-top: 3px; color: var(--workspace-muted); font-size: 12.5px; line-height: 1.2; }
+.faktur-metode-opsi:hover { background: var(--workspace-soft); }
+.faktur-metode-opsi:has(:checked) {
+    border-color: #cbbff7;
+    background: var(--workspace-accent-soft);
+    color: var(--workspace-accent-dark);
+}
+.faktur-metode-opsi:has(:focus-visible) { outline: 2px solid var(--workspace-focus); outline-offset: 2px; }
+.faktur-metode .faktur-galat { margin-top: 5px; }
+.faktur-form .field select:not(.erp-select-native) { min-height: 42px; appearance: auto; }
+.faktur-form .erp-select-trigger { min-height: 42px; }
+.faktur-form .erp-select-trigger:focus-visible { outline: 2px solid var(--workspace-focus); outline-offset: -2px; border-radius: 5px; }
+.faktur-form .field.erp-select-open {
+    border-color: var(--workspace-focus) !important;
+    box-shadow: 0 0 0 3px rgba(103, 86, 211, .13) !important;
+}
+.faktur-form .erp-select-menu { width: min(max(100%, 205px), 78vw); min-width: 0; }
+.faktur-form .field.erp-select-open .erp-select-chevron { color: var(--workspace-accent) !important; }
+.faktur-form .erp-select-search-wrap:focus-within { border-color: var(--workspace-focus); box-shadow: 0 0 0 2px var(--workspace-accent-soft); }
+.faktur-form .erp-select-option:is(:hover, :focus-visible, .is-selected) { background: var(--workspace-accent-soft); color: var(--workspace-accent-dark); }
+.faktur-form .erp-select-option.is-selected :is(.erp-opt-check, .erp-opt-code) { color: var(--workspace-accent-dark); }
+.faktur-form .erp-select-option.is-selected .erp-opt-code { background: var(--workspace-paper); }
+.faktur-opsi-produk { display: grid; min-width: 0; gap: 3px; }
+.faktur-opsi-produk .erp-opt-name { white-space: normal; overflow-wrap: anywhere; font-weight: 650; }
+.faktur-opsi-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 9px;
+    color: var(--workspace-muted);
+    font-size: 12px;
+    line-height: 1.3;
+}
+.faktur-opsi-info strong { color: var(--workspace-text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.faktur-galat { margin: 0; color: var(--workspace-alert); font-size: 13px; font-weight: 650; }
+
+.faktur-editor { container: faktur-editor / inline-size; }
+.faktur-kolom {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(128px, .42fr) minmax(96px, .46fr) minmax(96px, .46fr) 42px;
+    gap: 9px;
+}
+.barang-kolom-judul {
+    padding: 8px var(--faktur-inset);
+    border-block: 1px solid var(--workspace-line);
+    background: var(--workspace-soft);
+    color: var(--workspace-muted);
+    font-size: 13px;
+    font-weight: 650;
+}
+.faktur-daftar-barang { padding-inline: var(--faktur-inset); }
+.faktur-baris-barang {
+    position: relative;
+    align-items: start;
+    padding: 10px 0;
+    border: 0;
+    border-bottom: 1px solid var(--workspace-line);
+    border-radius: 0;
+}
+.faktur-baris-barang.baris-dropdown-aktif { z-index: 5; }
+.faktur-baris-barang > div { min-width: 0; }
+.faktur-baris-barang [data-qty] { text-align: right; font-variant-numeric: tabular-nums; }
+.faktur-siap .faktur-kuantitas {
+    display: grid;
+    grid-template-columns: 35px minmax(0, 1fr) 35px;
+    align-items: stretch;
+    min-height: 44px;
+    border: 1px solid var(--workspace-control);
+    border-radius: 8px;
+    background: var(--workspace-paper);
+}
+.faktur-siap .faktur-baris-barang[aria-describedby] .faktur-kuantitas { border-color: var(--workspace-alert); }
+.faktur-kuantitas:focus-within { border-color: var(--workspace-focus); box-shadow: 0 0 0 3px rgba(103, 86, 211, .13); }
+.faktur-siap .faktur-kuantitas [data-qty] {
+    min-height: 42px;
+    padding: 0 2px;
+    appearance: textfield;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    text-align: center;
+}
+.faktur-siap .faktur-kuantitas [data-qty]:focus { box-shadow: none; }
+.faktur-siap .faktur-kuantitas [data-qty]::-webkit-inner-spin-button { appearance: none; }
+.faktur-kuantitas button {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--workspace-accent-dark);
+    font-size: 12px;
+    cursor: pointer;
+}
+.faktur-kuantitas button:hover:not(:disabled) { background: var(--workspace-accent-soft); }
+.faktur-kuantitas button:focus-visible { outline-offset: -2px; }
+.faktur-kuantitas button:disabled { color: var(--workspace-muted); opacity: .45; cursor: default; }
+.faktur-baris-barang .faktur-harga {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: flex-end;
+    font-size: 13.5px;
+}
+.faktur-baris-barang .faktur-galat { grid-column: 1 / -1; }
+.faktur-stok { margin: 4px 0 0; color: var(--workspace-muted); font-size: 12.5px; }
+.faktur-stok-kurang { color: var(--workspace-alert); font-weight: 650; }
+.faktur-baris-barang .hapus-baris {
+    grid-area: auto;
+    justify-self: end;
+    width: 42px;
+    height: 44px;
+    color: var(--workspace-muted);
+}
+.faktur-baris-barang .hapus-baris:hover { color: var(--workspace-alert); }
+.faktur-tambah-barang { padding: 11px var(--faktur-inset) var(--faktur-inset); }
+.faktur-tambah-barang .workspace-button { color: var(--workspace-accent-dark); }
+
+.faktur-ringkasan-kepala {
+    padding: var(--faktur-inset);
+    border-radius: calc(var(--workspace-radius) - 1px) calc(var(--workspace-radius) - 1px) 0 0;
+}
+.faktur-ringkasan-kepala h3 { color: #fff; }
+.faktur-ringkasan-total { margin-top: 16px; }
+.faktur-ringkasan-total span { display: block; color: #e5dfff; font-size: 14px; }
+.faktur-ringkasan-total strong {
+    display: block;
+    margin-top: 3px;
+    font-size: clamp(27px, 2.55vw, 38px);
+    font-weight: 700;
+    letter-spacing: -.04em;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+.faktur-ringkasan-isi { display: grid; gap: 12px; padding: var(--faktur-inset); }
+.faktur-form .faktur-ringkasan { scroll-margin-top: calc(68px + var(--workspace-gap)); }
+.faktur-rincian-angka { display: grid; gap: 9px; margin: 0; }
+.faktur-rincian-angka > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: baseline;
+    gap: 6px;
+}
+.faktur-form .faktur-rincian-angka > div { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); }
+.faktur-rincian-angka dt,
+.faktur-catatan { color: var(--workspace-muted); font-size: 14px; }
+.faktur-rincian-angka dd {
+    margin: 0;
+    text-align: right;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+.faktur-catatan { margin: 0; padding: 8px 10px; border-radius: 7px; background: var(--workspace-soft); }
+.faktur-form .workspace-button:disabled { opacity: .6; cursor: not-allowed; }
+.faktur-dock { display: none; }
+
+.faktur-judul-detail { align-items: end; }
+.faktur-kembali { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 4px; font-size: 14px; }
+.faktur-judul-detail h2 { overflow-wrap: anywhere; }
+.faktur-cetak-judul { display: none; }
+.faktur-dokumen-meta {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, .8fr));
+    gap: 9px 16px;
+    margin: 0;
+    padding: var(--faktur-inset);
+    border-bottom: 1px solid var(--workspace-line);
+    background: var(--workspace-soft);
+    border-radius: calc(var(--workspace-radius) - 1px) calc(var(--workspace-radius) - 1px) 0 0;
+}
+.faktur-dokumen-meta dt { color: var(--workspace-muted); font-size: 13px; }
+.faktur-dokumen-meta dd { margin: 3px 0 0; font-weight: 650; overflow-wrap: anywhere; }
+.faktur-nama-pelanggan { font-size: 16px; line-height: 1.3; }
+.faktur-barang-tabel thead th:first-child { width: 39%; }
+.faktur-barang-tabel thead th:nth-child(2) { width: 15%; }
+.faktur-barang-tabel thead th:nth-child(3),
+.faktur-barang-tabel thead th:nth-child(4) { width: 23%; }
+.faktur-jurnal-tabel thead th:first-child { width: 54%; }
+.faktur-jurnal-tabel thead .faktur-harga { width: 23%; }
+.faktur-kepala-panel .faktur-jurnal-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 5px; }
+
+@media screen and (min-width: 1190px) {
+    .faktur-grid { grid-template-columns: minmax(0, 1fr) clamp(270px, 22vw, 326px); }
+}
+@media screen and (min-width: 1190px) and (min-height: 720px) {
+    .faktur-form .faktur-ringkasan { position: sticky; top: calc(68px + var(--workspace-gap)); }
+}
+@media screen and (max-width: 860px) {
+    .faktur-dock {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 55;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 7px var(--workspace-gutter) max(7px, env(safe-area-inset-bottom));
+        border-top: 1px solid var(--workspace-line);
+        background: var(--workspace-paper);
+        box-shadow: 0 -4px 17px rgba(29, 24, 65, .08);
+    }
+    .faktur-dock-total { min-width: 0; }
+    .faktur-dock-total span { display: block; color: var(--workspace-muted); font-size: 12.5px; }
+    .faktur-dock-total strong {
+        display: block;
+        font-size: 17px;
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+    }
+    .faktur-dock .workspace-button { flex: 0 0 auto; }
+    .faktur-form:has(.erp-select-open, [data-qty]:focus, input[type="date"]:focus) .faktur-dock { display: none; }
+}
+@media screen and (max-width: 520px) {
+    .faktur-metrik { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .faktur-metrik-utama { grid-column: 1 / -1; }
+    .faktur-form-meta { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .faktur-input,
+    .faktur-input select { font-size: 16px; }
+    .faktur-form .erp-select-search { font-size: 16px !important; }
+}
+
+@media screen {
+    @container faktur-data (max-width: 690px) {
+        .faktur-saring { flex-basis: 100%; }
+        .faktur-tabel,
+        .faktur-tabel tbody,
+        .faktur-tabel tfoot { display: block; }
+        .faktur-tabel thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            clip-path: inset(50%);
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .faktur-tabel tbody { padding-inline: var(--faktur-inset); }
+        .faktur-tabel tr {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 5px 9px;
+            margin-bottom: 8px;
+            padding: 10px;
+            border: 1px solid var(--workspace-line);
+            border-radius: 9px;
+        }
+        .faktur-tabel tr > :is(th, td, :first-child, :last-child) { display: block; padding: 0; }
+        .faktur-tabel :is(th, td).faktur-harga { text-align: left; }
+        .faktur-label-ponsel { display: block; }
+        .faktur-identitas,
+        .faktur-jurnal-sel,
+        .faktur-tabel-kosong td,
+        .faktur-barang-nama,
+        .faktur-jurnal-akun { grid-column: 1 / -1; }
+        .faktur-tabel .faktur-identitas { padding-bottom: 6px; border-bottom: 1px solid var(--workspace-line); }
+        .faktur-tabel .faktur-jurnal-sel { padding-top: 5px; border-top: 1px solid var(--workspace-line); }
+        .faktur-tabel .faktur-tabel-kosong td { padding: 5px; }
+        .faktur-tabel tfoot { border-top: 0; background: transparent; }
+        .faktur-tabel tfoot tr { margin: 0 var(--faktur-inset) var(--faktur-inset); background: var(--workspace-soft); }
+        .faktur-barang-tabel tbody tr { grid-template-columns: minmax(0, .66fr) repeat(2, minmax(0, 1fr)); }
+        .faktur-barang-tabel tfoot .faktur-harga { text-align: right; }
+    }
+    @container faktur-data (max-width: 425px) {
+        .faktur-saring { grid-template-columns: minmax(0, 1fr); }
+        .faktur-dokumen-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .faktur-dokumen-meta > div:first-child { grid-column: 1 / -1; }
+    }
+    @container faktur-editor (max-width: 610px) {
+        .barang-kolom-judul { display: none; }
+        .faktur-daftar-barang { display: grid; gap: 8px; }
+        .faktur-baris-barang {
+            grid-template-columns: minmax(116px, 1.1fr) minmax(0, 1fr) 34px;
+            gap: 7px 9px;
+            padding: 9px;
+            border: 1px solid var(--workspace-line);
+            border-radius: 9px;
+            background: var(--workspace-soft);
+        }
+        .faktur-baris-barang .faktur-label-ponsel { display: block; margin-bottom: 3px; }
+        .faktur-item-produk { grid-column: 1 / 3; }
+        .faktur-item-qty { grid-area: 2 / 1; }
+        .faktur-item-harga { grid-area: 2 / 2 / 3 / 4; }
+        .faktur-baris-barang .faktur-item-harga { display: block; text-align: left; }
+        .faktur-baris-barang .faktur-item-subtotal {
+            grid-column: 1 / -1;
+            justify-content: space-between;
+            min-height: 30px;
+            padding-top: 4px;
+            border-top: 1px solid var(--workspace-line);
+        }
+        .faktur-baris-barang .hapus-baris { grid-area: 1 / 3; align-self: start; margin-top: 18px; }
+    }
+}
+
+@media print {
+    @page { margin: 14mm; }
+    body.halaman-faktur-detail { background: #fff; }
+    .halaman-faktur-detail .workspace-content.main-content {
+        display: block;
+        width: 100%;
+        max-width: none;
+        padding: 0;
+    }
+    .faktur-detail { display: block; }
+    .faktur-dokumen { border: 0; box-shadow: none; container-type: normal; }
+    .faktur-cetak-judul { display: block; margin-bottom: 4mm; }
+    .faktur-cetak-judul p { margin: 3px 0 0; }
+    .faktur-dokumen-meta { border-radius: 0; padding-inline: 0; }
+    .faktur-dokumen .faktur-kepala-panel { padding-inline: 0; }
+    .faktur-dokumen .faktur-tabel { font-size: 10pt; }
+    .faktur-dokumen .faktur-tabel tr { break-inside: avoid; }
+    .faktur-dokumen .faktur-tabel tfoot { display: table-row-group; }
+    .faktur-dokumen .faktur-tabel tr > :first-child { padding-left: 0; }
+}

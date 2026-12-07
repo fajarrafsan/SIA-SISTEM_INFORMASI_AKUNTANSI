@@ -101,7 +101,7 @@ public class BukuBesarService {
         List<BarisBukuBesar> hasil = new ArrayList<>();
 
         BigDecimal berjalan = saldoAwal.getSaldoNormalisasi();
-        hasil.add(new BarisBukuBesar(awal, "—", "Saldo awal dibawa dari periode sebelumnya",
+        hasil.add(new BarisBukuBesar(awal, null, "—", "Saldo awal dibawa dari periode sebelumnya",
                 Uang.NOL, Uang.NOL, Uang.mutlak(berjalan), sisiDari(berjalan, normal), true));
 
         List<JurnalUmum> mutasi = jurnalUmumRepository.barisBukuBesar(
@@ -115,6 +115,7 @@ public class BukuBesarService {
 
             hasil.add(new BarisBukuBesar(
                     b.getJurnal().getTanggal(),
+                    b.getJurnal().getId(),
                     b.getJurnal().getNoBukti(),
                     b.getJurnal().getKeterangan(),
                     b.getDebit(),

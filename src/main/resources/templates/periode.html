@@ -1,112 +1,115 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: kepala('Tutup Buku')}"></head>
-<body class="halaman-tutupbuku tema-gelap">
-    <!-- Gerbang animasi: pasang sebelum konten agar elemen bergerak tidak
-         berkedip saat halaman masih dimuat. -->
-    <style>.js-motion [data-gerak] { opacity: 0; }</style>
-    <script>document.documentElement.classList.add('js-motion');</script>
+<body class="halaman-tutupbuku tema-gelap workspace-theme">
     <link rel="stylesheet" th:href="@{/css/tema-gelap.css}">
-<div class="app-shell">
-    <aside th:replace="~{fragments/layout :: sidebar('periode')}"></aside>
+    <link rel="stylesheet" th:href="@{/css/workspace.css}">
+    <link rel="stylesheet" th:href="@{/css/arsip-periode.css}">
+    <link rel="stylesheet" th:href="@{/css/tutup-buku.css}">
 
-    <div class="page-shell">
-        <header th:replace="~{fragments/layout :: topbar('Siklus Akuntansi — Tahap 8 dan 9', 'Tutup Buku')}"></header>
+    <div class="app-shell">
+        <aside th:replace="~{fragments/layout :: sidebar('periode')}"></aside>
+        <div class="page-shell">
+            <header th:replace="~{fragments/layout :: topbar('Siklus Akuntansi', 'Tutup Buku')}"></header>
 
-        <main class="main-content">
-            <nav class="breadcrumb">
-                <a th:href="@{/dashboard}">Dashboard</a>
-                <i class="fa-solid fa-chevron-right"></i>
-                <span>Tutup Buku</span>
-            </nav>
+            <main class="main-content workspace-content" th:with="jumlah=${#lists.size(daftarPeriode)}">
+                <div th:replace="~{fragments/layout :: flash}"></div>
 
-            <div th:replace="~{fragments/layout :: flash}"></div>
-
-            <section class="page-heading" data-gerak>
-                <div>
-                    <span class="page-badge"><i class="fa-solid fa-lock"></i> TAHAP 8 DAN 9</span>
-                    <h2>Penutupan Buku</h2>
-                    <p>
-                        Menutup periode akan menolkan seluruh akun pendapatan dan beban ke Ikhtisar
-                        Laba Rugi, memindahkan hasilnya ke Modal, lalu mengunci periode agar tidak
-                        menerima jurnal baru.
-                    </p>
-                </div>
-            </section>
-
-            <div class="card" data-gerak>
-                <div class="card-header">
+                <div class="workspace-heading">
                     <div>
-                        <span class="section-kicker">CARA KERJA</span>
-                        <h3>Apa yang terjadi saat periode ditutup</h3>
+                        <h2>Tutup buku</h2>
+                        <p>Periksa saldo dan jurnal penutup sebelum mengunci periode pembukuan.</p>
                     </div>
+                    <a class="workspace-button" th:href="@{/laporan/show}">
+                        <i class="fa-solid fa-chart-column" aria-hidden="true"></i> Laporan keuangan
+                    </a>
                 </div>
-                <div class="card-body">
-                    <ol style="margin: 0; padding-left: 20px; color: var(--slate-700); line-height: 1.75;">
-                        <li>Seluruh akun <strong>pendapatan</strong> ditutup ke Ikhtisar Laba Rugi.</li>
-                        <li>Seluruh akun <strong>beban</strong> ditutup ke Ikhtisar Laba Rugi.</li>
-                        <li>Saldo <strong>Ikhtisar Laba Rugi</strong> dipindahkan ke akun Modal.</li>
-                        <li>Saldo <strong>Prive</strong> ditutup ke akun Modal.</li>
-                        <li>Periode dikunci; jurnal baru maupun perubahan ditolak.</li>
-                    </ol>
-                    <p style="margin: 14px 0 0; font-size: 13px; color: var(--slate-500);">
-                        Jurnal penutup dibuat sebagai jurnal biasa bertipe Jurnal Penutup, bukan
-                        perhitungan tersembunyi, sehingga bisa diperiksa di halaman Jurnal.
-                    </p>
-                </div>
-            </div>
 
-            <section class="card" data-gerak>
-                <div class="card-header">
-                    <div>
-                        <span class="section-kicker">PERIODE</span>
-                        <h3>Pilih periode untuk ditutup</h3>
-                        <p>Buka periode untuk melihat pratinjau sebelum menutupnya.</p>
+                <dl class="tutup-metrik" th:if="${jumlah > 0}" aria-label="Ringkasan periode pembukuan">
+                    <div class="workspace-panel tutup-metrik-sorot">
+                        <dt>Total periode <i class="fa-regular fa-calendar-days" aria-hidden="true"></i></dt>
+                        <dd th:text="${jumlah}">0</dd>
                     </div>
-                </div>
+                    <div class="workspace-panel">
+                        <dt>Buku terbuka <i class="fa-solid fa-lock-open tutup-ikon-terbuka" aria-hidden="true"></i></dt>
+                        <dd th:text="${jumlah - jumlahTertutup}">0</dd>
+                    </div>
+                    <div class="workspace-panel">
+                        <dt>Buku ditutup <i class="fa-solid fa-lock tutup-ikon-ditutup" aria-hidden="true"></i></dt>
+                        <dd th:text="${jumlahTertutup}">0</dd>
+                    </div>
+                </dl>
 
-                <div class="kosong" th:if="${#lists.isEmpty(daftarPeriode)}">
-                    <i class="fa-solid fa-lock-open"></i>
-                    <h3>Belum ada periode</h3>
-                    <p>Periode terbentuk otomatis setelah transaksi pertama dicatat.</p>
-                </div>
+                <div class="arsip-periode">
+                    <section class="workspace-panel arsip-panel" aria-labelledby="judul-daftar-periode" data-saring="periode">
+                        <header class="arsip-panel-kepala">
+                            <div>
+                                <h3 id="judul-daftar-periode">Periode pembukuan</h3>
+                                <p role="status" data-saring-jumlah th:text="|${jumlah} periode|">0 periode</p>
+                            </div>
+                            <div class="tutup-saring" th:if="${jumlah > 0}" data-saring-kontrol hidden>
+                                <div class="workspace-search">
+                                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                    <label class="workspace-sr-only" for="cari-periode-tutup">Cari periode pembukuan</label>
+                                    <input id="cari-periode-tutup" type="search" placeholder="Bulan atau tahun…"
+                                           data-saring-input autocomplete="off">
+                                </div>
+                                <label class="workspace-sr-only" for="status-tutup">Status buku</label>
+                                <select id="status-tutup" class="tutup-input" data-saring-tipe>
+                                    <option value="">Semua status</option>
+                                    <option value="terbuka">Terbuka</option>
+                                    <option value="ditutup">Ditutup</option>
+                                </select>
+                            </div>
+                        </header>
 
-                <div class="table-wrap" th:unless="${#lists.isEmpty(daftarPeriode)}">
-                    <table class="data">
-                        <thead>
-                        <tr>
-                            <th scope="col">Periode</th>
-                            <th scope="col" class="num">Jumlah Jurnal</th>
-                            <th scope="col" class="center">Status</th>
-                            <th scope="col" class="num">Aksi</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr th:each="p : ${daftarPeriode}">
-                            <td><strong th:text="${p.label}">Agustus 2026</strong></td>
-                            <td class="num" th:text="${p.jumlahJurnal}">0</td>
-                            <td class="center">
-                                <span class="badge tertutup" th:if="${p.tertutup}">
-                                    <i class="fa-solid fa-lock"></i> Tertutup
-                                </span>
-                                <span class="badge posted" th:unless="${p.tertutup}">Terbuka</span>
-                            </td>
-                            <td class="num">
-                                <a class="btn btn-secondary btn-sm"
-                                   th:href="@{'/periode/' + ${p.tahun} + '/' + ${p.bulan}}">
-                                    Pratinjau <i class="fa-solid fa-arrow-right"></i>
-                                </a>
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
+                        <div class="arsip-daftar-periode" th:if="${jumlah > 0}" data-saring-hasil>
+                            <div class="arsip-kolom-periode arsip-kolom-judul" aria-hidden="true">
+                                <span>Periode</span><span>Diposting</span><span>Status buku</span>
+                            </div>
+                            <ul class="arsip-daftar">
+                                <li th:each="p : ${daftarPeriode}" th:attr="data-tipe=${p.tertutup ? 'ditutup' : 'terbuka'},
+                                        data-saring-item=|${p.label} ${p.bulan}/${p.tahun} ${p.tahun}-${#numbers.formatInteger(p.bulan, 2)}|">
+                                    <a class="arsip-kolom-periode arsip-periode-tautan"
+                                       th:href="@{/periode/{tahun}/{bulan}(tahun=${p.tahun},bulan=${p.bulan})}">
+                                        <span class="arsip-periode-identitas">
+                                            <span class="arsip-ikon" aria-hidden="true"><i class="fa-regular fa-calendar-days"></i></span>
+                                            <strong th:text="${p.label}">Desember 2026</strong>
+                                        </span>
+                                        <span class="arsip-periode-volume">
+                                            <span th:text="${p.jumlahJurnal - p.jumlahDraf}">0</span>
+                                            <span class="arsip-volume-label">diposting</span>
+                                            <small th:if="${p.jumlahDraf > 0}" th:text="|${p.jumlahDraf} draf|">1 draf</small>
+                                        </span>
+                                        <span class="arsip-status tutup-status"
+                                              th:classappend="${p.tertutup ? 'tutup-status-ditutup' : 'tutup-status-terbuka'}">
+                                            <i th:class="${p.tertutup ? 'fa-solid fa-lock' : 'fa-solid fa-lock-open'}" aria-hidden="true"></i>
+                                            <span th:text="${p.tertutup ? 'Ditutup' : 'Terbuka'}">Terbuka</span>
+                                        </span>
+                                        <i class="fa-solid fa-chevron-right arsip-periode-panah" aria-hidden="true"></i>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="arsip-kosong" th:if="${jumlah == 0}">
+                            <span class="arsip-ikon" aria-hidden="true"><i class="fa-regular fa-calendar"></i></span>
+                            <h4>Belum ada periode pembukuan</h4>
+                            <p>Periode akan muncul setelah jurnal pertama disimpan.</p>
+                            <a class="workspace-button" th:href="@{/jurnal/create}">Catat jurnal</a>
+                        </div>
+                        <div class="arsip-kosong" th:if="${jumlah > 0}" data-saring-kosong hidden>
+                            <h4>Periode tidak ditemukan</h4>
+                            <p>Coba bulan, tahun, atau status lain.</p>
+                            <button type="button" class="workspace-button" data-saring-reset>Bersihkan filter</button>
+                        </div>
+                    </section>
                 </div>
-            </section>
-        </main>
+            </main>
+        </div>
     </div>
-</div>
 
-<div th:replace="~{fragments/layout :: skrip}"></div>
-<script type="module" th:src="@{/js/jurnal-motion.js}"></script>
+    <div th:replace="~{fragments/layout :: skrip}"></div>
+    <script th:src="@{/js/saring-daftar.js}"></script>
 </body>
 </html>

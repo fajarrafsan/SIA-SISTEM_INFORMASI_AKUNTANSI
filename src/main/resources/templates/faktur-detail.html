@@ -1,157 +1,188 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: kepala('Rincian Faktur')}"></head>
-<body class="halaman-faktur tema-gelap">
-    <!-- Gerbang animasi: pasang sebelum konten agar elemen bergerak tidak
-         berkedip saat halaman masih dimuat. -->
-    <style>.js-motion [data-gerak] { opacity: 0; }</style>
-    <script>document.documentElement.classList.add('js-motion');</script>
+<body class="halaman-faktur halaman-faktur-detail tema-gelap workspace-theme">
     <link rel="stylesheet" th:href="@{/css/tema-gelap.css}">
-<div class="app-shell">
-    <aside th:replace="~{fragments/layout :: sidebar('faktur')}"></aside>
+    <link rel="stylesheet" th:href="@{/css/workspace.css}">
+    <link rel="stylesheet" th:href="@{/css/faktur.css}">
+    <div class="app-shell">
+        <aside th:replace="~{fragments/layout :: sidebar('faktur')}"></aside>
 
-    <div class="page-shell">
-        <header th:replace="~{fragments/layout :: topbar('Siklus Penjualan', 'Rincian Faktur')}"></header>
+        <div class="page-shell">
+            <header th:replace="~{fragments/layout :: topbar('Siklus Penjualan', 'Faktur Penjualan')}"></header>
 
-        <main class="main-content">
-            <nav class="breadcrumb">
-                <a th:href="@{/dashboard}">Dashboard</a>
-                <i class="fa-solid fa-chevron-right"></i>
-                <a th:href="@{/penjualan/faktur}">Faktur Penjualan</a>
-                <i class="fa-solid fa-chevron-right"></i>
-                <span th:text="${faktur.nomor}">FJ-2026-08-0001</span>
-            </nav>
-
-            <div th:replace="~{fragments/layout :: flash}"></div>
-
-            <section class="page-heading" data-gerak>
-                <div>
-                    <span class="page-badge"><i class="fa-solid fa-file-invoice"></i>
-                        <span th:text="${faktur.nomor}">FJ-2026-08-0001</span></span>
-                    <h2 th:text="'Faktur untuk ' + ${faktur.pelanggan.nama}">Faktur</h2>
-                    <p th:text="${#temporals.format(faktur.tanggal, 'd MMMM yyyy')} + ' · ' + ${faktur.caraBayar.label}">
-                        1 Agustus 2026</p>
+            <main class="main-content workspace-content" th:with="nomor=${#strings.defaultString(faktur.nomor, 'Faktur penjualan')}">
+                <div class="no-print" th:if="${sukses != null or galat != null}">
+                    <div th:replace="~{fragments/layout :: flash}"></div>
                 </div>
-                <div class="btn-row no-print">
-                    <button type="button" class="btn btn-secondary" onclick="window.print()">
-                        <i class="fa-solid fa-print"></i> Cetak
+
+                <div class="workspace-heading faktur-judul-detail no-print">
+                    <div>
+                        <a class="faktur-link faktur-kembali" th:href="@{/penjualan/faktur}">
+                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Semua faktur
+                        </a>
+                        <h2 th:text="${nomor}">FJ-2026-12-0001</h2>
+                    </div>
+                    <button class="workspace-button" type="button" onclick="window.print()">
+                        <i class="fa-solid fa-print" aria-hidden="true"></i> Cetak faktur
                     </button>
                 </div>
-            </section>
 
-            <div class="card-grid">
-                <div class="stat info" data-gerak>
-                    <span class="stat-label">Total Penjualan</span>
-                    <strong class="stat-value"
-                            th:text="'Rp' + ${#numbers.formatDecimal(faktur.total, 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
-                </div>
-                <div class="stat warn" data-gerak>
-                    <span class="stat-label">Harga Pokok</span>
-                    <strong class="stat-value"
-                            th:text="'Rp' + ${#numbers.formatDecimal(faktur.totalPokok, 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
-                </div>
-                <div class="stat good" data-gerak>
-                    <span class="stat-label">Laba Kotor</span>
-                    <strong class="stat-value"
-                            th:text="'Rp' + ${#numbers.formatDecimal(faktur.labaKotor, 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
-                </div>
-            </div>
+                <div class="faktur-grid faktur-detail">
+                    <section class="workspace-panel faktur-dokumen" aria-labelledby="judul-barang-terjual">
+                        <header class="faktur-cetak-judul">
+                            <h2>Faktur penjualan</h2>
+                            <p th:if="${faktur.nomor != null}" th:text="${faktur.nomor}">FJ-2026-12-0001</p>
+                        </header>
 
-            <div class="grid-2">
-                <!-- ------------------------------------------------- isi faktur -->
-                <section class="card" data-gerak>
-                    <div class="card-header">
-                        <div>
-                            <span class="section-kicker">BARANG</span>
-                            <h3>Isi faktur</h3>
+                        <dl class="faktur-dokumen-meta">
+                            <div>
+                                <dt>Pelanggan</dt>
+                                <dd class="faktur-nama-pelanggan" th:text="${faktur.pelanggan.nama}">Toko Sejahtera</dd>
+                            </div>
+                            <div>
+                                <dt>Tanggal</dt>
+                                <dd><time th:datetime="${faktur.tanggal}" th:text="${#temporals.format(faktur.tanggal, 'dd/MM/yyyy')}">04/12/2026</time></dd>
+                            </div>
+                            <div>
+                                <dt>Cara bayar</dt>
+                                <dd>
+                                    <span class="faktur-status"
+                                          th:classappend="${faktur.caraBayar.name() == 'TUNAI' ? 'faktur-status-tunai' : 'faktur-status-kredit'}"
+                                          th:text="${faktur.caraBayar.label}">Tunai</span>
+                                </dd>
+                            </div>
+                        </dl>
+
+                        <header class="faktur-kepala-panel">
+                            <h3 id="judul-barang-terjual">Rincian barang</h3>
+                        </header>
+                        <div class="faktur-kosong" th:if="${#lists.isEmpty(faktur.items)}">
+                            <p>Belum ada barang pada faktur ini</p>
                         </div>
-                    </div>
-                    <div class="table-wrap">
-                        <table class="data">
-                            <thead>
-                            <tr>
-                                <th scope="col">Produk</th>
-                                <th scope="col" class="num">Qty</th>
-                                <th scope="col" class="num">Harga</th>
-                                <th scope="col" class="num">Subtotal</th>
-                            </tr>
+                        <table class="faktur-tabel faktur-barang-tabel" role="table" aria-labelledby="judul-barang-terjual"
+                               th:unless="${#lists.isEmpty(faktur.items)}">
+                            <thead role="rowgroup">
+                                <tr role="row">
+                                    <th scope="col" role="columnheader">Produk</th>
+                                    <th scope="col" role="columnheader" class="faktur-harga">Kuantitas</th>
+                                    <th scope="col" role="columnheader" class="faktur-harga">Harga satuan</th>
+                                    <th scope="col" role="columnheader" class="faktur-harga">Subtotal</th>
+                                </tr>
                             </thead>
-                            <tbody>
-                            <tr th:each="i : ${faktur.items}">
-                                <td>
-                                    <span class="kode" th:text="${i.produk.kode}">B01</span>
-                                    <span th:text="' ' + ${i.produk.nama}"> Barang</span>
-                                </td>
-                                <td class="num" th:text="${i.kuantitas}">1</td>
-                                <td class="num"
-                                    th:text="${#numbers.formatDecimal(i.hargaJual, 1, 'POINT', 0, 'COMMA')}">0</td>
-                                <td class="num"
-                                    th:text="${#numbers.formatDecimal(i.subtotal, 1, 'POINT', 0, 'COMMA')}">0</td>
-                            </tr>
-                            <tr class="total">
-                                <td colspan="3">Total</td>
-                                <td class="num"
-                                    th:text="${#numbers.formatDecimal(faktur.total, 1, 'POINT', 0, 'COMMA')}">0</td>
-                            </tr>
+                            <tbody role="rowgroup">
+                                <tr role="row" th:each="item : ${faktur.items}">
+                                    <th scope="row" role="rowheader" class="faktur-barang-nama">
+                                        <span class="faktur-kode" th:text="${item.produk.kode}">B01</span>
+                                        <strong th:text="${item.produk.nama}">Barang</strong>
+                                    </th>
+                                    <td role="cell" class="faktur-harga">
+                                        <span class="faktur-label-ponsel" aria-hidden="true">Kuantitas</span>
+                                        <span th:text="${item.kuantitas}">1</span>
+                                    </td>
+                                    <td role="cell" class="faktur-harga">
+                                        <span class="faktur-label-ponsel" aria-hidden="true">Harga satuan</span>
+                                        <span th:text="${T(com.projekan.akuntansi.util.Uang).rupiahRinci(item.hargaJual)}">Rp0</span>
+                                    </td>
+                                    <td role="cell" class="faktur-harga">
+                                        <span class="faktur-label-ponsel" aria-hidden="true">Subtotal</span>
+                                        <strong th:text="${T(com.projekan.akuntansi.util.Uang).rupiahRinci(item.subtotal)}">Rp0</strong>
+                                    </td>
+                                </tr>
                             </tbody>
+                            <tfoot role="rowgroup">
+                                <tr role="row">
+                                    <th scope="row" role="rowheader" colspan="3">Total faktur</th>
+                                    <td role="cell" class="faktur-harga"
+                                        th:text="${T(com.projekan.akuntansi.util.Uang).rupiahRinci(faktur.total)}">Rp0</td>
+                                </tr>
+                            </tfoot>
                         </table>
-                    </div>
-                </section>
+                    </section>
 
-                <!-- ---------------------------------------------- jurnal otomatis -->
-                <section class="card" data-gerak th:if="${jurnalFaktur != null}">
-                    <div class="card-header">
+                    <aside class="workspace-panel faktur-ringkasan no-print" aria-labelledby="judul-ringkasan-faktur">
+                        <header class="faktur-ringkasan-kepala">
+                            <h3 id="judul-ringkasan-faktur">Ringkasan faktur</h3>
+                            <div class="faktur-ringkasan-total">
+                                <span>Total faktur</span>
+                                <strong th:text="${T(com.projekan.akuntansi.util.Uang).rupiahRinci(faktur.total)}">Rp0</strong>
+                            </div>
+                        </header>
+                        <div class="faktur-ringkasan-isi">
+                            <dl class="faktur-rincian-angka">
+                                <div>
+                                    <dt>Harga pokok</dt>
+                                    <dd th:text="${T(com.projekan.akuntansi.util.Uang).rupiahRinci(faktur.totalPokok)}">Rp0</dd>
+                                </div>
+                                <div>
+                                    <dt>Laba kotor</dt>
+                                    <dd th:text="${T(com.projekan.akuntansi.util.Uang).rupiahRinci(faktur.labaKotor)}">Rp0</dd>
+                                </div>
+                            </dl>
+                        </div>
+                    </aside>
+                </div>
+
+                <section class="workspace-panel faktur-jurnal no-print" aria-labelledby="judul-jurnal-faktur">
+                    <header class="faktur-kepala-panel">
                         <div>
-                            <span class="section-kicker">DIBUAT OTOMATIS</span>
-                            <h3>Jurnal dari faktur ini</h3>
-                            <p>
-                                <span class="entri-nomor" th:text="${jurnalFaktur.noBukti}">JU-2026-08-0001</span>
-                                <span class="badge posted" th:if="${jurnalFaktur.posted}">Diposting</span>
+                            <h3 id="judul-jurnal-faktur">Jurnal penjualan</h3>
+                            <p class="faktur-jurnal-meta" th:if="${jurnalFaktur != null}">
+                                <span class="faktur-nomor" th:text="${#strings.defaultString(jurnalFaktur.noBukti, 'Tanpa nomor bukti')}">JU-2026-12-0001</span>
+                                <span class="faktur-status"
+                                      th:classappend="${jurnalFaktur.posted ? 'faktur-status-tunai' : 'faktur-status-waspada'}"
+                                      th:text="${jurnalFaktur.posted ? 'Diposting' : 'Draf'}">Diposting</span>
                             </p>
+                            <p th:if="${jurnalFaktur == null}"><span class="faktur-status faktur-status-waspada">Belum dijurnal</span></p>
                         </div>
-                    </div>
-                    <div class="table-wrap">
-                        <table class="data">
-                            <thead>
-                            <tr>
-                                <th scope="col">Akun</th>
-                                <th scope="col">Ref</th>
-                                <th scope="col" class="num">Debit</th>
-                                <th scope="col" class="num">Kredit</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            <tr th:each="b : ${jurnalFaktur.baris}" th:classappend="${b.kredit} ? 'indent'">
-                                <td th:text="${b.account.namaReff}">Kas</td>
-                                <td class="kode" th:text="${b.account.noReff}">111</td>
-                                <td class="num"
-                                    th:text="${b.debit.signum() == 0} ? '—' : ${#numbers.formatDecimal(b.debit, 1, 'POINT', 0, 'COMMA')}">—</td>
-                                <td class="num"
-                                    th:text="${b.kredit.signum() == 0} ? '—' : ${#numbers.formatDecimal(b.kredit, 1, 'POINT', 0, 'COMMA')}">—</td>
-                            </tr>
-                            <tr class="total">
-                                <td colspan="2">Total</td>
-                                <td class="num"
-                                    th:text="${#numbers.formatDecimal(jurnalFaktur.totalDebit, 1, 'POINT', 0, 'COMMA')}">0</td>
-                                <td class="num"
-                                    th:text="${#numbers.formatDecimal(jurnalFaktur.totalKredit, 1, 'POINT', 0, 'COMMA')}">0</td>
-                            </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <div class="card-footer">
-                        <a class="btn btn-secondary btn-sm"
-                           th:href="@{'/jurnal-umum/' + ${jurnalFaktur.tanggal.year} + '/' + ${jurnalFaktur.tanggal.monthValue}}">
-                            Lihat di Jurnal <i class="fa-solid fa-arrow-right"></i>
+                        <a class="workspace-button" th:if="${jurnalFaktur != null}"
+                           th:href="@{|/jurnal-umum/${jurnalFaktur.tanggal.year}/${jurnalFaktur.tanggal.monthValue}#jurnal-${jurnalFaktur.id}|}">
+                            Buka entri jurnal <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                         </a>
-                    </div>
+                    </header>
+                    <table class="faktur-tabel faktur-jurnal-tabel" role="table" th:if="${jurnalFaktur != null}" aria-labelledby="judul-jurnal-faktur">
+                        <thead role="rowgroup">
+                            <tr role="row">
+                                <th scope="col" role="columnheader">Akun</th>
+                                <th scope="col" role="columnheader" class="faktur-harga">Debit</th>
+                                <th scope="col" role="columnheader" class="faktur-harga">Kredit</th>
+                            </tr>
+                        </thead>
+                        <tbody role="rowgroup">
+                            <tr role="row" th:each="b : ${jurnalFaktur.baris}">
+                                <th scope="row" role="rowheader" class="faktur-jurnal-akun">
+                                    <span class="faktur-kode" th:text="${b.account.noReff}">111</span>
+                                    <strong th:text="${b.account.namaReff}">Kas</strong>
+                                </th>
+                                <td role="cell" class="faktur-harga">
+                                    <span class="faktur-label-ponsel" aria-hidden="true">Debit</span>
+                                    <span th:text="${b.debit.signum() == 0 ? '—' : T(com.projekan.akuntansi.util.Uang).rupiahRinci(b.debit)}">&mdash;</span>
+                                </td>
+                                <td role="cell" class="faktur-harga">
+                                    <span class="faktur-label-ponsel" aria-hidden="true">Kredit</span>
+                                    <span th:text="${b.kredit.signum() == 0 ? '—' : T(com.projekan.akuntansi.util.Uang).rupiahRinci(b.kredit)}">&mdash;</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot role="rowgroup">
+                            <tr role="row">
+                                <th scope="row" role="rowheader" class="faktur-jurnal-akun">Total jurnal</th>
+                                <td role="cell" class="faktur-harga">
+                                    <span class="faktur-label-ponsel" aria-hidden="true">Debit</span>
+                                    <strong th:text="${T(com.projekan.akuntansi.util.Uang).rupiahRinci(jurnalFaktur.totalDebit)}">Rp0</strong>
+                                </td>
+                                <td role="cell" class="faktur-harga">
+                                    <span class="faktur-label-ponsel" aria-hidden="true">Kredit</span>
+                                    <strong th:text="${T(com.projekan.akuntansi.util.Uang).rupiahRinci(jurnalFaktur.totalKredit)}">Rp0</strong>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
                 </section>
-            </div>
-        </main>
+            </main>
+        </div>
     </div>
-</div>
 
-<div th:replace="~{fragments/layout :: skrip}"></div>
-<script type="module" th:src="@{/js/jurnal-motion.js}"></script>
+    <div th:replace="~{fragments/layout :: skrip}"></div>
 </body>
 </html>

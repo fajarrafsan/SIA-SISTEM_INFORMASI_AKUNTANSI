@@ -1,9 +1,15 @@
 package com.projekan.akuntansi.controllers;
 
+import java.time.YearMonth;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -11,8 +17,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.projekan.akuntansi.dto.PeriodeOption;
 import com.projekan.akuntansi.models.Jurnal;
 import com.projekan.akuntansi.models.User;
+import com.projekan.akuntansi.services.AkuntansiException;
 import com.projekan.akuntansi.services.PenutupanService;
 import com.projekan.akuntansi.services.PeriodeService;
 import com.projekan.akuntansi.services.UserService;
@@ -43,21 +51,31 @@ public class PeriodeController {
     }
 
     @GetMapping
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public String daftar(Model model) {
         User user = userService.pembukuanSaatIni();
+        Map<YearMonth, PeriodeOption> periode = new TreeMap<>(Comparator.reverseOrder());
+        periodeService.daftar(user).forEach(buku -> periode.put(YearMonth.of(buku.getTahun(), buku.getBulan()),
+                new PeriodeOption(buku.getTahun(), buku.getBulan(), 0, 0, buku.getStatus())));
+        konteksPeriode.daftar(user)
+                .forEach(p -> periode.put(YearMonth.of(p.getTahun(), p.getBulan()), p));
+
         model.addAttribute("user", user);
-        model.addAttribute("periodeTercatat", periodeService.daftar(user));
-        konteksPeriode.isi(model, user, null, null);
+        model.addAttribute("daftarPeriode", List.copyOf(periode.values()));
+        model.addAttribute("jumlahTertutup", periode.values().stream().filter(PeriodeOption::isTertutup).count());
         return "periode";
     }
 
     @GetMapping("/{tahun}/{bulan}")
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public String pratinjau(@PathVariable int tahun, @PathVariable int bulan, Model model) {
         User user = userService.pembukuanSaatIni();
         model.addAttribute("pratinjau", penutupanService.pratinjau(user, tahun, bulan));
+        model.addAttribute("buku", periodeService.cari(user, tahun, bulan).orElse(null));
         model.addAttribute("tahun", tahun);
         model.addAttribute("bulan", bulan);
-        konteksPeriode.isi(model, user, tahun, bulan);
+        model.addAttribute("labelPeriode", KonteksPeriode.namaBulan(bulan) + " " + tahun);
+        model.addAttribute("tanggalPenutupan", PeriodeService.akhirBulan(tahun, bulan));
         return "periode-detail";
     }
 
@@ -65,12 +83,13 @@ public class PeriodeController {
     @PreAuthorize("hasRole('MANAJER')")
     public String tutup(@PathVariable int tahun, @PathVariable int bulan, RedirectAttributes redirect) {
         User user = userService.pembukuanSaatIni();
-        List<Jurnal> dibuat = penutupanService.tutup(user, tahun, bulan);
-
-        redirect.addFlashAttribute("sukses", String.format(
-                "Periode berhasil ditutup. %d jurnal penutup dibuat, dan laba periode ini "
-                        + "sudah berpindah ke Modal.",
-                dibuat.size()));
+        try {
+            List<Jurnal> dibuat = penutupanService.tutup(user, tahun, bulan);
+            redirect.addFlashAttribute("sukses",
+                    "Periode ditutup. " + dibuat.size() + " jurnal penutup dibuat.");
+        } catch (AkuntansiException e) {
+            redirect.addFlashAttribute("galat", e.getMessage());
+        }
         return "redirect:/periode/" + tahun + "/" + bulan;
     }
 
@@ -78,12 +97,13 @@ public class PeriodeController {
     @PreAuthorize("hasRole('MANAJER')")
     public String buka(@PathVariable int tahun, @PathVariable int bulan, RedirectAttributes redirect) {
         User user = userService.pembukuanSaatIni();
-        int dihapus = penutupanService.bukaKembali(user, tahun, bulan);
-
-        redirect.addFlashAttribute("sukses", String.format(
-                "Periode dibuka kembali dan %d jurnal penutupnya dihapus, "
-                        + "supaya penutupan berikutnya tidak menggandakan pemindahan laba.",
-                dihapus));
+        try {
+            int dihapus = penutupanService.bukaKembali(user, tahun, bulan);
+            redirect.addFlashAttribute("sukses",
+                    "Periode dibuka kembali. " + dihapus + " jurnal penutup dihapus.");
+        } catch (AkuntansiException e) {
+            redirect.addFlashAttribute("galat", e.getMessage());
+        }
         return "redirect:/periode/" + tahun + "/" + bulan;
     }
 }

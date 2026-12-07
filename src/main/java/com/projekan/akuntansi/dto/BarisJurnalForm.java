@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 
 import com.projekan.akuntansi.models.JenisSaldo;
 
+import jakarta.validation.constraints.AssertFalse;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -43,6 +45,7 @@ public class BarisJurnalForm {
     }
 
     /** Baris yang sebagian terisi; ini kesalahan pengisian, bukan baris kosong. */
+    @AssertFalse(message = "Lengkapi akun, posisi, dan nominal yang lebih dari Rp0.")
     public boolean isTidakLengkap() {
         return !isKosong() && (accountId == null || jenisSaldo == null
                 || nominal == null || nominal.signum() <= 0);

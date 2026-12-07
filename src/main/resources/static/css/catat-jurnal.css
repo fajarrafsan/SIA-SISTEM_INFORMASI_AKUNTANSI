@@ -1,0 +1,364 @@
+.halaman-catat-jurnal [hidden] { display: none !important; }
+
+.catat-jurnal {
+    --catat-inset: clamp(15px, 1.6vw, 24px);
+    display: grid;
+    align-items: start;
+    gap: var(--workspace-gap);
+}
+
+.catat-isian { display: grid; gap: var(--workspace-gap); min-width: 0; }
+.catat-galat-form { grid-column: 1 / -1; }
+
+.catat-panel {
+    min-width: 0;
+    border: 1px solid var(--workspace-line);
+    border-radius: var(--workspace-radius);
+    background: var(--workspace-paper);
+    box-shadow: var(--workspace-shadow);
+}
+
+.catat-panel-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: var(--catat-inset);
+}
+
+.catat-panel h3 {
+    margin: 0;
+    color: var(--workspace-ink);
+    font-size: 17px;
+    font-weight: 650;
+    line-height: 1.3;
+}
+
+.catat-panel-heading p {
+    margin: 3px 0 0;
+    color: var(--workspace-muted);
+    font-size: 14px;
+    line-height: 1.35;
+}
+
+.catat-panel-icon {
+    display: grid;
+    flex: 0 0 38px;
+    height: 38px;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--workspace-accent-soft);
+    color: var(--workspace-accent-dark);
+    font-size: 16px;
+}
+
+.catat-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    padding: 0 var(--catat-inset) var(--catat-inset);
+}
+
+.catat-form-group { display: grid; align-content: start; min-width: 0; gap: 6px; }
+.catat-keterangan { grid-column: 1 / -1; }
+
+.catat-form-group label,
+.catat-label-ponsel {
+    color: var(--workspace-text);
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.catat-control {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    border: 1px solid var(--workspace-control);
+    border-radius: 9px;
+    background: var(--workspace-paper);
+    color: var(--workspace-ink);
+    font: inherit;
+}
+
+.catat-control:not(.field) { padding: 8px 11px; }
+.catat-control[type="date"] { appearance: none; }
+.catat-control:not(.field):focus,
+.catat-control.field:focus-within {
+    border-color: var(--workspace-focus);
+    outline: 0;
+    box-shadow: 0 0 0 3px rgba(103, 86, 211, .13);
+}
+
+textarea.catat-control { min-height: 72px; resize: vertical; }
+.catat-control ::placeholder,
+.catat-control::placeholder { color: var(--workspace-muted); opacity: 1; }
+
+.catat-error {
+    margin: 0;
+    color: var(--workspace-alert);
+    font-size: 13.5px;
+    font-weight: 650;
+}
+
+.catat-control[aria-invalid="true"],
+.catat-baris[aria-describedby] .catat-control,
+.catat-baris[aria-describedby] .catat-posisi { border-color: var(--workspace-alert); }
+
+.catat-contoh summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+    border-radius: 4px;
+    color: var(--workspace-accent-dark);
+    font-size: 13.5px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.catat-contoh summary::-webkit-details-marker { display: none; }
+.catat-contoh summary i { font-size: 10px; }
+.catat-contoh[open] summary i { transform: rotate(180deg); }
+.catat-contoh-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 4px; }
+
+.catat-contoh-list button {
+    min-height: 34px;
+    padding: 4px 10px;
+    border: 1px solid var(--workspace-line);
+    border-radius: 7px;
+    background: var(--workspace-soft);
+    color: var(--workspace-text);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.catat-contoh-list button:hover { background: var(--workspace-accent-soft); }
+
+.catat-editor { container: catat-editor / inline-size; }
+
+.catat-kolom {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(125px, .53fr) minmax(104px, .51fr) 44px;
+    gap: 10px;
+    align-items: center;
+}
+
+.catat-kolom-judul {
+    padding: 9px var(--catat-inset);
+    border-block: 1px solid var(--workspace-line);
+    background: var(--workspace-soft);
+    color: var(--workspace-muted);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.catat-kolom-judul span:nth-child(3) { text-align: right; }
+.catat-baris-list { padding-inline: var(--catat-inset); }
+
+.catat-baris {
+    position: relative;
+    padding: 10px 0;
+    border: 0;
+    border-bottom: 1px solid var(--workspace-line);
+    border-radius: 0;
+}
+
+.catat-baris.baris-dropdown-aktif { z-index: 5; }
+.catat-baris > div { min-width: 0; }
+.catat-baris .catat-error { grid-column: 1 / -1; }
+.catat-label-ponsel { display: none; }
+
+.catat-baris select:not(.erp-select-native),
+.catat-baris .erp-select-trigger { min-height: 42px; }
+.catat-baris [data-akun]:not(.erp-select-native) { appearance: auto; }
+
+.catat-baris .erp-select-trigger:focus-visible {
+    outline: 2px solid var(--workspace-focus);
+    outline-offset: -2px;
+    border-radius: 5px;
+}
+
+.catat-baris .field.erp-select-open {
+    border-color: var(--workspace-focus) !important;
+    box-shadow: 0 0 0 3px rgba(103, 86, 211, .13) !important;
+}
+
+.catat-baris .erp-select-menu { width: min(max(100%, 220px), 70vw); min-width: 0; }
+.catat-baris .field.erp-select-open .erp-select-chevron { color: var(--workspace-accent) !important; }
+.catat-baris .erp-select-search-wrap:focus-within {
+    border-color: var(--workspace-focus);
+    box-shadow: 0 0 0 2px var(--workspace-accent-soft);
+}
+.catat-baris .erp-select-option:is(:hover, :focus-visible, .is-selected) { background: var(--workspace-accent-soft); color: var(--workspace-accent-dark); }
+.catat-baris .erp-select-option.is-selected :is(.erp-opt-check, .erp-opt-code) { color: var(--workspace-accent-dark); }
+.catat-baris .erp-select-option.is-selected .erp-opt-code { background: var(--workspace-paper); }
+
+.catat-posisi { display: none; }
+.posisi-siap [data-sisi] { display: none; }
+.posisi-siap .catat-posisi {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--workspace-control);
+    border-radius: 9px;
+    background: var(--workspace-soft);
+}
+
+.catat-posisi button {
+    min-height: 38px;
+    padding: 3px 2px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--workspace-muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.catat-posisi button:hover { background: var(--workspace-paper); }
+.catat-posisi button[data-pilih-sisi="DEBIT"].is-active {
+    border-color: #abdacb;
+    background: var(--workspace-good-soft);
+    color: var(--workspace-good);
+}
+.catat-posisi button[data-pilih-sisi="KREDIT"].is-active {
+    border-color: #d4cbf8;
+    background: var(--workspace-accent-soft);
+    color: var(--workspace-accent-dark);
+}
+
+.catat-baris-nominal .num { gap: 6px; padding-inline: 9px; }
+.catat-baris-nominal input::-webkit-inner-spin-button { appearance: none; }
+.catat-baris-nominal input { appearance: textfield; }
+.catat-baris .hapus-baris {
+    grid-area: auto;
+    align-self: center;
+    justify-self: end;
+    width: 44px;
+    height: 44px;
+    color: var(--workspace-muted);
+}
+.catat-baris .hapus-baris:hover { color: var(--workspace-alert); }
+
+.catat-tambah { padding: 12px var(--catat-inset) var(--catat-inset); }
+.catat-tambah button { color: var(--workspace-accent-dark); }
+
+.catat-ringkasan-heading {
+    padding: var(--catat-inset);
+    border-radius: calc(var(--workspace-radius) - 1px) calc(var(--workspace-radius) - 1px) 0 0;
+    background: var(--workspace-feature-bg);
+    color: #fff;
+}
+
+.catat-ringkasan-heading h3 { color: #fff; }
+.catat-ringkasan-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    margin-top: 20px;
+    color: #e5dfff;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.catat-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #ffffff24;
+    color: #fff;
+    font-weight: 650;
+    font-size: 12.5px;
+}
+
+.catat-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.catat-status[data-keadaan="seimbang"] { color: #bcf5e0; background: #0d4d43; }
+.catat-status[data-keadaan="timpang"] { color: #ffdfab; background: #684021; }
+
+.catat-selisih {
+    display: block;
+    margin-top: 2px;
+    font-size: clamp(31px, 2.65vw, 40px);
+    font-weight: 675;
+    letter-spacing: -.045em;
+    line-height: 1.14;
+}
+
+.catat-selisih, .catat-total dd { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.catat-ringkasan-body { display: grid; gap: 15px; padding: var(--catat-inset); }
+.catat-ringkasan-body dl { margin: 0; }
+
+.catat-total { display: grid; gap: 9px; }
+.catat-total div { display: grid; grid-template-columns: 1fr minmax(0, 1.1fr); align-items: baseline; gap: 8px; }
+.catat-total dt { display: flex; align-items: baseline; gap: 7px; color: var(--workspace-text); font-size: 14px; }
+.catat-total dd { margin: 0; color: var(--workspace-ink); font-weight: 700; text-align: right; }
+
+.catat-tanda-saldo { flex: 0 0 7px; height: 7px; border-radius: 2px; }
+.catat-tanda-saldo.tanda-debit { background: #1d826c; }
+.catat-tanda-saldo.tanda-kredit { background: #6c55d1; }
+
+.catat-panduan {
+    margin: 11px 0 0;
+    padding: 8px 10px;
+    border-radius: 7px;
+    background: var(--workspace-soft);
+    color: var(--workspace-text);
+    font-size: 13.5px;
+    overflow-wrap: anywhere;
+}
+
+.catat-saldo .workspace-button { width: 100%; margin-top: 8px; }
+.catat-nomor-bukti { display: grid; gap: 3px; padding: 10px 12px; background: var(--workspace-soft); border-radius: 8px; }
+.catat-nomor-bukti dt { color: var(--workspace-muted); font-size: 13px; }
+.catat-nomor-bukti dd {
+    margin: 0;
+    color: var(--workspace-ink);
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.catat-submit { display: grid; gap: 8px; }
+.catat-jurnal .workspace-button:disabled { opacity: .62; cursor: not-allowed; }
+.catat-catatan-staf { margin: -6px 0 0; color: var(--workspace-muted); font-size: 13px; }
+
+@media (min-width: 1190px) {
+    .catat-jurnal { grid-template-columns: minmax(0, 1fr) clamp(285px, 23vw, 330px); }
+}
+
+@media (min-width: 1190px) and (min-height: 730px) {
+    .catat-ringkasan { position: sticky; top: calc(68px + var(--workspace-gap)); }
+}
+
+@media (max-width: 470px) {
+    .catat-meta { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .catat-control { font-size: 16px; }
+    .catat-baris .erp-select-search { font-size: 16px !important; }
+}
+
+@container catat-editor (max-width: 480px) {
+    .catat-kolom-judul { display: none; }
+    .catat-baris-list { display: grid; gap: 9px; }
+    .catat-baris {
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr) 34px;
+        gap: 9px;
+        padding: 10px;
+        border: 1px solid var(--workspace-line);
+        border-radius: 10px;
+        background: var(--workspace-soft);
+    }
+    .catat-label-ponsel { display: block; margin-bottom: 4px; font-size: 13px; }
+    .catat-baris-akun { grid-column: 1 / 3; }
+    .catat-baris-posisi { grid-column: 1; grid-row: 2; }
+    .catat-baris-nominal { grid-column: 2 / 4; grid-row: 2; }
+    .catat-baris .hapus-baris { grid-area: 1 / 3; align-self: end; width: 42px; }
+    .posisi-siap .catat-posisi { background: var(--workspace-paper); }
+}

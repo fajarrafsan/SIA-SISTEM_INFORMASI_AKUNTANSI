@@ -1,7 +1,6 @@
 package com.projekan.akuntansi.controllers;
 
-import java.time.LocalDate;
-import java.util.List;
+import java.security.Principal;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -16,18 +15,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.projekan.akuntansi.dto.LabaRugi;
-import com.projekan.akuntansi.dto.NeracaSaldo;
-import com.projekan.akuntansi.models.Account;
-import com.projekan.akuntansi.models.TahapNeracaSaldo;
-import com.projekan.akuntansi.models.User;
 import com.projekan.akuntansi.config.JwtAuthenticationFilter;
-import com.projekan.akuntansi.services.AccountService;
+import com.projekan.akuntansi.models.User;
 import com.projekan.akuntansi.services.AkuntansiException;
-import com.projekan.akuntansi.services.JurnalService;
 import com.projekan.akuntansi.services.JwtService;
-import com.projekan.akuntansi.services.LaporanKeuanganService;
-import com.projekan.akuntansi.services.NeracaSaldoService;
 import com.projekan.akuntansi.services.UserService;
 import com.projekan.akuntansi.services.UserService.HasilPendaftaran;
 import com.projekan.akuntansi.services.UserService.HasilVerifikasi;
@@ -40,26 +31,13 @@ import jakarta.validation.Valid;
 public class AuthController {
 
     private final UserService userService;
-    private final AccountService accountService;
-    private final JurnalService jurnalService;
-    private final NeracaSaldoService neracaSaldoService;
-    private final LaporanKeuanganService laporanService;
-    private final KonteksPeriode konteksPeriode;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final int masaBerlakuJam;
 
-    public AuthController(UserService userService, AccountService accountService,
-            JurnalService jurnalService, NeracaSaldoService neracaSaldoService,
-            LaporanKeuanganService laporanService, KonteksPeriode konteksPeriode,
-            AuthenticationManager authenticationManager, JwtService jwtService,
+    public AuthController(UserService userService, AuthenticationManager authenticationManager, JwtService jwtService,
             @Value("${app.jwt.expirasi-jam:24}") long masaBerlakuJam) {
         this.userService = userService;
-        this.accountService = accountService;
-        this.jurnalService = jurnalService;
-        this.neracaSaldoService = neracaSaldoService;
-        this.laporanService = laporanService;
-        this.konteksPeriode = konteksPeriode;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.masaBerlakuJam = Math.toIntExact(masaBerlakuJam);
@@ -124,7 +102,8 @@ public class AuthController {
     }
 
     @GetMapping("/login")
-    public String formLogin() {
+    public String formLogin(Principal principal, Model model) {
+        model.addAttribute("bisaKirimUlang", principal != null);
         return "login";
     }
 
@@ -167,43 +146,5 @@ public class AuthController {
     public String verifikasiEmail(@RequestParam(required = false) String token) {
         boolean berhasil = token != null && userService.verifikasiEmail(token);
         return "redirect:/login?" + (berhasil ? "terverifikasi" : "verifikasi-gagal");
-    }
-
-    /**
-     * Dashboard: ringkasan keadaan pembukuan periode terbaru.
-     *
-     * <p>
-     * Yang ditampilkan dipilih berdasarkan apa yang perlu segera ditindaklanjuti
-     * — jurnal yang masih draft, neraca yang belum seimbang, akun yang saldonya
-     * tidak wajar — bukan sekadar daftar akun.
-     */
-    @GetMapping("/dashboard")
-    public String dashboard(Model model) {
-        User pengguna = userService.penggunaSaatIni();
-        User user = userService.pemilikPembukuan(pengguna);
-        int[] periode = konteksPeriode.periodeBawaan(user);
-        int tahun = periode[0];
-        int bulan = periode[1];
-
-        List<Account> akun = accountService.semuaAkun(user);
-        NeracaSaldo neraca = neracaSaldoService.neracaSaldo(user, tahun, bulan,
-                TahapNeracaSaldo.SETELAH_PENYESUAIAN);
-        LabaRugi labaRugi = laporanService.labaRugi(user, tahun, bulan);
-
-        model.addAttribute("user", pengguna);
-        model.addAttribute("accounts", akun);
-        model.addAttribute("jumlahAkun", akun.size());
-        model.addAttribute("jumlahAkunAktif", akun.stream().filter(Account::isAktif).count());
-        model.addAttribute("jumlahDraft", jurnalService.jumlahDraft(user));
-        model.addAttribute("neracaSaldo", neraca);
-        model.addAttribute("labaRugi", labaRugi);
-        model.addAttribute("tahun", tahun);
-        model.addAttribute("bulan", bulan);
-        model.addAttribute("namaBulan", java.time.Month.of(bulan)
-                .getDisplayName(java.time.format.TextStyle.FULL, new java.util.Locale("id", "ID")));
-        model.addAttribute("hariIni", LocalDate.now());
-        konteksPeriode.isi(model, user, tahun, bulan);
-
-        return "dashboard";
     }
 }

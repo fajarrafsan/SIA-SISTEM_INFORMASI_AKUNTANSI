@@ -1,193 +1,208 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: kepala('Buat Faktur Penjualan')}"></head>
-<body class="halaman-faktur tema-gelap">
-    <!-- Gerbang animasi: pasang sebelum konten agar elemen bergerak tidak
-         berkedip saat halaman masih dimuat. -->
-    <style>.js-motion [data-gerak] { opacity: 0; }</style>
-    <script>document.documentElement.classList.add('js-motion');</script>
+<body class="halaman-faktur tema-gelap workspace-theme">
     <link rel="stylesheet" th:href="@{/css/tema-gelap.css}">
-<div class="app-shell">
-    <aside th:replace="~{fragments/layout :: sidebar('faktur')}"></aside>
+    <link rel="stylesheet" th:href="@{/css/workspace.css}">
+    <link rel="stylesheet" th:href="@{/css/faktur.css}">
+    <div class="app-shell">
+        <aside th:replace="~{fragments/layout :: sidebar('faktur')}"></aside>
 
-    <div class="page-shell">
-        <header th:replace="~{fragments/layout :: topbar('Siklus Penjualan', 'Buat Faktur')}"></header>
+        <div class="page-shell">
+            <header th:replace="~{fragments/layout :: topbar('Siklus Penjualan', 'Faktur Penjualan')}"></header>
 
-        <main class="main-content">
-            <nav class="breadcrumb">
-                <a th:href="@{/dashboard}">Dashboard</a>
-                <i class="fa-solid fa-chevron-right"></i>
-                <a th:href="@{/penjualan/faktur}">Faktur Penjualan</a>
-                <i class="fa-solid fa-chevron-right"></i>
-                <span>Buat Faktur</span>
-            </nav>
+            <main class="main-content workspace-content"
+                  th:with="tanpaPelanggan=${#lists.isEmpty(pelangganList)}, tanpaProduk=${#lists.isEmpty(produkList)}">
+                <div th:replace="~{fragments/layout :: flash}"></div>
 
-            <div th:replace="~{fragments/layout :: flash}"></div>
-
-            <section class="page-heading" data-gerak>
-                <div>
-                    <span class="page-badge"><i class="fa-solid fa-file-invoice"></i> TRANSAKSI BISNIS</span>
-                    <h2>Buat faktur penjualan</h2>
-                    <p>
-                        Cukup isi pelanggan dan barangnya. Sistem yang menentukan akun mana yang
-                        didebit dan dikredit, lalu membuat jurnalnya sendiri — sehingga tidak ada
-                        peluang salah pilih akun pada transaksi rutin.
-                    </p>
+                <div class="workspace-heading">
+                    <h2>Buat faktur</h2>
+                    <a class="workspace-button" th:href="@{/penjualan/faktur}">
+                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Semua faktur
+                    </a>
                 </div>
-            </section>
 
-            <div class="flash peringatan" data-gerak th:if="${#lists.isEmpty(pelangganList) or #lists.isEmpty(produkList)}">
-                <i class="fa-solid fa-triangle-exclamation"></i>
-                <div>
-                    <strong>Data master belum lengkap</strong>
-                    Tambahkan minimal satu
-                    <a th:href="@{/penjualan/pelanggan}">pelanggan</a> dan satu
-                    <a th:href="@{/penjualan/produk}">produk</a> sebelum membuat faktur.
-                </div>
-            </div>
-
-            <div class="card" data-gerak>
-                <div class="card-header">
+                <div class="flash peringatan" th:if="${tanpaPelanggan or tanpaProduk}" role="alert">
+                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
                     <div>
-                        <span class="section-kicker">JURNAL OTOMATIS</span>
-                        <h3>Jurnal yang akan dibuat</h3>
+                        <strong>Lengkapi data untuk membuat faktur</strong>
+                        <a th:if="${tanpaPelanggan}" th:href="@{/penjualan/pelanggan}">Tambahkan pelanggan</a>
+                        <span th:if="${tanpaPelanggan and tanpaProduk}" aria-hidden="true"> · </span>
+                        <a th:if="${tanpaProduk}" th:href="@{/penjualan/produk}">Tambahkan produk</a>
                     </div>
                 </div>
-                <div class="card-body" style="font-size: 13.5px; color: var(--slate-700); line-height: 1.8;">
-                    <strong>Penjualan tunai:</strong> Kas (D) pada Penjualan (K) &mdash; lalu
-                    Harga Pokok Penjualan (D) pada Persediaan Barang Dagang (K).<br>
-                    <strong>Penjualan kredit:</strong> Piutang Usaha (D) pada Penjualan (K) &mdash; lalu
-                    baris harga pokok yang sama.
-                </div>
-            </div>
 
-            <form id="formFaktur" th:action="@{/penjualan/faktur/create}" th:object="${fakturForm}" method="post">
-
-                <section class="card" data-gerak style="margin-top: 20px;">
-                    <div class="card-header">
-                        <div>
-                            <span class="section-kicker">IDENTITAS FAKTUR</span>
-                            <h3>Pelanggan dan tanggal</h3>
-                            <p>Nomor faktur dibuat otomatis saat disimpan.</p>
-                        </div>
+                <form id="formFaktur" class="faktur-grid faktur-form" th:action="@{/penjualan/faktur/create}"
+                      th:object="${fakturForm}" method="post">
+                    <div class="flash galat faktur-galat-form" th:if="${#fields.hasAnyErrors()}" role="alert">
+                        <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                        Periksa isian yang ditandai sebelum menyimpan faktur.
                     </div>
 
-                    <div class="card-body">
-                        <div class="form-grid">
-                            <div class="form-group">
-                                <label for="tanggal">Tanggal <span class="wajib">*</span></label>
-                                <div class="field">
-                                    <i class="fa-regular fa-calendar"></i>
-                                    <input type="date" id="tanggal" th:field="*{tanggal}" required>
+                    <div class="faktur-isian">
+                        <section class="workspace-panel" aria-labelledby="judul-data-faktur">
+                            <header class="faktur-kepala-panel faktur-kepala-ikon">
+                                <span class="faktur-ikon" aria-hidden="true"><i class="fa-regular fa-id-card"></i></span>
+                                <h3 id="judul-data-faktur">Data faktur</h3>
+                            </header>
+                            <div class="faktur-form-meta">
+                                <div class="faktur-form-group faktur-form-pelanggan">
+                                    <label for="pelangganId">Pelanggan</label>
+                                    <div class="field faktur-input">
+                                        <select th:field="*{pelangganId}" required data-cari-pilihan="Cari kode atau nama pelanggan"
+                                                th:attr="aria-invalid=${#fields.hasErrors('pelangganId') ? 'true' : null},
+                                                         aria-describedby=${#fields.hasErrors('pelangganId') ? 'galat-faktur-pelanggan' : null}">
+                                            <option value="">Pilih pelanggan</option>
+                                            <option th:each="p : ${pelangganList}" th:value="${p.id}"
+                                                    th:attr="data-nama=${p.nama}" th:text="${p.label}">P01 — Toko Sejahtera</option>
+                                        </select>
+                                    </div>
+                                    <p id="galat-faktur-pelanggan" class="faktur-galat"
+                                       th:attr="hidden=${#fields.hasErrors('pelangganId') ? null : 'hidden'}"
+                                       th:text="${#fields.hasErrors('pelangganId') ? #strings.listJoin(#fields.errors('pelangganId'), ' ') : 'Pelanggan harus dipilih.'}">
+                                        Pelanggan harus dipilih.
+                                    </p>
                                 </div>
-                                <p class="field-error" th:if="${#fields.hasErrors('tanggal')}"
-                                   th:errors="*{tanggal}"></p>
-                            </div>
 
-                            <div class="form-group">
-                                <label for="pelangganId">Pelanggan <span class="wajib">*</span></label>
-                                <div class="field">
-                                    <i class="fa-solid fa-user"></i>
-                                    <select id="pelangganId" th:field="*{pelangganId}" required>
-                                        <option value="">Pilih pelanggan</option>
-                                        <option th:each="p : ${pelangganList}"
-                                                th:value="${p.id}" th:text="${p.label}">P01 — Toko A</option>
-                                    </select>
+                                <div class="faktur-form-group">
+                                    <label for="tanggal">Tanggal faktur</label>
+                                    <input class="faktur-input" type="date" th:field="*{tanggal}" required
+                                           th:attr="aria-invalid=${#fields.hasErrors('tanggal') ? 'true' : null},
+                                                    aria-describedby=${#fields.hasErrors('tanggal') ? 'galat-faktur-tanggal' : null}">
+                                    <p class="faktur-galat" id="galat-faktur-tanggal" th:if="${#fields.hasErrors('tanggal')}" th:errors="*{tanggal}"></p>
                                 </div>
-                                <p class="field-error" th:if="${#fields.hasErrors('pelangganId')}"
-                                   th:errors="*{pelangganId}"></p>
+
+                                <fieldset class="faktur-metode"
+                                          th:attr="aria-describedby=${#fields.hasErrors('caraBayar') ? 'galat-faktur-cara-bayar' : null}">
+                                    <legend>Cara bayar</legend>
+                                    <div class="faktur-metode-daftar">
+                                        <label class="faktur-metode-opsi" th:each="c : ${caraBayarList}">
+                                            <input type="radio" th:field="*{caraBayar}" th:value="${c}"
+                                                   th:attr="data-label=${c.label}" required>
+                                            <span>
+                                                <strong th:text="${c.label}">Tunai</strong>
+                                                <small th:text="${c.name() == 'TUNAI' ? 'Dicatat ke Kas' : 'Dicatat ke Piutang Usaha'}">
+                                                    Dicatat ke Kas
+                                                </small>
+                                            </span>
+                                        </label>
+                                    </div>
+                                    <p class="faktur-galat" id="galat-faktur-cara-bayar"
+                                       th:if="${#fields.hasErrors('caraBayar')}" th:errors="*{caraBayar}"></p>
+                                </fieldset>
                             </div>
+                        </section>
 
-                            <div class="form-group">
-                                <label for="caraBayar">Cara Bayar <span class="wajib">*</span></label>
-                                <div class="field">
-                                    <i class="fa-solid fa-money-bill"></i>
-                                    <select id="caraBayar" th:field="*{caraBayar}" required>
-                                        <option th:each="c : ${caraBayarList}"
-                                                th:value="${c}" th:text="${c.label}">Tunai</option>
-                                    </select>
-                                </div>
-                                <p class="field-help">
-                                    Tunai mendebit Kas, kredit mendebit Piutang Usaha.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <section class="card" data-gerak style="margin-top: 20px;">
-                    <div class="card-header">
-                        <div>
-                            <span class="section-kicker">BARANG</span>
-                            <h3>Barang yang dijual</h3>
-                            <p>Stok dan harga pokok diambil dari data produk saat faktur dibuat.</p>
-                        </div>
-                    </div>
-
-                    <div class="card-body">
-                        <div class="baris-jurnal">
-                            <div class="baris-head" style="grid-template-columns: 1fr 130px 170px 44px;">
+                        <section class="workspace-panel faktur-editor" aria-labelledby="judul-barang-faktur">
+                            <header class="faktur-kepala-panel faktur-kepala-ikon">
+                                <span class="faktur-ikon" aria-hidden="true"><i class="fa-solid fa-box"></i></span>
+                                <h3 id="judul-barang-faktur">Barang yang dijual</h3>
+                            </header>
+                            <div class="faktur-kolom barang-kolom-judul" aria-hidden="true">
                                 <span>Produk</span>
                                 <span>Kuantitas</span>
-                                <span class="num">Harga Jual</span>
-                                <span></span>
+                                <span class="faktur-harga" data-faktur-hitung hidden>Harga satuan</span>
+                                <span class="faktur-harga" data-faktur-hitung hidden>Subtotal</span>
                             </div>
-
-                            <div th:each="item, s : *{items}" class="baris-item" data-item>
-                                <div class="field">
-                                    <i class="fa-solid fa-box"></i>
-                                    <select data-produk th:field="*{items[__${s.index}__].produkId}"
-                                            th:attr="aria-label='Produk baris ' + ${s.count}">
-                                        <option value="">Pilih produk</option>
-                                        <option th:each="p : ${produkList}"
-                                                th:value="${p.id}"
-                                                th:attr="data-harga=${p.hargaJual}"
-                                                th:text="${p.label} + ' (stok ' + ${p.stok} + ')'">B01 — Barang</option>
-                                    </select>
+                            <div class="faktur-daftar-barang" id="wadahBarang">
+                                <div class="baris-item faktur-kolom faktur-baris-barang" data-item role="group" th:each="item, s : *{items}"
+                                     th:with="jalur=|items[${s.index}]|, galatBaris=${#fields.hasErrors(jalur + '.*')}, idGalat=|galat-barang-${s.index}|"
+                                     th:attr="aria-label=|Barang baris ${s.count}|, aria-describedby=${galatBaris ? idGalat : null}">
+                                    <div class="faktur-item-produk">
+                                        <span class="faktur-label-ponsel" aria-hidden="true">Produk</span>
+                                        <div class="field faktur-input">
+                                            <select data-produk data-cari-pilihan="Cari kode atau nama produk"
+                                                    th:field="*{items[__${s.index}__].produkId}" th:attr="aria-label=|Produk baris ${s.count}|">
+                                                <option value="">Pilih produk</option>
+                                                <option th:each="p : ${produkList}" th:value="${p.id}"
+                                                        th:attr="data-label=${p.label}, data-harga=${p.hargaJual},
+                                                                 data-stok=${p.stok}, data-satuan=${p.satuan}"
+                                                        th:text="|${p.label} (stok ${p.stok})|">B01 — Barang (stok 10)</option>
+                                            </select>
+                                        </div>
+                                        <p class="faktur-stok" data-stok-item hidden></p>
+                                    </div>
+                                    <div class="faktur-item-qty">
+                                        <span class="faktur-label-ponsel" aria-hidden="true">Kuantitas</span>
+                                        <div class="faktur-kuantitas">
+                                            <button type="button" data-ubah-kuantitas="-1" data-faktur-hitung hidden
+                                                    th:attr="aria-label=|Kurangi kuantitas baris ${s.count}|">
+                                                <i class="fa-solid fa-minus" aria-hidden="true"></i>
+                                            </button>
+                                            <input class="faktur-input" type="number" data-qty min="1" max="2147483647" step="1" inputmode="numeric"
+                                                   placeholder="0" th:field="*{items[__${s.index}__].kuantitas}"
+                                                   th:attr="aria-label=|Kuantitas baris ${s.count}|">
+                                            <button type="button" data-ubah-kuantitas="1" data-faktur-hitung hidden
+                                                    th:attr="aria-label=|Tambah kuantitas baris ${s.count}|">
+                                                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="faktur-item-harga faktur-harga" data-faktur-hitung hidden>
+                                        <span class="faktur-label-ponsel" aria-hidden="true">Harga satuan</span>
+                                        <span class="workspace-sr-only">Harga satuan</span>
+                                        <span data-harga-item>&mdash;</span>
+                                    </div>
+                                    <div class="faktur-item-subtotal faktur-harga" data-faktur-hitung hidden>
+                                        <span class="faktur-label-ponsel" aria-hidden="true">Subtotal</span>
+                                        <span class="workspace-sr-only">Subtotal</span>
+                                        <strong data-subtotal-item>&mdash;</strong>
+                                    </div>
+                                    <button type="button" class="hapus-baris" data-hapus-barang hidden
+                                            th:attr="aria-label=|Hapus barang baris ${s.count}|">
+                                        <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+                                    </button>
+                                    <p class="faktur-galat" data-faktur-galat th:if="${galatBaris}" th:id="${idGalat}"
+                                       th:text="${#strings.listJoin(#fields.errors(jalur + '.*'), ' ')}"></p>
                                 </div>
-
-                                <div class="field num">
-                                    <input type="number" data-qty min="1" step="1" placeholder="0"
-                                           th:field="*{items[__${s.index}__].kuantitas}"
-                                           th:attr="aria-label='Kuantitas baris ' + ${s.count}">
-                                </div>
-
-                                <div class="field num">
-                                    <span class="prefix">Rp</span>
-                                    <input type="text" readonly value="otomatis"
-                                           style="color: var(--slate-500);" tabindex="-1" aria-hidden="true">
-                                </div>
-
-                                <span></span>
                             </div>
-                        </div>
-
-                        <div class="ringkas-saldo" style="margin-top: 18px; grid-template-columns: 1fr;">
-                            <div>
-                                <span>Total Faktur</span>
-                                <strong id="totalFaktur">Rp0</strong>
+                            <div class="faktur-tambah-barang" th:unless="${tanpaProduk}" data-faktur-hitung hidden>
+                                <button type="button" class="workspace-button" id="tambahBarang">
+                                    <i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah barang
+                                </button>
                             </div>
-                        </div>
+                        </section>
                     </div>
 
-                    <div class="card-footer">
-                        <div class="btn-row" style="justify-content: space-between;">
-                            <a th:href="@{/penjualan/faktur}" class="btn btn-ghost">
-                                <i class="fa-solid fa-arrow-left"></i> Batal
-                            </a>
-                            <button type="submit" class="btn btn-primary"
-                                    th:disabled="${#lists.isEmpty(pelangganList) or #lists.isEmpty(produkList)}">
-                                <i class="fa-regular fa-floppy-disk"></i> Simpan &amp; Jurnal Otomatis
+                    <aside class="workspace-panel faktur-ringkasan" id="ringkasan-faktur" tabindex="-1"
+                           aria-labelledby="judul-ringkasan-faktur">
+                        <header class="faktur-ringkasan-kepala">
+                            <h3 id="judul-ringkasan-faktur">Ringkasan faktur</h3>
+                            <div class="faktur-ringkasan-total" data-faktur-hitung hidden>
+                                <span>Total faktur</span>
+                                <strong id="totalFaktur" aria-live="polite">Rp0</strong>
+                            </div>
+                        </header>
+                        <div class="faktur-ringkasan-isi">
+                            <dl class="faktur-rincian-angka" data-faktur-hitung hidden>
+                                <div><dt>Pelanggan</dt><dd id="pelangganFaktur">&mdash;</dd></div>
+                                <div><dt>Cara bayar</dt><dd id="caraBayarFaktur">Tunai</dd></div>
+                                <div><dt>Baris barang</dt><dd id="jumlahBarisFaktur">0</dd></div>
+                                <div><dt>Total unit</dt><dd id="jumlahUnitFaktur">0</dd></div>
+                            </dl>
+                            <p class="faktur-catatan">
+                                Saat faktur disimpan, stok diperbarui dan jurnal penjualan diposting otomatis.
+                            </p>
+                            <button type="submit" class="workspace-button workspace-button-primary" th:disabled="${tanpaPelanggan or tanpaProduk}">
+                                <i class="fa-regular fa-floppy-disk" aria-hidden="true"></i> Simpan faktur
                             </button>
                         </div>
-                    </div>
-                </section>
-            </form>
-        </main>
-    </div>
-</div>
+                    </aside>
 
-<div th:replace="~{fragments/layout :: skrip}"></div>
-<script type="module" th:src="@{/js/jurnal-motion.js}"></script>
+                    <div class="faktur-dock" th:unless="${tanpaPelanggan or tanpaProduk}" data-faktur-dock hidden>
+                        <div class="faktur-dock-total">
+                            <span>Total faktur</span>
+                            <strong data-faktur-total-ponsel>Rp0</strong>
+                        </div>
+                        <a class="workspace-button workspace-button-primary" href="#ringkasan-faktur">
+                            Lihat ringkasan <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </form>
+            </main>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: skrip}"></div>
 </body>
 </html>

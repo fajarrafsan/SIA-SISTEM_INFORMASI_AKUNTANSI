@@ -1,120 +1,40 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: kepala('Buku Besar')}"></head>
-<body class="halaman-bukubesar tema-gelap">
-    <!-- Gerbang animasi: pasang sebelum konten agar elemen bergerak tidak
-         berkedip saat halaman masih dimuat. -->
-    <style>.js-motion [data-gerak] { opacity: 0; }</style>
-    <script>document.documentElement.classList.add('js-motion');</script>
+<body class="halaman-bukubesar tema-gelap workspace-theme">
     <link rel="stylesheet" th:href="@{/css/tema-gelap.css}">
-<div class="app-shell">
-    <aside th:replace="~{fragments/layout :: sidebar('bukubesar')}"></aside>
+    <link rel="stylesheet" th:href="@{/css/workspace.css}">
+    <link rel="stylesheet" th:href="@{/css/arsip-periode.css}">
+    <div class="app-shell">
+        <aside th:replace="~{fragments/layout :: sidebar('bukubesar')}"></aside>
 
-    <div class="page-shell">
-        <header th:replace="~{fragments/layout :: topbar('Siklus Akuntansi — Tahap 3', 'Buku Besar (General Ledger)')}"></header>
+        <div class="page-shell">
+            <header th:replace="~{fragments/layout :: topbar('SIA-Net', 'Buku Besar')}"></header>
 
-        <main class="main-content">
-            <nav class="breadcrumb" aria-label="Breadcrumb">
-                <a th:href="@{/dashboard}"><i class="fa-solid fa-house" style="font-size: 11px;"></i> Dashboard</a>
-                <i class="fa-solid fa-chevron-right"></i>
-                <strong style="color: var(--slate-700);">Buku Besar</strong>
-            </nav>
+            <main class="main-content workspace-content">
+                <div th:replace="~{fragments/layout :: flash}"></div>
 
-            <div th:replace="~{fragments/layout :: flash}"></div>
-
-            <!-- ========================================= BANNER KEPALA BUKU BESAR -->
-            <section class="page-heading jurnal-hero" data-gerak>
-                <div class="jurnal-hero-copy">
-                    <div class="jurnal-hero-badges">
-                        <span class="page-badge">
-                            <i class="fa-solid fa-book-open"></i> TAHAP 03 &bull; POSTING &amp; AKUMULASI SALDO
-                        </span>
-                        <span class="jurnal-stat-pill" th:if="${daftarPeriode != null}">
-                            <i class="fa-regular fa-calendar-check"></i>
-                            <span th:text="${#lists.size(daftarPeriode)} + ' Periode Tersedia'">0 Periode Tersedia</span>
-                        </span>
-                        <span class="jurnal-draft-pill"
-                              th:classappend="${draftCount != null and draftCount > 0} ? 'warn' : 'ok'">
-                            <i class="fa-solid"
-                               th:classappend="${draftCount != null and draftCount > 0} ? 'fa-hourglass-half' : 'fa-circle-check'"></i>
-                            <span th:text="${draftCount != null and draftCount > 0}
-                                ? (${draftCount} + ' Jurnal Draft Belum Masuk Buku Besar')
-                                : 'Seluruh Jurnal Terposting ke Buku Besar'">Status Posting</span>
-                        </span>
+                <div class="workspace-heading">
+                    <div>
+                        <h2>Buku besar</h2>
+                        <p>Mutasi dan saldo akun dari jurnal yang sudah diposting.</p>
                     </div>
-                    <h2>Buku Besar Akun (General Ledger)</h2>
-                    <p>
-                        Menampilkan mutasi tiap akun beserta <strong>saldo berjalannya</strong> secara kronologis.
-                        Saldo awal dibawa otomatis dari periode sebelumnya sehingga buku besar mencerminkan
-                        posisi riil akun pada bulan berjalan.
-                    </p>
-                </div>
-                <div class="btn-row">
-                    <a th:href="@{/show-account/data-akun}" class="btn btn-secondary">
-                        <i class="fa-solid fa-list-check"></i> Bagan Akun
-                    </a>
-                    <a th:href="@{/jurnal/create}" class="btn btn-primary">
-                        <i class="fa-solid fa-plus"></i> Catat Jurnal Baru
-                    </a>
-                </div>
-            </section>
-
-            <!-- ========================================= PILAR MEKANISME BUKU BESAR -->
-            <section class="bb-flow-grid" data-gerak aria-label="Prinsip Perhitungan Buku Besar">
-                <div class="bb-flow-card">
-                    <div class="bb-flow-icon emerald">
-                        <i class="fa-solid fa-clock-rotate-left"></i>
-                    </div>
-                    <div class="bb-flow-text">
-                        <span>01 &bull; SALDO AWAL BAWAAN</span>
-                        <strong>Akumulasi Lintas Periode</strong>
-                        <small>Saldo akhir bulan sebelumnya otomatis menjadi baris pembuka bulan berjalan.</small>
+                    <div class="workspace-actions">
+                        <a class="workspace-button" th:href="@{/show-account/data-akun}">
+                            <i class="fa-solid fa-list-check" aria-hidden="true"></i> Bagan akun
+                        </a>
+                        <a class="workspace-button workspace-button-primary" th:href="@{/jurnal/create}">
+                            <i class="fa-solid fa-plus" aria-hidden="true"></i> Catat jurnal
+                        </a>
                     </div>
                 </div>
 
-                <div class="bb-flow-card">
-                    <div class="bb-flow-icon blue">
-                        <i class="fa-solid fa-arrow-right-arrow-left"></i>
-                    </div>
-                    <div class="bb-flow-text">
-                        <span>02 &bull; MUTASI TERPOSTING</span>
-                        <strong>Klasifikasi per Akun CoA</strong>
-                        <small>Mengelompokkan seluruh baris jurnal berstatus Posted ke masing-masing akun.</small>
-                    </div>
-                </div>
-
-                <div class="bb-flow-card">
-                    <div class="bb-flow-icon indigo">
-                        <i class="fa-solid fa-scale-balanced"></i>
-                    </div>
-                    <div class="bb-flow-text">
-                        <span>03 &bull; SALDO BERJALAN</span>
-                        <strong>Sesuai Saldo Normal Akun</strong>
-                        <small>Transaksi searah menambah saldo berjalan, sedangkan lawan arah mengurangi.</small>
-                    </div>
-                </div>
-
-                <div class="bb-flow-card">
-                    <div class="bb-flow-icon amber">
-                        <i class="fa-solid fa-shield-halved"></i>
-                    </div>
-                    <div class="bb-flow-text">
-                        <span>04 &bull; AUDIT OTOMATIS</span>
-                        <strong>Deteksi Saldo Anomali</strong>
-                        <small>Menandai akun bila saldo akhirnya berbalik melawan arah saldo normalnya.</small>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ========================================= DAFTAR PERIODE BUKU BESAR -->
-            <div data-gerak>
-                <div th:replace="~{fragments/periode-picker :: daftar('/buku-besar', 'Pilih periode akuntansi untuk menelusuri rincian mutasi dan saldo berjalan tiap akun.')}"></div>
-            </div>
-        </main>
+                <div th:replace="~{fragments/periode-picker :: arsip('/buku-besar', 'Buka buku besar', 'fa-book-open')}"></div>
+            </main>
+        </div>
     </div>
-</div>
 
-<div th:replace="~{fragments/layout :: skrip}"></div>
-<script type="module" th:src="@{/js/jurnal-motion.js}"></script>
+    <div th:replace="~{fragments/layout :: skrip}"></div>
+    <script th:src="@{/js/saring-daftar.js}"></script>
 </body>
 </html>

@@ -13,6 +13,7 @@ import lombok.Getter;
 public class BarisBukuBesar {
 
     private final LocalDate tanggal;
+    private final Long jurnalId;
     private final String noBukti;
     private final String keterangan;
     private final BigDecimal debit;
@@ -21,10 +22,11 @@ public class BarisBukuBesar {
     private final SaldoNormal sisiSaldo;
     private final boolean saldoAwal;
 
-    public BarisBukuBesar(LocalDate tanggal, String noBukti, String keterangan,
+    public BarisBukuBesar(LocalDate tanggal, Long jurnalId, String noBukti, String keterangan,
             BigDecimal debit, BigDecimal kredit,
             BigDecimal saldoBerjalan, SaldoNormal sisiSaldo, boolean saldoAwal) {
         this.tanggal = tanggal;
+        this.jurnalId = jurnalId;
         this.noBukti = noBukti;
         this.keterangan = keterangan;
         this.debit = Uang.normal(debit);

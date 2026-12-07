@@ -1,212 +1,209 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
-
-<head th:replace="~{fragments/layout :: kepala('Pratinjau Penutupan')}"></head>
-
-<body class="halaman-tutupbuku tema-gelap">
-    <!-- Gerbang animasi: pasang sebelum konten agar elemen bergerak tidak
-         berkedip saat halaman masih dimuat. -->
-    <style>.js-motion [data-gerak] { opacity: 0; }</style>
-    <script>document.documentElement.classList.add('js-motion');</script>
+<head th:replace="~{fragments/layout :: kepala('Rincian Tutup Buku')}"></head>
+<body class="halaman-tutupbuku tema-gelap workspace-theme">
     <link rel="stylesheet" th:href="@{/css/tema-gelap.css}">
+    <link rel="stylesheet" th:href="@{/css/workspace.css}">
+    <link rel="stylesheet" th:href="@{/css/tutup-buku.css}">
+
     <div class="app-shell">
         <aside th:replace="~{fragments/layout :: sidebar('periode')}"></aside>
-
         <div class="page-shell">
-            <header th:replace="~{fragments/layout :: topbar('Siklus Akuntansi — Tahap 8', 'Pratinjau Penutupan')}">
-            </header>
+            <header th:replace="~{fragments/layout :: topbar('Siklus Akuntansi', 'Rincian Tutup Buku')}"></header>
 
-            <main class="main-content">
-                <nav class="breadcrumb">
-                    <a th:href="@{/dashboard}">Dashboard</a>
-                    <i class="fa-solid fa-chevron-right"></i>
-                    <a th:href="@{/periode}">Tutup Buku</a>
-                    <i class="fa-solid fa-chevron-right"></i>
-                    <span th:text="${labelPeriode}">Agustus 2026</span>
-                </nav>
-
+            <main class="main-content workspace-content"
+                  th:with="ditutup=${pratinjau.sudahTertutup}, siap=${pratinjau.bisaDitutup},
+                           jurnal=${pratinjau.jurnalPenutup}, jumlah=${#lists.size(jurnal)},
+                           neraca=${pratinjau.neracaSaldo}, hasil=${pratinjau.labaRugi.labaBersih}">
                 <div th:replace="~{fragments/layout :: flash}"></div>
 
-                <section class="page-heading" data-gerak>
+                <section class="workspace-heading" aria-labelledby="judul-periode">
                     <div>
-                        <span class="page-badge"><i class="fa-solid fa-lock"></i> TAHAP 8</span>
-                        <h2 th:text="'Penutupan ' + ${labelPeriode}">Penutupan Agustus 2026</h2>
-                        <p>Periksa keadaan periode sebelum menutupnya. Penutupan mengubah pembukuan secara luas.</p>
+                        <a class="tutup-kembali" th:href="@{/periode}">
+                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Semua periode
+                        </a>
+                        <div class="tutup-judul">
+                            <h2 id="judul-periode" th:text="${labelPeriode}">Desember 2026</h2>
+                            <span class="tutup-status" th:classappend="${ditutup ? 'tutup-status-ditutup' : 'tutup-status-terbuka'}">
+                                <i th:class="${ditutup ? 'fa-solid fa-lock' : 'fa-solid fa-lock-open'}" aria-hidden="true"></i>
+                                <span th:text="${ditutup ? 'Buku ditutup' : 'Buku terbuka'}">Buku terbuka</span>
+                            </span>
+                        </div>
+                        <p th:if="${ditutup and buku != null and buku.ditutupPada != null}"
+                           th:text="|Ditutup pada ${#temporals.format(buku.ditutupPada, 'dd/MM/yyyy HH:mm')}|">Ditutup pada 05/12/2026 09:00</p>
+                        <p th:unless="${ditutup}"
+                           th:text="|Tanggal jurnal penutup ${tanggalPenutupan.dayOfMonth} ${labelPeriode}|">Tanggal jurnal penutup 31 Desember 2026</p>
                     </div>
+                    <nav class="workspace-actions" aria-label="Dokumen periode">
+                        <a class="workspace-button" th:href="@{/laporan/laba-rugi/{tahun}/{bulan}(tahun=${tahun},bulan=${bulan})}">
+                            <i class="fa-solid fa-chart-line" aria-hidden="true"></i> Laba rugi
+                        </a>
+                        <a class="workspace-button"
+                           th:href="@{/neraca/{tahun}/{bulan}(tahun=${tahun},bulan=${bulan},tahap=${ditutup ? 'setelah-penutupan' : 'setelah-penyesuaian'})}">
+                            <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> Neraca saldo
+                        </a>
+                    </nav>
                 </section>
 
-                <div class="flash info" th:if="${pratinjau.sudahTertutup}">
-                    <i class="fa-solid fa-lock"></i>
-                    <div>
-                        <strong>Periode ini sudah ditutup</strong>
-                        Jurnal penutupnya sudah dibuat dan laba sudah berpindah ke Modal.
-                        Membuka kembali akan menghapus jurnal penutup tersebut.
+                <dl class="tutup-metrik tutup-metrik-detail" aria-label="Ringkasan penutupan">
+                    <div class="workspace-panel tutup-metrik-sorot">
+                        <dt th:text="${pratinjau.labaRugi.istilahHasil}">Laba bersih</dt>
+                        <dd th:text="${T(com.projekan.akuntansi.util.Uang).rupiahRinci(hasil)}">Rp0</dd>
                     </div>
-                </div>
+                    <div class="workspace-panel">
+                        <dt>Saldo prive</dt>
+                        <dd th:text="${T(com.projekan.akuntansi.util.Uang).rupiahRinci(pratinjau.prive)}">Rp0</dd>
+                    </div>
+                    <div class="workspace-panel">
+                        <dt th:text="${ditutup ? 'Jurnal penutup tercatat' : 'Rencana jurnal penutup'}">Rencana jurnal penutup</dt>
+                        <dd th:text="${jumlah}">0</dd>
+                    </div>
+                </dl>
 
-                <div class="card-grid">
-                    <div class="stat" data-gerak th:classappend="${pratinjau.jumlahDraft > 0} ? 'warn' : 'good'">
-                        <span class="stat-label">Jurnal Draft</span>
-                        <strong class="stat-value" th:text="${pratinjau.jumlahDraft}">0</strong>
-                        <span class="stat-note">Harus nol sebelum periode bisa ditutup.</span>
-                    </div>
-                    <div class="stat" data-gerak th:classappend="${pratinjau.neracaSaldo.seimbang} ? 'good' : 'bad'">
-                        <span class="stat-label">Neraca Saldo Disesuaikan</span>
-                        <strong class="stat-value"
-                            th:text="${pratinjau.neracaSaldo.seimbang} ? 'Seimbang' : 'Timpang'">Seimbang</strong>
-                        <span class="stat-note"
-                            th:text="'Debit Rp' + ${#numbers.formatDecimal(pratinjau.neracaSaldo.totalDebit, 1, 'POINT', 0, 'COMMA')}">Debit</span>
-                    </div>
-                    <div class="stat" data-gerak th:classappend="${pratinjau.labaRugi.laba} ? 'good' : 'bad'">
-                        <span class="stat-label" th:text="${pratinjau.labaRugi.istilahHasil}">Laba Bersih</span>
-                        <strong class="stat-value"
-                            th:text="'Rp' + ${#numbers.formatDecimal(pratinjau.labaRugi.labaBersih.abs(), 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
-                        <span class="stat-note">Akan dipindahkan ke akun Modal.</span>
-                    </div>
-                    <div class="stat info" data-gerak>
-                        <span class="stat-label">Prive</span>
-                        <strong class="stat-value"
-                            th:text="'Rp' + ${#numbers.formatDecimal(pratinjau.prive, 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
-                        <span class="stat-note">Akan mengurangi Modal.</span>
-                    </div>
-                </div>
+                <div class="tutup-rincian">
+                    <section class="workspace-panel tutup-pemeriksaan" aria-labelledby="judul-pemeriksaan">
+                        <header class="tutup-panel-kepala">
+                            <h3 id="judul-pemeriksaan">Pemeriksaan periode</h3>
+                            <span class="tutup-status"
+                                  th:classappend="${ditutup ? 'tutup-status-ditutup' : (siap ? 'tutup-status-terbuka' : 'tutup-status-perhatian')}"
+                                  th:text="${ditutup ? 'Selesai ditutup' : (siap ? 'Siap ditutup' : 'Perlu ditinjau')}">Siap ditutup</span>
+                        </header>
 
-                <div class="flash galat" th:if="${pratinjau.adaPenghalang and !pratinjau.sudahTertutup}">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                    <div>
-                        <strong>Periode belum bisa ditutup</strong>
-                        <ul style="margin: 6px 0 0; padding-left: 18px;">
-                            <li th:each="p : ${pratinjau.penghalang}" th:text="${p}">Penghalang</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="grid-2">
-                    <section class="card" data-gerak>
-                        <div class="card-header">
+                        <dl class="tutup-cek">
                             <div>
-                                <span class="section-kicker">AKAN DITUTUP</span>
-                                <h3>Akun pendapatan</h3>
+                                <dt>Jurnal draf</dt>
+                                <dd th:classappend="${pratinjau.jumlahDraft > 0 ? 'tutup-perhatian' : null}"
+                                    th:text="|${pratinjau.jumlahDraft} draf|">0 draf</dd>
                             </div>
-                        </div>
-                        <div class="table-wrap">
-                            <table class="data">
-                                <thead>
-                                    <tr>
-                                        <th scope="col">Akun</th>
-                                        <th scope="col" class="num">Saldo</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr th:each="p : ${pratinjau.labaRugi.pendapatan}">
-                                        <td>
-                                            <span class="kode" th:text="${p.account.noReff}">411</span>
-                                            <span th:text="' ' + ${p.account.namaReff}"> Penjualan</span>
-                                        </td>
-                                        <td class="num"
-                                            th:text="${#numbers.formatDecimal(p.kontribusi, 1, 'POINT', 0, 'COMMA')}">0
-                                        </td>
-                                    </tr>
-                                    <tr th:if="${#lists.isEmpty(pratinjau.labaRugi.pendapatan)}">
-                                        <td colspan="2" style="color: var(--slate-500);">Tidak ada akun pendapatan
-                                            bersaldo.</td>
-                                    </tr>
-                                    <tr class="total">
-                                        <td>Total</td>
-                                        <td class="num"
-                                            th:text="${#numbers.formatDecimal(pratinjau.labaRugi.totalPendapatan, 1, 'POINT', 0, 'COMMA')}">
-                                            0</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </section>
-
-                    <section class="card" data-gerak>
-                        <div class="card-header">
                             <div>
-                                <span class="section-kicker">AKAN DITUTUP</span>
-                                <h3>Akun beban</h3>
+                                <dt>Neraca saldo disesuaikan</dt>
+                                <dd th:classappend="${neraca.seimbang ? 'tutup-baik' : 'tutup-perhatian'}"
+                                    th:text="${neraca.seimbang ? 'Seimbang' : 'Belum seimbang'}">Seimbang</dd>
                             </div>
-                        </div>
-                        <div class="table-wrap">
-                            <table class="data">
-                                <thead>
-                                    <tr>
-                                        <th scope="col">Akun</th>
-                                        <th scope="col" class="num">Saldo</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr th:each="b : ${pratinjau.labaRugi.beban}">
-                                        <td>
-                                            <span class="kode" th:text="${b.account.noReff}">521</span>
-                                            <span th:text="' ' + ${b.account.namaReff}"> Beban Gaji</span>
-                                        </td>
-                                        <td class="num"
-                                            th:text="${#numbers.formatDecimal(b.kontribusi, 1, 'POINT', 0, 'COMMA')}">0
-                                        </td>
-                                    </tr>
-                                    <tr th:if="${#lists.isEmpty(pratinjau.labaRugi.beban)}">
-                                        <td colspan="2" style="color: var(--slate-500);">Tidak ada akun beban bersaldo.
-                                        </td>
-                                    </tr>
-                                    <tr class="total">
-                                        <td>Total</td>
-                                        <td class="num"
-                                            th:text="${#numbers.formatDecimal(pratinjau.labaRugi.totalBeban, 1, 'POINT', 0, 'COMMA')}">
-                                            0</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </section>
-                </div>
+                        </dl>
 
-                <section class="card" data-gerak>
-                    <div class="card-body">
-                        <div class="btn-row" style="justify-content: space-between;">
-                            <a th:href="@{/periode}" class="btn btn-ghost">
-                                <i class="fa-solid fa-arrow-left"></i> Kembali
+                        <div class="tutup-penghalang" th:if="${!ditutup and !siap}">
+                            <strong>Periode belum bisa ditutup</strong>
+                            <ul>
+                                <li th:each="alasan : ${pratinjau.penghalang}" th:text="${alasan}">Periksa jurnal periode ini.</li>
+                            </ul>
+                            <a class="workspace-button" th:if="${pratinjau.jumlahDraft > 0}"
+                               th:href="@{/jurnal-umum/{tahun}/{bulan}(tahun=${tahun},bulan=${bulan},status='DRAFT')}">
+                                Lihat draf <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                             </a>
-
-                            <div class="btn-row">
-                                <a th:href="@{'/neraca/' + ${tahun} + '/' + ${bulan}(tahap='setelah-penutupan')}"
-                                    class="btn btn-secondary" th:if="${pratinjau.sudahTertutup}">
-                                    Neraca Saldo Setelah Penutupan
-                                </a>
-
-                                <form th:if="${adalahManajer and !pratinjau.sudahTertutup}"
-                                    th:action="@{'/periode/' + ${tahun} + '/' + ${bulan} + '/tutup'}" method="post"
-                                    data-konfirmasi="Tutup periode ini? Jurnal penutup akan dibuat dan periode dikunci.">
-                                    <button type="submit" class="btn btn-primary"
-                                        th:disabled="${!pratinjau.bisaDitutup}">
-                                        <i class="fa-solid fa-lock"></i> Tutup Periode
-                                    </button>
-                                </form>
-
-                                <form th:if="${adalahManajer and pratinjau.sudahTertutup}"
-                                    th:action="@{'/periode/' + ${tahun} + '/' + ${bulan} + '/buka'}" method="post"
-                                    data-konfirmasi="Buka kembali periode ini? Seluruh jurnal penutupnya akan dihapus.">
-                                    <button type="submit" class="btn btn-danger">
-                                        <i class="fa-solid fa-lock-open"></i> Buka Kembali
-                                    </button>
-                                </form>
-                            </div>
                         </div>
 
-                        <p style="margin: 14px 0 0; font-size: 13px; color: var(--slate-500);"
-                            th:unless="${adalahManajer}">
-                            Penutupan periode hanya dapat dilakukan oleh Manajer Keuangan.
-                        </p>
-                    </div>
-                </section>
+                        <div class="tutup-aksi" th:if="${!adalahManajer or ditutup or siap}">
+                            <p th:unless="${adalahManajer}">Manajer Keuangan dapat menutup atau membuka kembali periode.</p>
+
+                            <details class="tutup-konfirmasi" th:if="${adalahManajer and (ditutup or siap)}">
+                                <summary class="workspace-button"
+                                         th:classappend="${ditutup ? 'tutup-button-buka' : 'workspace-button-primary'}">
+                                    <i th:class="${ditutup ? 'fa-solid fa-lock-open' : 'fa-solid fa-lock'}" aria-hidden="true"></i>
+                                    <span th:text="${ditutup ? 'Buka kembali' : 'Tutup periode'}">Tutup periode</span>
+                                    <i class="fa-solid fa-chevron-down tutup-chevron" aria-hidden="true"></i>
+                                </summary>
+                                <div class="tutup-konfirmasi-isi">
+                                    <strong th:text="|${ditutup ? 'Buka kembali' : 'Tutup'} ${labelPeriode}?|">Tutup Desember 2026?</strong>
+                                    <p th:if="${ditutup}"
+                                       th:text="|${jumlah} jurnal penutup akan dihapus agar periode bisa menerima jurnal dan perubahan kembali.|">
+                                        Jurnal penutup periode akan dihapus.
+                                    </p>
+                                    <p th:unless="${ditutup}">
+                                        Jurnal penutup dibuat dari saldo terbaru. Periode akan dikunci untuk jurnal baru dan perubahan.
+                                    </p>
+                                    <form th:action="${ditutup}
+                                              ? @{/periode/{tahun}/{bulan}/buka(tahun=${tahun},bulan=${bulan})}
+                                              : @{/periode/{tahun}/{bulan}/tutup(tahun=${tahun},bulan=${bulan})}"
+                                          method="post" data-proses-penutupan>
+                                        <button type="button" class="workspace-button" data-batal-penutupan hidden>Batal</button>
+                                        <button type="submit" class="workspace-button"
+                                                th:classappend="${ditutup ? 'tutup-button-bahaya' : 'workspace-button-primary'}"
+                                                th:text="${ditutup ? 'Ya, buka kembali' : 'Ya, tutup periode'}">Ya, tutup periode</button>
+                                    </form>
+                                </div>
+                            </details>
+                        </div>
+                    </section>
+
+                    <section class="workspace-panel tutup-jurnal" aria-labelledby="judul-jurnal-penutup">
+                        <header class="tutup-panel-kepala">
+                            <div>
+                                <h3 id="judul-jurnal-penutup"
+                                    th:text="${ditutup ? 'Jurnal penutup' : 'Pratinjau jurnal penutup'}">Pratinjau jurnal penutup</h3>
+                                <p th:unless="${ditutup}">Disusun dari jurnal yang sudah diposting pada periode ini.</p>
+                            </div>
+                        </header>
+                        <div class="tutup-jurnal-kosong" th:if="${jumlah == 0}">
+                            <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
+                            <p th:text="${ditutup ? 'Periode ditutup tanpa jurnal penutup.'
+                                      : (siap ? 'Tidak ada saldo yang memerlukan jurnal penutup.'
+                                      : 'Rincian kosong. Periksa status periode dan jurnal yang sudah diposting.')}">
+                                Tidak ada saldo yang memerlukan jurnal penutup.
+                            </p>
+                        </div>
+                        <div th:if="${jumlah > 0}" class="tutup-jurnal-daftar">
+                            <details class="tutup-jurnal-item" th:each="j, urut : ${jurnal}" th:open="${urut.first}">
+                                <summary>
+                                    <span class="tutup-jurnal-ikon" aria-hidden="true"><i class="fa-regular fa-file-lines"></i></span>
+                                    <span class="tutup-jurnal-identitas">
+                                        <strong th:text="${j.keterangan}">Menutup akun pendapatan</strong>
+                                        <small th:if="${ditutup and j.noBukti != null}" th:text="${j.noBukti}">JT-2026-12-0001</small>
+                                    </span>
+                                    <i class="fa-solid fa-chevron-down tutup-chevron" aria-hidden="true"></i>
+                                </summary>
+                                <table class="tutup-tabel" role="table" th:attr="aria-label=${j.keterangan}">
+                                    <thead role="rowgroup">
+                                        <tr role="row">
+                                            <th scope="col" role="columnheader">Akun</th>
+                                            <th scope="col" role="columnheader" class="tutup-nominal">Debit</th>
+                                            <th scope="col" role="columnheader" class="tutup-nominal">Kredit</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody role="rowgroup">
+                                        <tr role="row" th:each="b : ${j.baris}">
+                                            <th scope="row" role="rowheader">
+                                                <code th:text="${b.account.noReff}">411</code>
+                                                <span th:text="${b.account.namaReff}">Penjualan</span>
+                                            </th>
+                                            <td class="tutup-nominal" role="cell">
+                                                <span class="tutup-label-ponsel" aria-hidden="true">Debit</span>
+                                                <span th:text="${b.debit.signum() > 0 ? T(com.projekan.akuntansi.util.Uang).rupiahRinci(b.debit) : '—'}">Rp0</span>
+                                            </td>
+                                            <td class="tutup-nominal" role="cell">
+                                                <span class="tutup-label-ponsel" aria-hidden="true">Kredit</span>
+                                                <span th:text="${b.kredit.signum() > 0 ? T(com.projekan.akuntansi.util.Uang).rupiahRinci(b.kredit) : '—'}">—</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot role="rowgroup">
+                                        <tr role="row">
+                                            <th scope="row" role="rowheader">Total</th>
+                                            <td class="tutup-nominal" role="cell">
+                                                <span class="tutup-label-ponsel" aria-hidden="true">Debit</span>
+                                                <span th:text="${T(com.projekan.akuntansi.util.Uang).rupiahRinci(j.totalDebit)}">Rp0</span>
+                                            </td>
+                                            <td class="tutup-nominal" role="cell">
+                                                <span class="tutup-label-ponsel" aria-hidden="true">Kredit</span>
+                                                <span th:text="${T(com.projekan.akuntansi.util.Uang).rupiahRinci(j.totalKredit)}">Rp0</span>
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                                <div class="tutup-jurnal-tautan" th:if="${ditutup}">
+                                    <a class="workspace-button" th:href="@{|/jurnal-umum/${tahun}/${bulan}?tipe=PENUTUP#jurnal-${j.id}|}">
+                                        Lihat di jurnal <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                                    </a>
+                                </div>
+                            </details>
+                        </div>
+                    </section>
+                </div>
             </main>
         </div>
     </div>
 
     <div th:replace="~{fragments/layout :: skrip}"></div>
-    <script type="module" th:src="@{/js/jurnal-motion.js}"></script>
+    <script th:src="@{/js/tutup-buku.js}"></script>
 </body>
-
 </html>

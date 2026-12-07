@@ -1,0 +1,435 @@
+.workspace-theme.halaman-jurnal {
+    --jurnal-inset: clamp(14px, 1.55vw, 23px);
+}
+
+.jurnal-metrik {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--workspace-gap);
+    margin: 0;
+}
+
+.jurnal-metrik-arsip { grid-template-columns: minmax(0, 1.25fr) repeat(2, minmax(0, 1fr)); }
+
+.jurnal-panel,
+.jurnal-angka {
+    min-width: 0;
+    border: 1px solid var(--workspace-line);
+    border-radius: var(--workspace-radius);
+    background: var(--workspace-paper);
+    box-shadow: var(--workspace-shadow);
+}
+
+.jurnal-angka { padding: 13px var(--jurnal-inset) 15px; }
+
+.jurnal-angka dt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    color: var(--workspace-text);
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 1.3;
+}
+
+.jurnal-angka dt > i,
+.jurnal-ikon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    border-radius: 9px;
+    background: var(--workspace-accent-soft);
+    color: var(--workspace-accent-dark);
+    font-size: 14px;
+}
+
+.jurnal-angka dt > .jurnal-ikon-draf {
+    background: var(--workspace-warn-soft);
+    color: var(--workspace-warn);
+}
+
+.jurnal-angka dd {
+    margin: 4px 0 0;
+    color: var(--workspace-ink);
+    font: 650 clamp(22px, 2.15vw, 31px)/1.18 'Lexend', system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.035em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+
+.jurnal-angka .jurnal-angka-bulan { font-size: clamp(21px, 2.05vw, 29px); }
+.jurnal-angka-uang dd { font-size: clamp(18px, 1.85vw, 27px); }
+
+.jurnal-angka .jurnal-angka-catatan {
+    color: var(--workspace-muted);
+    font: 400 13px/1.35 'Source Sans 3', system-ui, sans-serif;
+    letter-spacing: normal;
+}
+
+.jurnal-angka-utama {
+    background: var(--workspace-feature-bg);
+    border-color: var(--workspace-feature-border);
+}
+
+.jurnal-angka-utama dt, .jurnal-angka-utama .jurnal-angka-catatan { color: #eeebff; }
+.jurnal-angka-utama dd, .jurnal-angka-utama .jurnal-link { color: white; }
+.jurnal-angka-utama dt > i { background: #e4daff26; color: #f1ecff; }
+
+.jurnal-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    color: var(--workspace-accent-dark);
+    font: 650 14px/1.25 'Source Sans 3', system-ui, sans-serif;
+    text-decoration: none;
+    letter-spacing: normal;
+}
+
+.jurnal-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.jurnal-link i { flex-shrink: 0; font-size: 10px; }
+.jurnal-angka .jurnal-link { min-height: auto; }
+
+.jurnal-panel { container: jurnal / inline-size; }
+
+.jurnal-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 9px 16px;
+    padding: 15px var(--jurnal-inset) 13px;
+}
+
+.jurnal-panel-head h3 {
+    color: var(--workspace-ink);
+    font-size: 17px;
+    letter-spacing: -.025em;
+}
+
+.jurnal-panel-head p {
+    margin: 3px 0 0;
+    color: var(--workspace-muted);
+    font-size: 13px;
+}
+
+.jurnal-panel-footer { padding: 3px var(--jurnal-inset); border-top: 1px solid var(--workspace-line); }
+
+.jurnal-cari {
+    position: relative;
+    display: flex;
+    flex: 1 1 235px;
+    max-width: 415px;
+    min-width: 0;
+}
+
+.jurnal-cari > i {
+    position: absolute;
+    top: 50%;
+    inset-inline-start: 12px;
+    transform: translateY(-50%);
+    color: var(--workspace-muted);
+    font-size: 13px;
+    pointer-events: none;
+}
+
+.jurnal-kontrol {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 7px 10px;
+    border: 1px solid var(--workspace-control);
+    border-radius: 8px;
+    color: var(--workspace-ink);
+    background: var(--workspace-paper);
+    font-size: 14px;
+}
+
+.jurnal-cari .jurnal-kontrol { padding-inline-start: 33px; background: var(--workspace-soft); }
+.jurnal-kontrol::placeholder { color: var(--workspace-muted); }
+
+.jurnal-filter,
+.jurnal-filter-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+}
+
+.jurnal-filter { justify-content: space-between; padding: 0 var(--jurnal-inset) 13px; }
+.jurnal-filter-form .jurnal-kontrol { width: auto; max-width: 100%; }
+.jurnal-filter-form .jurnal-link { margin-inline-start: 3px; }
+
+.jurnal-kosong {
+    min-height: 168px;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 7px;
+    padding: 18px var(--jurnal-inset);
+    border-top: 1px solid var(--workspace-line);
+    text-align: center;
+}
+
+.jurnal-kosong h4 { font-size: 15px; }
+.jurnal-kosong p { margin: 0; font-size: 14px; color: var(--workspace-muted); }
+
+.jurnal-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 3px 7px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.jurnal-status i { font-size: 10px; }
+.jurnal-positif { color: var(--workspace-good); background: var(--workspace-good-soft); }
+.jurnal-peringatan { color: var(--workspace-warn); background: var(--workspace-warn-soft); }
+.jurnal-netral { color: var(--workspace-text); background: var(--workspace-soft); }
+
+.jurnal-arsip-list { padding: 0; margin: 0; list-style: none; }
+
+.jurnal-arsip-columns,
+.jurnal-arsip-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(44px, .45fr) minmax(44px, .5fr) minmax(86px, .65fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 8px var(--jurnal-inset);
+}
+
+.jurnal-arsip-columns,
+.jurnal-entri-columns {
+    border-block: 1px solid var(--workspace-line);
+    background: var(--workspace-soft);
+    color: var(--workspace-text);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.jurnal-arsip-columns > :last-child,
+.jurnal-arsip-buka { min-width: 54px; }
+
+.jurnal-arsip-row + .jurnal-arsip-row,
+.jurnal-entri + .jurnal-entri { border-top: 1px solid var(--workspace-line); }
+
+.jurnal-arsip-bulan {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--workspace-ink);
+}
+
+.jurnal-arsip-jumlah { color: var(--workspace-text); font-variant-numeric: tabular-nums; }
+
+.jurnal-arsip-atribut {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.jurnal-draf-link {
+    display: inline-grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin-inline-start: -12px;
+    color: var(--workspace-warn);
+    font-weight: 700;
+    text-underline-offset: 3px;
+}
+
+.jurnal-arsip-buka { justify-content: flex-end; min-height: 44px; }
+
+.jurnal-pilih-periode { position: relative; }
+.jurnal-pilih-periode > summary { list-style: none; }
+.jurnal-pilih-periode > summary::-webkit-details-marker { display: none; }
+
+.jurnal-periode-menu {
+    position: absolute;
+    z-index: 5;
+    inset: calc(100% + 6px) auto auto 0;
+    width: max(100%, 11.5rem);
+    max-height: min(45vh, 270px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: 0;
+    padding: 5px;
+    border: 1px solid var(--workspace-control);
+    border-radius: 9px;
+    background: var(--workspace-paper);
+    box-shadow: 0 12px 28px #191a3226;
+    list-style: none;
+}
+
+.jurnal-periode-menu a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 6px;
+    color: var(--workspace-text);
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.jurnal-periode-menu a:is(:hover, [aria-current]) {
+    color: var(--workspace-accent-dark);
+    background: var(--workspace-accent-soft);
+}
+
+.jurnal-entri-columns,
+.jurnal-entri > summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 105px 91px clamp(115px, 13vw, 175px) 12px;
+    align-items: center;
+    gap: 9px;
+    padding: 9px var(--jurnal-inset);
+}
+
+.jurnal-entri-columns > :nth-child(4),
+.jurnal-entri-nominal { text-align: end; }
+
+.jurnal-entri > summary {
+    min-height: 67px;
+    cursor: pointer;
+    list-style: none;
+    outline-offset: -2px;
+}
+
+.jurnal-entri > summary::-webkit-details-marker { display: none; }
+.jurnal-entri > summary:hover { background: var(--workspace-soft); }
+.jurnal-entri[open] > summary,
+.jurnal-entri:has(:target) > summary { background: var(--workspace-accent-soft); }
+
+.jurnal-entri-identitas {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.jurnal-entri-identitas strong { display: block; color: var(--workspace-ink); line-height: 1.25; }
+
+.jurnal-entri-identitas small {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1px 8px;
+    margin-top: 3px;
+    color: var(--workspace-muted);
+    font-size: 12px;
+}
+
+.jurnal-entri-identitas small span + span { padding-inline-start: 8px; border-inline-start: 1px solid var(--workspace-control); }
+.jurnal-entri-tanggal { color: var(--workspace-text); font-size: 13px; }
+.jurnal-entri summary .jurnal-status { justify-self: start; }
+.jurnal-entri-nominal { color: var(--workspace-ink); font-size: 14px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.jurnal-chevron { color: var(--workspace-muted); font-size: 10px; }
+.jurnal-entri[open] .jurnal-chevron, .jurnal-pilih-periode[open] .jurnal-chevron { transform: rotate(180deg); }
+
+.jurnal-entri-detail { scroll-margin-top: 145px; padding: 12px var(--jurnal-inset); }
+
+.jurnal-detail-head,
+.jurnal-detail-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+}
+
+.jurnal-detail-head { margin-bottom: 8px; }
+
+.jurnal-detail-table-wrap {
+    border: 1px solid var(--workspace-line);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.jurnal-detail-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+
+.jurnal-detail-table th,
+.jurnal-detail-table td {
+    padding: 7px 10px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.jurnal-detail-table :is(th, td):nth-child(n + 2) {
+    width: 24%;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}
+
+.jurnal-detail-table th:first-child { text-align: start; }
+.jurnal-detail-table :is(thead, tfoot) { background: var(--workspace-soft); color: var(--workspace-text); }
+.jurnal-detail-table tbody tr, .jurnal-detail-table tfoot tr { border-top: 1px solid var(--workspace-line); }
+.jurnal-detail-table tfoot { font-weight: 650; }
+.jurnal-detail-table small { display: block; color: var(--workspace-muted); font-size: 12px; font-weight: 400; }
+.jurnal-detail-foot { margin-top: 8px; }
+.jurnal-jejak { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; color: var(--workspace-muted); font-size: 13px; }
+.jurnal-aksi-hapus:hover { color: var(--workspace-alert); border-color: var(--workspace-alert); background: var(--workspace-alert-soft); }
+
+.workspace-theme.halaman-jurnal [hidden] { display: none !important; }
+
+@media (max-width: 1200px) {
+    .jurnal-metrik:not(.jurnal-metrik-arsip) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+    .jurnal-metrik-arsip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .jurnal-metrik-arsip .jurnal-angka-utama { grid-column: 1 / -1; }
+    .jurnal-angka dt > i { width: 27px; height: 27px; flex-basis: 27px; font-size: 12px; }
+    .jurnal-angka-uang dd { font-size: clamp(14px, 4.35vw, 21px); }
+}
+
+@container jurnal (max-width: 620px) {
+    .jurnal-filter .jurnal-cari { max-width: none; flex-basis: 100%; }
+    .jurnal-arsip-columns, .jurnal-entri-columns { display: none; }
+
+    .jurnal-arsip-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding-block: 8px; }
+    .jurnal-arsip-row:first-child, .jurnal-entri:first-of-type { border-top: 1px solid var(--workspace-line); }
+    .jurnal-arsip-bulan { grid-column: 1 / 3; }
+    .jurnal-arsip-buka { grid-column: 3; grid-row: 1; }
+    .jurnal-arsip-jumlah, .jurnal-arsip-status { grid-row: 2; }
+
+    .jurnal-arsip-atribut {
+        position: static;
+        display: block;
+        inline-size: auto;
+        block-size: auto;
+        clip-path: none;
+        color: var(--workspace-muted);
+        font-size: 12px;
+    }
+
+    .jurnal-arsip-jumlah { align-self: start; }
+    .jurnal-arsip-status { align-self: end; padding-bottom: 5px; }
+
+    .jurnal-entri > summary {
+        grid-template-columns: minmax(0, 1fr) auto minmax(12px, max-content);
+        row-gap: 6px;
+    }
+
+    .jurnal-entri-identitas { grid-column: 1 / 3; }
+    .jurnal-entri-tanggal, .jurnal-entri summary .jurnal-status, .jurnal-entri-nominal { grid-row: 2; }
+    .jurnal-entri-nominal { max-width: 37vw; }
+    .jurnal-entri .jurnal-chevron { grid-column: 3; grid-row: 1; justify-self: end; }
+    .jurnal-detail-table :is(th, td) { padding: 6px 5px; }
+    .jurnal-detail-table :is(th, td):nth-child(n + 2) { width: 30%; }
+}

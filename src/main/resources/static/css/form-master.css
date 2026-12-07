@@ -1,0 +1,104 @@
+.master-editor [hidden] { display: none; }
+
+.master-ikon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--workspace-accent-soft);
+    color: var(--workspace-accent-dark);
+    font-size: 14px;
+}
+
+.master-editor {
+    position: static;
+    width: min(100%, 620px);
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: auto;
+    border: 1px solid var(--workspace-line);
+    border-radius: 16px;
+    background: var(--workspace-paper);
+    color: var(--workspace-ink);
+    box-shadow: var(--workspace-shadow);
+    scroll-margin-block-start: 76px;
+}
+
+.master-editor:modal {
+    position: fixed;
+    width: min(600px, calc(100% - 24px));
+    max-height: calc(100% - 24px);
+    margin: auto;
+    overscroll-behavior: contain;
+    box-shadow: 0 24px 64px rgba(24, 18, 49, .26);
+}
+
+.master-editor::backdrop { background: rgba(24, 18, 49, .52); }
+
+.master-editor-kepala {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px clamp(16px, 4vw, 24px);
+    border-bottom: 1px solid var(--workspace-line);
+}
+
+.master-editor-kepala h3 { color: var(--workspace-ink); font-size: 19px; }
+.master-editor-kepala p { margin: 3px 0 0; color: var(--workspace-muted); font-size: 14px; }
+
+.master-form {
+    display: grid;
+    gap: 15px;
+    padding: 18px clamp(16px, 4vw, 24px) 20px;
+}
+
+.master-form-kolom {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 14px;
+}
+
+.master-field { display: grid; align-content: start; min-width: 0; gap: 5px; }
+.master-field label { color: var(--workspace-ink); font-weight: 650; }
+.master-field label span { margin-inline-start: 5px; color: var(--workspace-muted); font-size: 13px; font-weight: 400; }
+
+.master-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 11px;
+    border: 1px solid #a5a4b8;
+    border-radius: 8px;
+    background: var(--workspace-paper);
+    color: var(--workspace-ink);
+    font-size: 16px;
+}
+
+.master-input::placeholder { color: var(--workspace-muted); opacity: 1; }
+.master-input[aria-invalid="true"] { border-color: var(--workspace-alert); }
+.master-input-kode { font-variant-numeric: tabular-nums; }
+.master-field textarea { resize: vertical; }
+
+.master-galat {
+    margin: 0;
+    color: var(--workspace-alert);
+    font-size: 14px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.master-form-aksi {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 2px;
+    padding-top: 14px;
+    border-top: 1px solid var(--workspace-line);
+}
+
+@media (max-width: 520px) {
+    .master-form-kolom { grid-template-columns: minmax(0, 1fr); }
+}

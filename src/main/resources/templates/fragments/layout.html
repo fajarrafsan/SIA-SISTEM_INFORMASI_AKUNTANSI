@@ -10,226 +10,128 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${judul} + ' | SIA-Net — Sistem Informasi Akuntansi'">SIA-Net</title>
-    <link rel="icon" href="/favicon.ico" sizes="48x48">
-    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
-    <link rel="apple-touch-icon" th:href="@{/apple-touch-icon.png}">
+    <th:block th:fragment="ikonBrowser">
+        <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" th:href="@{/favicon.ico(v=2)}">
+        <link rel="icon" type="image/svg+xml" sizes="any" th:href="@{/favicon.svg(v=2)}">
+        <link rel="apple-touch-icon" sizes="180x180" th:href="@{/apple-touch-icon.png(v=2)}">
+    </th:block>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link rel="stylesheet" th:href="@{/css/sia.css}">
+    <link rel="stylesheet" th:href="@{/css/navigasi.css}">
 </head>
 
 <body>
 
-    <!-- ==================================================================== sidebar -->
-    <aside class="sidebar" id="sidebar" th:fragment="sidebar(aktif)" aria-label="Navigasi utama SIA-Net">
+    <div hidden>
+        <img th:fragment="logoMerek(kelas, ukuran)" th:class="${kelas}" th:src="@{/favicon.svg(v=2)}"
+             th:width="${ukuran}" th:height="${ukuran}" alt="">
+    </div>
 
-        <!-- Kepala Identitas Merek -->
+    <aside class="sidebar" id="sidebar" th:fragment="sidebar(aktif)" aria-label="Navigasi utama SIA-Net">
         <div class="brand">
-            <a th:href="@{/dashboard}" class="brand-link" title="Ke Dashboard SIA-Net">
-                <div class="brand-mark" aria-hidden="true">
-                    <i class="fa-solid fa-chart-line"></i>
-                </div>
-                <div class="brand-copy">
-                    <div class="brand-title-row">
-                        <strong>SIA-Net</strong>
-                        <span class="brand-edition">ERP</span>
-                    </div>
-                    <span>Sistem Informasi Akuntansi</span>
-                </div>
+            <a th:href="@{/dashboard}" class="brand-link" aria-label="SIA-Net, Dashboard" title="Dashboard SIA-Net">
+                <img th:replace="~{fragments/layout :: logoMerek('brand-mark', 42)}" alt="">
+                <span class="brand-copy">
+                    <strong>SIA-Net</strong>
+                    <small>Sistem Informasi Akuntansi</small>
+                </span>
+            </a>
+            <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Tutup menu">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <div class="sidebar-nav-scroll" id="sidebarNavigation">
+            <nav class="sidebar-group" aria-label="Pembukuan">
+                <p class="sidebar-label" aria-hidden="true">Pembukuan</p>
+                <ul class="menu-list" role="list">
+                    <li th:replace="~{fragments/layout :: itemMenu('dashboard', 'Dashboard', 'fa-table-cells-large', @{/dashboard}, ${aktif})}"></li>
+                    <li th:replace="~{fragments/layout :: itemMenu('akun', 'Bagan Akun', 'fa-sitemap', @{/show-account/data-akun}, ${aktif})}"></li>
+                    <li th:replace="~{fragments/layout :: itemMenu('jurnal', 'Jurnal Umum', 'fa-book', @{/jurnal/show}, ${aktif})}"></li>
+                    <li th:replace="~{fragments/layout :: itemMenu('bukubesar', 'Buku Besar', 'fa-book-open', @{/buku-besar/show}, ${aktif})}"></li>
+                    <li th:replace="~{fragments/layout :: itemMenu('neraca', 'Neraca Saldo', 'fa-scale-balanced', @{/neraca/show}, ${aktif})}"></li>
+                </ul>
+            </nav>
+            <nav class="sidebar-group" aria-label="Penjualan dan persediaan">
+                <p class="sidebar-label" aria-hidden="true">Penjualan &amp; persediaan</p>
+                <ul class="menu-list" role="list">
+                    <li th:replace="~{fragments/layout :: itemMenu('faktur', 'Faktur Penjualan', 'fa-file-invoice', @{/penjualan/faktur}, ${aktif})}"></li>
+                    <li th:replace="~{fragments/layout :: itemMenu('pelanggan', 'Pelanggan', 'fa-users', @{/penjualan/pelanggan}, ${aktif})}"></li>
+                    <li th:replace="~{fragments/layout :: itemMenu('produk', 'Produk &amp; Stok', 'fa-boxes-stacked', @{/penjualan/produk}, ${aktif})}"></li>
+                </ul>
+            </nav>
+            <nav class="sidebar-group" aria-label="Pelaporan dan periode">
+                <p class="sidebar-label" aria-hidden="true">Pelaporan &amp; periode</p>
+                <ul class="menu-list" role="list">
+                    <li th:replace="~{fragments/layout :: itemMenu('laporan', 'Laporan Keuangan', 'fa-chart-column', @{/laporan/show}, ${aktif})}"></li>
+                    <li th:replace="~{fragments/layout :: itemMenu('periode', 'Tutup Buku', 'fa-lock', @{/periode}, ${aktif})}"></li>
+                </ul>
+            </nav>
+        </div>
+
+        <div class="sidebar-footer">
+            <a th:href="@{/jurnal/create}" class="sidebar-cta-btn" title="Catat jurnal">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                <span class="sidebar-cta-text">Catat jurnal</span>
             </a>
             <button class="sidebar-collapse-btn" id="sidebarCollapse" type="button"
-                    aria-label="Ciutkan atau bentangkan sidebar" title="Ciutkan / bentangkan menu">
-                <i class="fa-solid fa-angles-left"></i>
+                    aria-label="Ciutkan sidebar" aria-controls="sidebarNavigation" aria-expanded="true" title="Ciutkan sidebar">
+                <i class="fa-solid fa-angles-left" aria-hidden="true"></i>
             </button>
-            <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Tutup menu">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-
-        <!-- Tombol Pintas Catat Transaksi -->
-        <div class="sidebar-cta">
-            <a th:href="@{/jurnal/create}" class="sidebar-cta-btn" title="Catat Transaksi Jurnal Baru">
-                <i class="fa-solid fa-plus"></i>
-                <span class="sidebar-cta-text">Catat Jurnal Baru</span>
-            </a>
-        </div>
-
-        <!-- Area Navigasi Utama -->
-        <div class="sidebar-nav-scroll">
-
-            <div class="sidebar-group">
-                <p class="sidebar-label"><span>SIKLUS AKUNTANSI</span></p>
-                <nav aria-label="Siklus Akuntansi">
-                    <ul class="menu-list">
-                        <li>
-                            <a th:href="@{/dashboard}" class="menu-link"
-                               th:classappend="${aktif == 'dashboard'} ? 'active'" title="Dashboard Eksekutif">
-                                <span class="menu-icon"><i class="fa-solid fa-table-cells-large"></i></span>
-                                <span class="menu-text">
-                                    <strong>Dashboard</strong>
-                                    <small>Ikhtisar &amp; Rasio</small>
-                                </span>
-                            </a>
-                        </li>
-                        <li>
-                            <a th:href="@{/show-account/data-akun}" class="menu-link"
-                               th:classappend="${aktif == 'akun'} ? 'active'" title="Bagan Akun (Chart of Accounts)">
-                                <span class="menu-icon"><i class="fa-solid fa-sitemap"></i></span>
-                                <span class="menu-text">
-                                    <strong>Bagan Akun</strong>
-                                    <small>Struktur CoA (1xx&ndash;5xx)</small>
-                                </span>
-                            </a>
-                        </li>
-                        <li>
-                            <a th:href="@{/jurnal/show}" class="menu-link"
-                               th:classappend="${aktif == 'jurnal'} ? 'active'" title="Jurnal Umum &amp; Penyesuaian">
-                                <span class="menu-icon"><i class="fa-solid fa-book"></i></span>
-                                <span class="menu-text">
-                                    <strong>Jurnal Umum</strong>
-                                    <small>Entri &amp; Posting Harian</small>
-                                </span>
-                                <span class="menu-badge" th:if="${jumlahDraft != null and jumlahDraft > 0}"
-                                      th:text="${jumlahDraft}" title="Jurnal Draft">0</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a th:href="@{/buku-besar/show}" class="menu-link"
-                               th:classappend="${aktif == 'bukubesar'} ? 'active'" title="Buku Besar (General Ledger)">
-                                <span class="menu-icon"><i class="fa-solid fa-book-open"></i></span>
-                                <span class="menu-text">
-                                    <strong>Buku Besar</strong>
-                                    <small>Mutasi &amp; Saldo Akun</small>
-                                </span>
-                            </a>
-                        </li>
-                        <li>
-                            <a th:href="@{/neraca/show}" class="menu-link"
-                               th:classappend="${aktif == 'neraca'} ? 'active'" title="Neraca Saldo">
-                                <span class="menu-icon"><i class="fa-solid fa-scale-balanced"></i></span>
-                                <span class="menu-text">
-                                    <strong>Neraca Saldo</strong>
-                                    <small>Uji Keseimbangan D/K</small>
-                                </span>
-                            </a>
-                        </li>
-                    </ul>
-                </nav>
-            </div>
-
-            <div class="sidebar-group">
-                <p class="sidebar-label"><span>PENJUALAN &amp; PERSEDIAAN</span></p>
-                <nav aria-label="Siklus Penjualan">
-                    <ul class="menu-list">
-                        <li>
-                            <a th:href="@{/penjualan/faktur}" class="menu-link"
-                               th:classappend="${aktif == 'faktur'} ? 'active'" title="Faktur Penjualan">
-                                <span class="menu-icon"><i class="fa-solid fa-file-invoice"></i></span>
-                                <span class="menu-text">
-                                    <strong>Faktur Penjualan</strong>
-                                    <small>Tagihan Tunai &amp; Piutang</small>
-                                </span>
-                            </a>
-                        </li>
-                        <li>
-                            <a th:href="@{/penjualan/pelanggan}" class="menu-link"
-                               th:classappend="${aktif == 'pelanggan'} ? 'active'" title="Data Pelanggan">
-                                <span class="menu-icon"><i class="fa-solid fa-users"></i></span>
-                                <span class="menu-text">
-                                    <strong>Pelanggan</strong>
-                                    <small>Mitra &amp; Debitur Dagang</small>
-                                </span>
-                            </a>
-                        </li>
-                        <li>
-                            <a th:href="@{/penjualan/produk}" class="menu-link"
-                               th:classappend="${aktif == 'produk'} ? 'active'" title="Produk &amp; Persediaan">
-                                <span class="menu-icon"><i class="fa-solid fa-boxes-stacked"></i></span>
-                                <span class="menu-text">
-                                    <strong>Produk &amp; Stok</strong>
-                                    <small>Persediaan &amp; HPP</small>
-                                </span>
-                            </a>
-                        </li>
-                    </ul>
-                </nav>
-            </div>
-
-            <div class="sidebar-group">
-                <p class="sidebar-label"><span>PELAPORAN &amp; PERIODE</span></p>
-                <nav aria-label="Pelaporan Keuangan">
-                    <ul class="menu-list">
-                        <li>
-                            <a th:href="@{/laporan/show}" class="menu-link"
-                               th:classappend="${aktif == 'laporan'} ? 'active'" title="Laporan Keuangan">
-                                <span class="menu-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span>
-                                <span class="menu-text">
-                                    <strong>Laporan Keuangan</strong>
-                                    <small>Laba Rugi, Neraca, Modal</small>
-                                </span>
-                            </a>
-                        </li>
-                        <li>
-                            <a th:href="@{/periode}" class="menu-link"
-                               th:classappend="${aktif == 'periode'} ? 'active'" title="Tutup Buku Periode">
-                                <span class="menu-icon"><i class="fa-solid fa-lock"></i></span>
-                                <span class="menu-text">
-                                    <strong>Tutup Buku</strong>
-                                    <small>Jurnal Penutup &amp; Kunci</small>
-                                </span>
-                            </a>
-                        </li>
-                    </ul>
-                </nav>
-            </div>
-
-        </div>
-
-        <!-- Kaki Sidebar: Status Prinsip Berpasangan -->
-        <div class="sidebar-tip">
-            <div class="sidebar-tip-icon" aria-hidden="true">
-                <i class="fa-solid fa-shield-halved"></i>
-            </div>
-            <div class="sidebar-tip-body">
-                <div class="sidebar-tip-head">
-                    <strong>Double-Entry Aktif</strong>
-                    <span class="sidebar-dot"></span>
-                </div>
-                <span>Validasi otomatis keseimbangan Debit &amp; Kredit di setiap transaksi.</span>
-            </div>
         </div>
     </aside>
 
-    <!-- ================================================================== bilah atas -->
-    <header class="topbar" th:fragment="topbar(eyebrow, judul)">
+    <ul hidden>
+        <li th:fragment="itemMenu(kunci, nama, ikon, tujuan, aktif)">
+            <a th:href="${tujuan}" class="menu-link" th:classappend="${kunci == aktif} ? 'active'"
+               th:attr="aria-current=${kunci == aktif ? 'page' : null}" th:title="${nama}">
+                <span class="menu-icon" aria-hidden="true"><i th:class="'fa-solid ' + ${ikon}"></i></span>
+                <span class="menu-text" th:text="${nama}">Menu</span>
+                <span class="menu-badge" th:if="${kunci == 'jurnal' and jumlahDraft != null and jumlahDraft > 0}"
+                      th:title="${aktif == 'dashboard' ? 'Total draf semua periode' : 'Jurnal draf'}">
+                    <span th:text="${jumlahDraft}">0</span><span class="navigasi-sr-only"> draf</span>
+                </span>
+            </a>
+        </li>
+    </ul>
+
+    <header class="topbar" th:fragment="topbar(eyebrow, judul)"
+            th:with="bagian=${eyebrow == 'SIA-Net' ? (judul == 'Dashboard' ? null : 'Pembukuan') :
+                         (#strings.contains(eyebrow, ' — Tahap ') ? #strings.substringBefore(eyebrow, ' — Tahap ') : eyebrow)}">
         <div class="topbar-left">
-            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Buka menu" aria-controls="sidebar"
-                aria-expanded="false">
-                <i class="fa-solid fa-bars"></i>
+            <button class="menu-toggle" id="menuToggle" type="button"
+                    aria-label="Buka menu" aria-controls="sidebar" aria-expanded="false">
+                <i class="fa-solid fa-bars" aria-hidden="true"></i>
             </button>
-            <div>
-                <span class="topbar-eyebrow" th:text="${eyebrow}">Sistem Informasi Akuntansi</span>
+            <div class="topbar-judul">
+                <span class="topbar-eyebrow" th:if="${bagian != null}" th:text="${bagian}">Pembukuan</span>
                 <h1 th:text="${judul}">Halaman</h1>
             </div>
         </div>
 
-        <div class="profile-area" th:if="${penggunaAktif != null}">
-            <div class="profile-card">
-                <div class="profile-avatar" aria-hidden="true"
-                    th:text="${#strings.toUpperCase(#strings.substring(penggunaAktif.username, 0, 1))}">F</div>
-                <div class="profile-info">
+        <details class="profile-area" id="menuProfil" th:if="${penggunaAktif != null}">
+            <summary class="profile-toggle" th:attr="aria-label=|Menu akun ${penggunaAktif.username}|">
+                <span class="profile-avatar" aria-hidden="true"
+                      th:text="${#strings.toUpperCase(#strings.substring(penggunaAktif.username, 0, 1))}">F</span>
+                <span class="profile-info">
                     <strong th:text="${penggunaAktif.username}">pengguna</strong>
-                    <span class="role-chip" th:classappend="${penggunaAktif.manajer} ? 'manajer'"
-                        th:text="${penggunaAktif.role.label}">Staf</span>
+                    <span th:text="${penggunaAktif.role.label}">Staf</span>
+                </span>
+                <i class="fa-solid fa-chevron-down profile-chevron" aria-hidden="true"></i>
+            </summary>
+            <div class="profile-menu">
+                <div class="profile-menu-identity">
+                    <strong th:text="${penggunaAktif.username}">pengguna</strong>
+                    <span th:text="${penggunaAktif.role.label}">Staf</span>
                 </div>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="logout-btn">
+                        <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Keluar
+                    </button>
+                </form>
             </div>
-            <form th:action="@{/logout}" method="post">
-                <button type="submit" class="logout-btn" title="Keluar dari sistem SIA-Net">
-                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                    <span class="logout-label">Keluar</span>
-                </button>
-            </form>
-        </div>
+        </details>
     </header>
 
     <!-- ================================================================ pesan kilat -->

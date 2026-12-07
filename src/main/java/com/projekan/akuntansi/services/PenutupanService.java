@@ -5,6 +5,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,9 +20,7 @@ import com.projekan.akuntansi.models.JenisSaldo;
 import com.projekan.akuntansi.models.Jurnal;
 import com.projekan.akuntansi.models.JurnalUmum;
 import com.projekan.akuntansi.models.SaldoNormal;
-import com.projekan.akuntansi.models.StatusJurnal;
 import com.projekan.akuntansi.models.TahapNeracaSaldo;
-import com.projekan.akuntansi.models.TipeAkun;
 import com.projekan.akuntansi.models.TipeJurnal;
 import com.projekan.akuntansi.models.User;
 import com.projekan.akuntansi.repository.JurnalRepository;
@@ -69,32 +69,42 @@ public class PenutupanService {
     @Transactional(readOnly = true)
     public PratinjauPenutupan pratinjau(User user, int tahun, int bulan) {
         boolean tertutup = periodeService.tertutup(user, tahun, bulan);
-        long draft = hitungDraft(user, tahun, bulan);
+        long draft = jurnalService.jumlahDraft(user, tahun, bulan);
         NeracaSaldo neraca = neracaSaldoService.neracaSaldo(user, tahun, bulan,
                 TahapNeracaSaldo.SETELAH_PENYESUAIAN);
         LabaRugi labaRugi = laporanService.labaRugi(user, tahun, bulan);
-        BigDecimal prive = saldoPrive(user, tahun, bulan);
+        SaldoAkun saldoPrive = saldoPrive(user, tahun, bulan);
+        BigDecimal prive = saldoPrive == null ? Uang.NOL : saldoPrive.getSaldo();
+        Account ikhtisar = accountService.cariAkunBaku(user, BaganAkunStandar.IKHTISAR_LABA_RUGI).orElse(null);
+        Account modal = accountService.cariAkunBaku(user, BaganAkunStandar.MODAL).orElse(null);
 
         List<String> penghalang = new ArrayList<>();
         if (tertutup) {
             penghalang.add("Periode ini sudah ditutup.");
         }
         if (draft > 0) {
-            penghalang.add("Masih ada " + draft + " jurnal berstatus draft. "
-                    + "Posting atau hapus dulu sebelum menutup periode.");
+            penghalang.add("Masih ada " + draft + " draf jurnal. Posting atau hapus draf sebelum menutup periode.");
         }
         if (!neraca.isSeimbang()) {
             penghalang.add("Neraca saldo setelah penyesuaian belum seimbang, selisih "
-                    + Uang.rupiah(Uang.mutlak(neraca.getSelisih())) + ".");
+                    + Uang.rupiahRinci(Uang.mutlak(neraca.getSelisih())) + ".");
         }
-        if (accountService.cariAkunBaku(user, BaganAkunStandar.IKHTISAR_LABA_RUGI).isEmpty()) {
+        if (ikhtisar == null) {
             penghalang.add("Akun 313 Ikhtisar Laba Rugi belum ada di bagan akun Anda.");
         }
-        if (accountService.cariAkunBaku(user, BaganAkunStandar.MODAL).isEmpty()) {
+        if (modal == null) {
             penghalang.add("Akun 311 Modal belum ada di bagan akun Anda.");
         }
 
-        return new PratinjauPenutupan(tahun, bulan, tertutup, draft, neraca, labaRugi, prive, penghalang);
+        List<Jurnal> jurnalPenutup = List.of();
+        if (tertutup) {
+            jurnalPenutup = jurnalService.jurnalPeriode(user, tahun, bulan, List.of(TipeJurnal.PENUTUP));
+        } else if (ikhtisar != null && modal != null) {
+            jurnalPenutup = susunJurnalPenutup(labaRugi, saldoPrive, ikhtisar, modal);
+        }
+
+        return new PratinjauPenutupan(tahun, bulan, tertutup, draft, neraca, labaRugi, prive, penghalang,
+                jurnalPenutup);
     }
 
     // ---------------------------------------------------------------- penutupan
@@ -108,45 +118,18 @@ public class PenutupanService {
      */
     @Transactional
     public List<Jurnal> tutup(User user, int tahun, int bulan) {
+        LocalDate tanggal = PeriodeService.akhirBulan(tahun, bulan);
+        periodeService.periodeUntuk(user, tanggal);
         PratinjauPenutupan pratinjau = pratinjau(user, tahun, bulan);
         if (pratinjau.isAdaPenghalang()) {
             throw new AkuntansiException("Periode belum bisa ditutup. "
                     + String.join(" ", pratinjau.getPenghalang()));
         }
 
-        LocalDate tanggal = PeriodeService.akhirBulan(tahun, bulan);
-        Account ikhtisar = accountService.akunBaku(user, BaganAkunStandar.IKHTISAR_LABA_RUGI);
-        Account modal = accountService.akunBaku(user, BaganAkunStandar.MODAL);
-
-        Map<Long, SaldoAkun> mutasi = saldoService.saldoRentang(user,
-                PeriodeService.awalBulan(tahun, bulan), tanggal,
-                TahapNeracaSaldo.SETELAH_PENYESUAIAN.getTipeJurnal());
-
         List<Jurnal> dibuat = new ArrayList<>();
-
-        Jurnal tutupPendapatan = buatJurnalPenutup(user, tanggal,
-                "Menutup akun pendapatan ke Ikhtisar Laba Rugi",
-                bertipe(mutasi, TipeAkun.PENDAPATAN), ikhtisar);
-        if (tutupPendapatan != null) {
-            dibuat.add(tutupPendapatan);
-        }
-
-        Jurnal tutupBeban = buatJurnalPenutup(user, tanggal,
-                "Menutup akun beban ke Ikhtisar Laba Rugi",
-                bertipe(mutasi, TipeAkun.BEBAN), ikhtisar);
-        if (tutupBeban != null) {
-            dibuat.add(tutupBeban);
-        }
-
-        Jurnal tutupIkhtisar = buatJurnalIkhtisarKeModal(user, tanggal, ikhtisar, modal,
-                pratinjau.getLabaRugi().getLabaBersih());
-        if (tutupIkhtisar != null) {
-            dibuat.add(tutupIkhtisar);
-        }
-
-        Jurnal tutupPrive = buatJurnalPrive(user, tanggal, mutasi, modal);
-        if (tutupPrive != null) {
-            dibuat.add(tutupPrive);
+        for (Jurnal jurnal : pratinjau.getJurnalPenutup()) {
+            dibuat.add(jurnalService.simpanJurnalSistem(user, tanggal, jurnal.getKeterangan(),
+                    TipeJurnal.PENUTUP, jurnal.getBaris(), true));
         }
 
         periodeService.tandaiTertutup(user, tahun, bulan);
@@ -160,6 +143,10 @@ public class PenutupanService {
      */
     @Transactional
     public int bukaKembali(User user, int tahun, int bulan) {
+        if (!periodeService.periodeUntuk(user, PeriodeService.awalBulan(tahun, bulan)).isTertutup()) {
+            throw new AkuntansiException("Periode ini sudah terbuka.");
+        }
+
         List<Jurnal> jurnalPenutup = jurnalRepository
                 .findByUserAndTanggalBetweenAndTipeOrderByTanggalAscIdAsc(user,
                         PeriodeService.awalBulan(tahun, bulan),
@@ -173,6 +160,16 @@ public class PenutupanService {
 
     // ----------------------------------------------------------------- bantuan
 
+    private List<Jurnal> susunJurnalPenutup(LabaRugi labaRugi, SaldoAkun prive, Account ikhtisar, Account modal) {
+        return Stream.of(
+                jurnalPenampung("Menutup akun pendapatan ke Ikhtisar Laba Rugi", labaRugi.getPendapatan(), ikhtisar),
+                jurnalPenampung("Menutup akun beban ke Ikhtisar Laba Rugi", labaRugi.getBeban(), ikhtisar),
+                jurnalIkhtisarKeModal(ikhtisar, modal, labaRugi.getLabaBersih()),
+                prive == null ? null : jurnalPenampung("Menutup Prive ke Modal", List.of(prive), modal))
+                .filter(Objects::nonNull)
+                .toList();
+    }
+
     /**
      * Menyusun jurnal yang menolkan sekumpulan akun, dengan selisihnya
      * dilemparkan ke akun penampung.
@@ -183,8 +180,7 @@ public class PenutupanService {
      * akun kontra dengan sendirinya: Retur Penjualan yang bersaldo debit ikut
      * ditutup dengan arah yang benar tanpa aturan tambahan.
      */
-    private Jurnal buatJurnalPenutup(User user, LocalDate tanggal, String keterangan,
-            List<SaldoAkun> daftar, Account penampung) {
+    private Jurnal jurnalPenampung(String keterangan, List<SaldoAkun> daftar, Account penampung) {
         List<JurnalUmum> baris = new ArrayList<>();
 
         for (SaldoAkun saldo : daftar) {
@@ -199,11 +195,10 @@ public class PenutupanService {
         }
 
         tambahBarisPenyeimbang(baris, penampung);
-        return jurnalService.simpanJurnalSistem(user, tanggal, keterangan, TipeJurnal.PENUTUP, baris, true);
+        return jurnalRencana(keterangan, baris);
     }
 
-    private Jurnal buatJurnalIkhtisarKeModal(User user, LocalDate tanggal, Account ikhtisar,
-            Account modal, BigDecimal labaBersih) {
+    private Jurnal jurnalIkhtisarKeModal(Account ikhtisar, Account modal, BigDecimal labaBersih) {
         if (labaBersih.signum() == 0) {
             return null;
         }
@@ -221,25 +216,14 @@ public class PenutupanService {
         String keterangan = labaBersih.signum() > 0
                 ? "Memindahkan laba bersih ke Modal"
                 : "Memindahkan rugi bersih ke Modal";
-        return jurnalService.simpanJurnalSistem(user, tanggal, keterangan, TipeJurnal.PENUTUP, baris, true);
+        return jurnalRencana(keterangan, baris);
     }
 
-    private Jurnal buatJurnalPrive(User user, LocalDate tanggal, Map<Long, SaldoAkun> mutasi, Account modal) {
-        return accountService.cariAkunBaku(user, BaganAkunStandar.PRIVE)
-                .map(Account::getId)
-                .map(mutasi::get)
-                .filter(saldo -> !saldo.isNol())
-                .map(saldo -> {
-                    JenisSaldo lawan = saldo.getSisi() == SaldoNormal.DEBIT
-                            ? JenisSaldo.KREDIT
-                            : JenisSaldo.DEBIT;
-                    List<JurnalUmum> baris = new ArrayList<>();
-                    baris.add(baris(saldo.getAccount(), lawan, saldo.getSaldo()));
-                    tambahBarisPenyeimbang(baris, modal);
-                    return jurnalService.simpanJurnalSistem(user, tanggal,
-                            "Menutup Prive ke Modal", TipeJurnal.PENUTUP, baris, true);
-                })
-                .orElse(null);
+    private Jurnal jurnalRencana(String keterangan, List<JurnalUmum> baris) {
+        Jurnal jurnal = new Jurnal();
+        jurnal.setKeterangan(keterangan);
+        baris.forEach(jurnal::tambahBaris);
+        return jurnal;
     }
 
     private void tambahBarisPenyeimbang(List<JurnalUmum> baris, Account penampung) {
@@ -262,14 +246,7 @@ public class PenutupanService {
         return b;
     }
 
-    private List<SaldoAkun> bertipe(Map<Long, SaldoAkun> saldo, TipeAkun tipe) {
-        return saldo.values().stream()
-                .filter(s -> s.getAccount().getTipeAkun() == tipe)
-                .filter(s -> !s.isNol())
-                .toList();
-    }
-
-    private BigDecimal saldoPrive(User user, int tahun, int bulan) {
+    private SaldoAkun saldoPrive(User user, int tahun, int bulan) {
         Map<Long, SaldoAkun> mutasi = saldoService.saldoRentang(user,
                 PeriodeService.awalBulan(tahun, bulan),
                 PeriodeService.akhirBulan(tahun, bulan),
@@ -277,13 +254,6 @@ public class PenutupanService {
         return accountService.cariAkunBaku(user, BaganAkunStandar.PRIVE)
                 .map(Account::getId)
                 .map(mutasi::get)
-                .map(SaldoAkun::getSaldo)
-                .orElse(Uang.NOL);
-    }
-
-    private long hitungDraft(User user, int tahun, int bulan) {
-        return jurnalService.jurnalPeriode(user, tahun, bulan).stream()
-                .filter(j -> j.getStatus() == StatusJurnal.DRAFT)
-                .count();
+                .orElse(null);
     }
 }

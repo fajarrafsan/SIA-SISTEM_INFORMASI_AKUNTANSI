@@ -69,6 +69,16 @@ public final class Uang {
         return format.format(normal(nilai));
     }
 
+    /** Menampilkan pecahan rupiah jika nilainya mengandung sen. */
+    public static String rupiahRinci(BigDecimal nilai) {
+        BigDecimal nominal = normal(nilai);
+        int desimal = nominal.stripTrailingZeros().scale() > 0 ? 2 : 0;
+        NumberFormat format = NumberFormat.getCurrencyInstance(INDONESIA);
+        format.setMinimumFractionDigits(desimal);
+        format.setMaximumFractionDigits(desimal);
+        return format.format(nominal);
+    }
+
     /** Contoh keluaran: {@code 1.250.000} tanpa simbol mata uang. */
     public static String angka(BigDecimal nilai) {
         NumberFormat format = NumberFormat.getNumberInstance(INDONESIA);

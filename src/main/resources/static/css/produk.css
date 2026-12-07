@@ -1,0 +1,234 @@
+.produk-ringkasan {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(8px, 1.5vw, 18px);
+    margin: 0;
+}
+
+.produk-metrik {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    padding: clamp(12px, 1.7vw, 22px);
+    color: var(--workspace-ink);
+}
+
+.produk-metrik dt {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--workspace-muted);
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 1.3;
+}
+
+.produk-metrik dd {
+    margin: 8px 0 0;
+    font: 650 clamp(22px, 2.6vw, 34px)/1.05 'Lexend', system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.produk-metrik dt > i {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    color: var(--workspace-accent-dark);
+    background: var(--workspace-accent-soft);
+}
+
+.produk-metrik-utama {
+    border-color: var(--workspace-feature-border);
+    background: var(--workspace-feature-bg);
+    color: white;
+}
+
+.produk-metrik-utama dt { color: #efeaff; }
+.produk-metrik-utama dt > i { color: #f1eaff; background: rgba(238, 235, 253, .15); }
+.produk-metrik-tersedia dt > i { color: var(--workspace-good); background: var(--workspace-good-soft); }
+.produk-metrik-habis dt > i { color: var(--workspace-alert); background: var(--workspace-alert-soft); }
+
+.produk-daftar { container-type: inline-size; overflow: hidden; }
+.produk-daftar [hidden] { display: none; }
+
+.produk-daftar-kepala {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    padding: clamp(14px, 2.2vw, 22px);
+}
+
+.produk-daftar-kepala h3 { color: var(--workspace-ink); font-size: 17px; font-weight: 650; }
+.produk-daftar-kepala p { margin: 3px 0 0; color: var(--workspace-muted); font-size: 14px; }
+
+.produk-saring {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    width: min(100%, 460px);
+}
+
+.produk-filter-stok {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 1px solid var(--workspace-control);
+    border-radius: 8px;
+    background: var(--workspace-paper);
+    color: var(--workspace-ink);
+    font-size: 14px;
+}
+
+.produk-tabel {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    color: var(--workspace-text);
+    font-size: 15px;
+}
+
+.produk-tabel :is(th, td) {
+    padding: 13px clamp(11px, 1.5vw, 20px);
+    border-top: 1px solid var(--workspace-line);
+    text-align: start;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.produk-tabel thead {
+    background: var(--workspace-soft);
+    color: var(--workspace-muted);
+    font-size: 13px;
+}
+
+.produk-tabel thead th:first-child { width: 31%; }
+.produk-tabel thead th:nth-child(2) { width: 17%; }
+.produk-tabel .produk-nominal { text-align: end; font-variant-numeric: tabular-nums; }
+.produk-entri:hover { background: var(--workspace-soft); }
+
+.produk-identitas strong {
+    display: block;
+    color: var(--workspace-ink);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.produk-identitas code {
+    display: inline-block;
+    max-width: 100%;
+    margin-top: 4px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: var(--workspace-accent-soft);
+    color: var(--workspace-accent-dark);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.produk-status {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 2px 5px;
+    max-width: 100%;
+    padding: 4px 8px;
+    border-radius: 7px;
+    font-size: 13px;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+}
+
+.produk-status-tersedia { background: var(--workspace-good-soft); color: var(--workspace-good); }
+.produk-status-habis { background: var(--workspace-alert-soft); color: var(--workspace-alert); }
+.produk-margin-positif { color: var(--workspace-good); }
+.produk-margin-negatif { color: var(--workspace-alert); }
+.produk-label-ponsel { display: none; }
+
+.produk-kosong {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 34px 16px;
+    border-top: 1px solid var(--workspace-line);
+    text-align: center;
+}
+
+.produk-kosong h4 { color: var(--workspace-ink); font-size: 17px; }
+.produk-kosong p { margin: 0; color: var(--workspace-muted); }
+.produk-kosong .workspace-button, .produk-kosong .master-ikon { margin-block: 4px; }
+
+.produk-form-pasang { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.produk-form-harga {
+    min-width: 0;
+    margin: 0;
+    padding: 9px 12px 12px;
+    border: 1px solid var(--workspace-line);
+    border-radius: 10px;
+    background: var(--workspace-soft);
+}
+
+.produk-form-harga legend { padding-inline: 5px; color: var(--workspace-text); font-weight: 700; }
+.produk-input-uang { position: relative; }
+.produk-input-uang > span {
+    position: absolute;
+    inset-inline-start: 10px;
+    top: 50%;
+    color: var(--workspace-muted);
+    font-size: 14px;
+    font-weight: 650;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+.produk-input-uang > input { padding-inline-start: 33px; }
+
+@container (max-width: 750px) {
+    .produk-saring { width: 100%; }
+
+    .produk-tabel thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
+        overflow: hidden;
+        white-space: nowrap;
+    }
+
+    .produk-tabel, .produk-tabel tbody { display: block; }
+
+    .produk-entri {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: start;
+        gap: 12px 8px;
+        padding: 13px 14px;
+        border-top: 1px solid var(--workspace-line);
+    }
+
+    .produk-tabel .produk-entri > * { display: block; padding: 0; border: 0; }
+    .produk-identitas { grid-column: span 2; }
+    .produk-tabel .produk-stok { text-align: end; }
+    .produk-tabel .produk-nominal { text-align: start; font-size: 14px; }
+    .produk-label-ponsel { display: block; margin-bottom: 3px; color: var(--workspace-muted); font-size: 13px; font-weight: 650; }
+}
+
+@container (max-width: 430px) {
+    .produk-saring { grid-template-columns: minmax(0, 1fr); }
+    .produk-filter-stok { font-size: 16px; }
+}
+
+@media (max-width: 600px) {
+    .produk-metrik dt > i { display: none; }
+}
+
+@media (max-width: 380px) {
+    .produk-form-pasang { grid-template-columns: minmax(0, 1fr); }
+}

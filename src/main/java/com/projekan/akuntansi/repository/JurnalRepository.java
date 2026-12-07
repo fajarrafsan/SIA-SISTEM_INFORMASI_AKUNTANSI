@@ -5,11 +5,13 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.projekan.akuntansi.dto.JurnalRingkas;
 import com.projekan.akuntansi.models.Jurnal;
 import com.projekan.akuntansi.models.StatusJurnal;
 import com.projekan.akuntansi.models.TipeJurnal;
@@ -26,7 +28,8 @@ public interface JurnalRepository extends JpaRepository<Jurnal, Long> {
      * periode memperlihatkan bulan milik pengguna lain.
      */
     @Query("""
-            SELECT YEAR(j.tanggal) AS tahun, MONTH(j.tanggal) AS bulan, COUNT(j) AS jumlah
+            SELECT YEAR(j.tanggal) AS tahun, MONTH(j.tanggal) AS bulan, COUNT(j) AS jumlah,
+                   SUM(CASE WHEN j.status = com.projekan.akuntansi.models.StatusJurnal.DRAFT THEN 1 ELSE 0 END) AS draf
             FROM Jurnal j
             WHERE j.user.id = :userId
             GROUP BY YEAR(j.tanggal), MONTH(j.tanggal)
@@ -49,6 +52,17 @@ public interface JurnalRepository extends JpaRepository<Jurnal, Long> {
             @Param("tipeJurnal") Collection<TipeJurnal> tipeJurnal);
 
     @Query("""
+            SELECT new com.projekan.akuntansi.dto.JurnalRingkas(j.id, j.tanggal, j.noBukti, j.keterangan,
+                j.tipe, j.status, (SELECT SUM(b.nominal) FROM JurnalUmum b
+                    WHERE b.jurnal = j AND b.jenisSaldo = com.projekan.akuntansi.models.JenisSaldo.DEBIT))
+            FROM Jurnal j
+            WHERE j.user = :user AND j.tanggal BETWEEN :dari AND :sampai
+            ORDER BY j.tanggal DESC, j.id DESC
+            """)
+    List<JurnalRingkas> ringkasanJurnalTerbaru(@Param("user") User user,
+            @Param("dari") LocalDate dari, @Param("sampai") LocalDate sampai, Pageable halaman);
+
+    @Query("""
             SELECT j FROM Jurnal j
             LEFT JOIN FETCH j.baris b
             LEFT JOIN FETCH b.account
@@ -66,6 +80,8 @@ public interface JurnalRepository extends JpaRepository<Jurnal, Long> {
     long countByUserAndTanggalBetween(User user, LocalDate dari, LocalDate sampai);
 
     long countByUserAndStatus(User user, StatusJurnal status);
+
+    long countByUserAndStatusAndTanggalBetween(User user, StatusJurnal status, LocalDate dari, LocalDate sampai);
 
     boolean existsByUserAndTanggalBetweenAndTipe(User user, LocalDate dari, LocalDate sampai, TipeJurnal tipe);
 

@@ -1,288 +1,119 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
-
 <head th:replace="~{fragments/layout :: kepala('Laporan Posisi Keuangan (Neraca)')}"></head>
-
-<body class="halaman-laporan tema-gelap">
-    <!-- Gerbang animasi: pasang sebelum konten agar elemen bergerak tidak
-         berkedip saat halaman masih dimuat. -->
-    <style>.js-motion [data-gerak] { opacity: 0; }</style>
-    <script>document.documentElement.classList.add('js-motion');</script>
-    <link rel="stylesheet" th:href="@{/css/tema-gelap.css}">
+<body class="halaman-laporan tema-gelap workspace-theme">
+    <th:block th:replace="~{fragments/laporan :: gaya}"></th:block>
     <div class="app-shell">
         <aside th:replace="~{fragments/layout :: sidebar('laporan')}"></aside>
 
         <div class="page-shell">
-            <header th:replace="~{fragments/layout :: topbar('Siklus Akuntansi — Tahap 7', 'Laporan Posisi Keuangan (Neraca)')}"></header>
+            <header th:replace="~{fragments/layout :: topbar('Siklus Akuntansi', 'Neraca')}"></header>
 
-            <main class="main-content">
-                <nav class="breadcrumb no-print" aria-label="Breadcrumb">
-                    <a th:href="@{/dashboard}"><i class="fa-solid fa-house" style="font-size: 11px;"></i> Dashboard</a>
-                    <i class="fa-solid fa-chevron-right"></i>
-                    <a th:href="@{/laporan/show}">Laporan Keuangan</a>
-                    <i class="fa-solid fa-chevron-right"></i>
-                    <strong style="color: var(--slate-700);" th:text="'Neraca — ' + ${labelPeriode}">Neraca</strong>
-                </nav>
-
+            <main class="main-content workspace-content laporan-detail"
+                  th:with="aset=${neraca.totalAset}, kewajiban=${neraca.totalKewajiban}, ekuitas=${neraca.totalEkuitas},
+                           tampilLaba=${neraca.labaBerjalan.signum() != 0},
+                           adaSaldo=${!#lists.isEmpty(neraca.aset) or !#lists.isEmpty(neraca.kewajiban) or !#lists.isEmpty(neraca.ekuitas) or tampilLaba},
+                           tanggalPosisi=|Per ${tanggalAkhir}|">
                 <div th:replace="~{fragments/layout :: flash}"></div>
+                <th:block th:replace="~{fragments/laporan :: kepalaDetail('neraca', 'Laporan posisi keuangan', ${tanggalPosisi})}"></th:block>
+                <aside th:replace="~{fragments/laporan :: draf}"></aside>
 
-                <!-- ========================================= BANNER KEPALA LAPORAN NERACA -->
-                <section class="page-heading jurnal-hero no-print" data-gerak>
-                    <div class="jurnal-hero-copy">
-                        <div class="jurnal-hero-badges">
-                            <span class="page-badge">
-                                <i class="fa-solid fa-landmark"></i> TAHAP 07 &bull; LAPORAN 03 DARI 03
-                            </span>
-                            <span class="jurnal-stat-pill">
-                                <i class="fa-regular fa-calendar-check"></i>
-                                <span th:text="'Per Akhir ' + ${labelPeriode}">Per Akhir Agustus 2026</span>
-                            </span>
-                            <span class="jurnal-draft-pill"
-                                  th:classappend="${neraca.seimbang} ? 'ok' : 'warn'">
-                                <i class="fa-solid"
-                                   th:classappend="${neraca.seimbang} ? 'fa-scale-balanced' : 'fa-triangle-exclamation'"></i>
-                                <span th:text="${neraca.seimbang}
-                                    ? 'Persamaan Terpenuhi (Aset = Kewajiban + Ekuitas)'
-                                    : 'Perhatian: Persamaan Neraca Belum Seimbang'">Status</span>
-                            </span>
-                        </div>
-                        <h2 th:text="'Laporan Posisi Keuangan (Neraca) — ' + ${labelPeriode}">Neraca</h2>
-                        <p>
-                            Menyajikan posisi kumulatif <strong>Aset</strong>, <strong>Kewajiban</strong>, dan
-                            <strong>Ekuitas</strong> per akhir periode pembukuan sesuai persamaan dasar akuntansi.
-                        </p>
+                <dl class="laporan-metrik no-print" aria-label="Ringkasan neraca" th:if="${adaSaldo}">
+                    <div class="workspace-panel laporan-metrik-sorot">
+                        <dt>Total aset</dt>
+                        <dd><span th:replace="~{fragments/laporan :: nominal(${aset})}"></span></dd>
                     </div>
-                    <div class="btn-row">
-                        <button type="button" class="btn btn-secondary" onclick="window.print()">
-                            <i class="fa-solid fa-print"></i> Cetak Neraca
-                        </button>
-                        <a th:href="@{'/laporan/perubahan-modal/' + ${tahun} + '/' + ${bulan}}" class="btn btn-secondary">
-                            <i class="fa-solid fa-arrow-left"></i> Perubahan Modal
+                    <div class="workspace-panel">
+                        <dt>Total kewajiban</dt>
+                        <dd><span th:replace="~{fragments/laporan :: nominal(${kewajiban})}"></span></dd>
+                    </div>
+                    <div class="workspace-panel">
+                        <dt>Total ekuitas</dt>
+                        <dd><span th:replace="~{fragments/laporan :: nominal(${ekuitas})}"></span></dd>
+                    </div>
+                </dl>
+
+                <section class="workspace-panel laporan-lembar" aria-labelledby="judul-rincian-neraca">
+                    <header th:replace="~{fragments/laporan :: kopCetak('Laporan posisi keuangan (neraca)', ${tanggalPosisi})}"></header>
+                    <header class="laporan-lembar-kepala">
+                        <h3 id="judul-rincian-neraca">Aset, kewajiban, dan ekuitas</h3>
+                        <span class="laporan-keseimbangan" th:if="${adaSaldo}"
+                              th:classappend="${neraca.seimbang ? 'laporan-seimbang' : 'laporan-selisih'}">
+                            <i th:class="${neraca.seimbang ? 'fa-solid fa-circle-check' : 'fa-solid fa-triangle-exclamation'}" aria-hidden="true"></i>
+                            <span th:text="${neraca.seimbang ? 'Neraca seimbang' : 'Neraca belum seimbang'}">Neraca seimbang</span>
+                        </span>
+                    </header>
+
+                    <div class="laporan-peringatan" th:unless="${neraca.seimbang}" role="alert">
+                        <strong>Selisih <span th:replace="~{fragments/laporan :: nominal(${neraca.selisih.abs()})}"></span></strong>
+                        <span>antara total aset dan jumlah kewajiban serta ekuitas.</span>
+                    </div>
+
+                    <div class="laporan-kosong" th:unless="${adaSaldo}">
+                        <span class="laporan-ikon" aria-hidden="true"><i class="fa-solid fa-landmark"></i></span>
+                        <p>Tidak ada saldo posisi keuangan hingga akhir periode ini.</p>
+                        <a class="workspace-button no-print"
+                           th:href="@{/jurnal-umum/{tahun}/{bulan}(tahun=${tahun},bulan=${bulan})}">
+                            Lihat jurnal periode
                         </a>
-                        <a th:href="@{'/periode/' + ${tahun} + '/' + ${bulan}}" class="btn btn-primary"
-                           th:unless="${periodeTertutup}">
-                            Lanjut: Tutup Buku <i class="fa-solid fa-arrow-right"></i>
-                        </a>
-                    </div>
-                </section>
-
-                <!-- ========================================= PITA PERSAMAAN AKUNTANSI (ASET = KEWAJIBAN + EKUITAS) -->
-                <section class="neraca-equation-strip no-print" data-gerak>
-                    <div class="neraca-eq-card eq-aset">
-                        <div class="neraca-eq-top">
-                            <span>I. TOTAL ASET (AKTIVA)</span>
-                            <i class="fa-solid fa-vault"></i>
-                        </div>
-                        <strong th:text="'Rp' + ${#numbers.formatDecimal(neraca.totalAset, 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
-                        <small th:text="${#lists.size(neraca.aset)} + ' akun aset aktif'">0 akun</small>
                     </div>
 
-                    <div class="neraca-eq-operator">=</div>
-
-                    <div class="neraca-eq-card eq-kewajiban">
-                        <div class="neraca-eq-top">
-                            <span>II. TOTAL KEWAJIBAN</span>
-                            <i class="fa-solid fa-file-invoice-dollar"></i>
-                        </div>
-                        <strong th:text="'Rp' + ${#numbers.formatDecimal(neraca.totalKewajiban, 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
-                        <small th:text="${#lists.size(neraca.kewajiban)} + ' akun kewajiban'">0 akun</small>
-                    </div>
-
-                    <div class="neraca-eq-operator">+</div>
-
-                    <div class="neraca-eq-card eq-ekuitas">
-                        <div class="neraca-eq-top">
-                            <span>III. TOTAL EKUITAS BERSIH</span>
-                            <i class="fa-solid fa-sack-dollar"></i>
-                        </div>
-                        <strong th:text="'Rp' + ${#numbers.formatDecimal(neraca.totalEkuitas, 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
-                        <small th:text="${neraca.tampilkanLabaBerjalan}
-                            ? 'Termasuk laba periode berjalan'
-                            : 'Modal akhir periode'">Modal akhir</small>
-                    </div>
-                </section>
-
-                <!-- ========================================= PERINGATAN / CATATAN LABA BERJALAN -->
-                <div class="flash galat" data-gerak th:unless="${neraca.seimbang}">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                    <div>
-                        <strong>Neraca Belum Seimbang</strong>
-                        Terdapat selisih sebesar
-                        <strong th:text="'Rp' + ${#numbers.formatDecimal(neraca.selisih.abs(), 1, 'POINT', 0, 'COMMA')}">Rp0</strong>
-                        antara Total Aset dengan Total Kewajiban ditambah Ekuitas.
-                    </div>
-                </div>
-
-                <div class="flash info no-print" data-gerak th:if="${neraca.tampilkanLabaBerjalan}">
-                    <i class="fa-solid fa-circle-info"></i>
-                    <div>
-                        <strong>Laba Periode Berjalan Belum Ditutup ke Akun Modal</strong>
-                        Selama periode <strong th:text="${labelPeriode}">ini</strong> belum ditutup, laba bersih disajikan
-                        sebagai baris komponen ekuitas tersendiri agar persamaan Neraca tetap seimbang.
-                    </div>
-                </div>
-
-                <!-- ========================================= LEMBAR DOKUMEN NERACA -->
-                <section class="card ns-report-card" data-gerak>
-                    <div class="ns-kop-header">
-                        <div class="ns-kop-brand">
-                            <span class="ns-kop-badge"><i class="fa-solid fa-building-columns"></i> SIA-NET FINANCIAL STATEMENT</span>
-                            <h3>Laporan Posisi Keuangan (Neraca)</h3>
-                            <p th:text="'Per Akhir ' + ${labelPeriode} + ' (Dalam Rupiah Penuh)'">Per Agustus 2026</p>
-                        </div>
-                        <div class="ns-kop-stamp">
-                            <span class="ns-stamp-pill" th:classappend="${neraca.seimbang} ? 'ok' : 'err'">
-                                <i class="fa-solid" th:classappend="${neraca.seimbang} ? 'fa-check-double' : 'fa-xmark'"></i>
-                                <span th:text="${neraca.seimbang} ? 'ASET = PASIVA' : 'BELUM SEIMBANG'">ASET = PASIVA</span>
-                            </span>
-                            <small th:text="${periodeTertutup} ? 'Status: Periode Tertutup' : 'Status: Periode Berjalan'">Status</small>
-                        </div>
-                    </div>
-
-                    <div class="table-wrap">
-                        <table class="data ns-table">
-                            <thead>
-                            <tr>
-                                <th scope="col" style="width: 120px;">Kode Akun</th>
-                                <th scope="col">Komponen Posisi Keuangan</th>
-                                <th scope="col" class="num" style="width: 220px;">Nilai Kontribusi (Rp)</th>
+                    <table class="laporan-tabel" aria-labelledby="judul-rincian-neraca" th:if="${adaSaldo}">
+                        <thead>
+                            <tr><th scope="col">Akun</th><th scope="col" class="laporan-nominal">Jumlah</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr class="laporan-grup"><th colspan="2" scope="rowgroup">Aset</th></tr>
+                            <tr th:if="${#lists.isEmpty(neraca.aset)}">
+                                <td class="laporan-tanpa-baris" colspan="2">Tidak ada saldo aset.</td>
                             </tr>
-                            </thead>
-                            <tbody>
-                                <!-- ========================================= I. ASET -->
-                                <tr class="group ns-section-row">
-                                    <td colspan="3">
-                                        <i class="fa-solid fa-vault" style="color: #059669; margin-right: 6px;"></i>
-                                        I. ASET (AKTIVA)
-                                    </td>
-                                </tr>
-                                <tr th:each="a : ${neraca.aset}">
-                                    <td class="kode">
-                                        <a th:href="@{'/buku-besar/' + ${tahun} + '/' + ${bulan}(akun=${a.account.id})}"
-                                           class="bb-voucher-link" title="Buka Buku Besar akun ini">
-                                            <span th:text="${a.account.noReff}">111</span>
-                                        </a>
-                                    </td>
-                                    <td>
-                                        <div class="ns-acc-cell">
-                                            <strong th:text="${a.account.namaReff}">Kas</strong>
-                                            <span class="badge bahaya" th:if="${a.account.kontra}" style="font-size: 10.5px;">
-                                                Akun Kontra (Pengurang)
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td class="num">
-                                        <span th:classappend="${a.kontribusi.signum() < 0} ? 'negatif' : 'jurnal-num-debit'"
-                                              th:text="${a.kontribusi.signum() < 0}
-                                                ? '(' + ${#numbers.formatDecimal(a.kontribusi.abs(), 1, 'POINT', 0, 'COMMA')} + ')'
-                                                : ${#numbers.formatDecimal(a.kontribusi, 1, 'POINT', 0, 'COMMA')}">0</span>
-                                    </td>
-                                </tr>
-                                <tr class="total ns-grand-total">
-                                    <td colspan="2">JUMLAH ASET (AKTIVA)</td>
-                                    <td class="num jurnal-num-debit"
-                                        th:text="'Rp' + ${#numbers.formatDecimal(neraca.totalAset, 1, 'POINT', 0, 'COMMA')}">Rp0</td>
-                                </tr>
-
-                                <!-- ========================================= II. KEWAJIBAN -->
-                                <tr class="group ns-section-row">
-                                    <td colspan="3">
-                                        <i class="fa-solid fa-file-invoice-dollar" style="color: #d97706; margin-right: 6px;"></i>
-                                        II. KEWAJIBAN (LIABILITAS)
-                                    </td>
-                                </tr>
-                                <tr th:if="${#lists.isEmpty(neraca.kewajiban)}">
-                                    <td class="kode muted">&mdash;</td>
-                                    <td class="muted">Tidak ada saldo kewajiban pada akhir periode ini</td>
-                                    <td class="num muted">0</td>
-                                </tr>
-                                <tr th:each="k : ${neraca.kewajiban}">
-                                    <td class="kode">
-                                        <a th:href="@{'/buku-besar/' + ${tahun} + '/' + ${bulan}(akun=${k.account.id})}"
-                                           class="bb-voucher-link" title="Buka Buku Besar akun ini">
-                                            <span th:text="${k.account.noReff}">211</span>
-                                        </a>
-                                    </td>
-                                    <td>
-                                        <strong th:text="${k.account.namaReff}">Utang Usaha</strong>
-                                    </td>
-                                    <td class="num jurnal-num-kredit"
-                                        th:text="${#numbers.formatDecimal(k.kontribusi, 1, 'POINT', 0, 'COMMA')}">0</td>
-                                </tr>
-                                <tr class="subtotal">
-                                    <td colspan="2">Total Kewajiban</td>
-                                    <td class="num"
-                                        th:text="'Rp' + ${#numbers.formatDecimal(neraca.totalKewajiban, 1, 'POINT', 0, 'COMMA')}">Rp0</td>
-                                </tr>
-
-                                <!-- ========================================= III. EKUITAS -->
-                                <tr class="group ns-section-row">
-                                    <td colspan="3">
-                                        <i class="fa-solid fa-sack-dollar" style="color: #2563eb; margin-right: 6px;"></i>
-                                        III. EKUITAS (MODAL)
-                                    </td>
-                                </tr>
-                                <tr th:each="e : ${neraca.ekuitas}">
-                                    <td class="kode">
-                                        <a th:href="@{'/buku-besar/' + ${tahun} + '/' + ${bulan}(akun=${e.account.id})}"
-                                           class="bb-voucher-link" title="Buka Buku Besar akun ini">
-                                            <span th:text="${e.account.noReff}">311</span>
-                                        </a>
-                                    </td>
-                                    <td>
-                                        <div class="ns-acc-cell">
-                                            <strong th:text="${e.account.namaReff}">Modal</strong>
-                                            <span class="badge bahaya" th:if="${e.account.kontra}" style="font-size: 10.5px;">
-                                                Pengurang Ekuitas
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td class="num">
-                                        <span th:classappend="${e.kontribusi.signum() < 0} ? 'negatif' : 'jurnal-num-kredit'"
-                                              th:text="${e.kontribusi.signum() < 0}
-                                                ? '(' + ${#numbers.formatDecimal(e.kontribusi.abs(), 1, 'POINT', 0, 'COMMA')} + ')'
-                                                : ${#numbers.formatDecimal(e.kontribusi, 1, 'POINT', 0, 'COMMA')}">0</span>
-                                    </td>
-                                </tr>
-                                <tr th:if="${neraca.tampilkanLabaBerjalan}">
-                                    <td class="kode">
-                                        <span class="coa-code-pill">L/R</span>
-                                    </td>
-                                    <td>
-                                        <div class="ns-acc-cell">
-                                            <strong>Laba (Rugi) Bersih Periode Berjalan</strong>
-                                            <span class="badge info">Belum Ditutup</span>
-                                        </div>
-                                    </td>
-                                    <td class="num">
-                                        <span th:classappend="${neraca.labaBerjalan.signum() < 0} ? 'negatif' : 'jurnal-num-debit'"
-                                              th:text="${neraca.labaBerjalan.signum() < 0}
-                                                ? '(' + ${#numbers.formatDecimal(neraca.labaBerjalan.abs(), 1, 'POINT', 0, 'COMMA')} + ')'
-                                                : ${#numbers.formatDecimal(neraca.labaBerjalan, 1, 'POINT', 0, 'COMMA')}">0</span>
-                                    </td>
-                                </tr>
-                                <tr class="subtotal">
-                                    <td colspan="2">Total Ekuitas</td>
-                                    <td class="num"
-                                        th:text="'Rp' + ${#numbers.formatDecimal(neraca.totalEkuitas, 1, 'POINT', 0, 'COMMA')}">Rp0</td>
-                                </tr>
-
-                                <!-- ========================================= TOTAL PASIVA -->
-                                <tr class="total ns-grand-total">
-                                    <td colspan="2">JUMLAH KEWAJIBAN DAN EKUITAS (PASIVA)</td>
-                                    <td class="num jurnal-num-kredit"
-                                        th:text="'Rp' + ${#numbers.formatDecimal(neraca.totalKewajibanDanEkuitas, 1, 'POINT', 0, 'COMMA')}">Rp0</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
+                            <th:block th:each="saldo : ${neraca.aset}">
+                                <tr th:replace="~{fragments/laporan :: barisAkun(${saldo}, 'setelah-penutupan')}"></tr>
+                            </th:block>
+                            <tr th:replace="~{fragments/laporan :: subtotal('Total aset', ${aset})}"></tr>
+                        </tbody>
+                        <tbody>
+                            <tr class="laporan-grup"><th colspan="2" scope="rowgroup">Kewajiban</th></tr>
+                            <tr th:if="${#lists.isEmpty(neraca.kewajiban)}">
+                                <td class="laporan-tanpa-baris" colspan="2">Tidak ada saldo kewajiban.</td>
+                            </tr>
+                            <th:block th:each="saldo : ${neraca.kewajiban}">
+                                <tr th:replace="~{fragments/laporan :: barisAkun(${saldo}, 'setelah-penutupan')}"></tr>
+                            </th:block>
+                            <tr th:replace="~{fragments/laporan :: subtotal('Total kewajiban', ${kewajiban})}"></tr>
+                        </tbody>
+                        <tbody>
+                            <tr class="laporan-grup"><th colspan="2" scope="rowgroup">Ekuitas</th></tr>
+                            <tr th:if="${#lists.isEmpty(neraca.ekuitas) and !tampilLaba}">
+                                <td class="laporan-tanpa-baris" colspan="2">Tidak ada saldo ekuitas.</td>
+                            </tr>
+                            <th:block th:each="saldo : ${neraca.ekuitas}">
+                                <tr th:replace="~{fragments/laporan :: barisAkun(${saldo}, 'setelah-penutupan')}"></tr>
+                            </th:block>
+                            <tr th:if="${tampilLaba}">
+                                <th scope="row" th:text="${neraca.labaBerjalan.signum() > 0 ? 'Laba belum ditutup' : 'Rugi belum ditutup'}">Laba belum ditutup</th>
+                                <td class="laporan-nominal">
+                                    <span th:replace="~{fragments/laporan :: nominal(${neraca.labaBerjalan})}"></span>
+                                </td>
+                            </tr>
+                            <tr th:replace="~{fragments/laporan :: subtotal('Total ekuitas', ${ekuitas})}"></tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="laporan-total">
+                                <th scope="row">Total kewajiban dan ekuitas</th>
+                                <td class="laporan-nominal">
+                                    <span th:replace="~{fragments/laporan :: nominal(${neraca.totalKewajibanDanEkuitas})}"></span>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
                 </section>
+
+                <nav th:replace="~{fragments/laporan :: sumber('setelah-penutupan', true)}"></nav>
             </main>
         </div>
     </div>
 
-    <div th:replace="~{fragments/layout :: skrip}"></div>
-    <script type="module" th:src="@{/js/jurnal-motion.js}"></script>
+    <th:block th:replace="~{fragments/laporan :: skrip}"></th:block>
 </body>
-
 </html>

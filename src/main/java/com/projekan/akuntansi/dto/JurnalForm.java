@@ -8,6 +8,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 import com.projekan.akuntansi.models.TipeJurnal;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -36,16 +37,13 @@ public class JurnalForm {
     @NotNull(message = "Tipe jurnal harus dipilih.")
     private TipeJurnal tipe = TipeJurnal.UMUM;
 
-    /**
-     * Form selalu dikirim dengan beberapa baris kosong sebagai cadangan; baris
-     * yang tidak diisi disaring di service.
-     */
+    /** Baris yang tidak diisi diabaikan saat menyusun transaksi. */
+    @Valid
     private List<BarisJurnalForm> baris = new ArrayList<>();
 
     public JurnalForm() {
-        for (int i = 0; i < 4; i++) {
-            baris.add(new BarisJurnalForm());
-        }
+        baris.add(new BarisJurnalForm());
+        baris.add(new BarisJurnalForm());
     }
 
     public List<BarisJurnalForm> getBarisTerisi() {

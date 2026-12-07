@@ -1,91 +1,98 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: kepala('Laporan Keuangan')}"></head>
-<body class="halaman-laporan tema-gelap">
-    <!-- Gerbang animasi: pasang sebelum konten agar elemen bergerak tidak
-         berkedip saat halaman masih dimuat. -->
-    <style>.js-motion [data-gerak] { opacity: 0; }</style>
-    <script>document.documentElement.classList.add('js-motion');</script>
-    <link rel="stylesheet" th:href="@{/css/tema-gelap.css}">
-<div class="app-shell">
-    <aside th:replace="~{fragments/layout :: sidebar('laporan')}"></aside>
+<body class="halaman-laporan tema-gelap workspace-theme">
+    <th:block th:replace="~{fragments/laporan :: gaya}"></th:block>
+    <div class="app-shell">
+        <aside th:replace="~{fragments/layout :: sidebar('laporan')}"></aside>
 
-    <div class="page-shell">
-        <header th:replace="~{fragments/layout :: topbar('Siklus Akuntansi — Tahap 7', 'Laporan Keuangan')}"></header>
+        <div class="page-shell">
+            <header th:replace="~{fragments/layout :: topbar('Siklus Akuntansi', 'Laporan Keuangan')}"></header>
 
-        <main class="main-content">
-            <nav class="breadcrumb">
-                <a th:href="@{/dashboard}">Dashboard</a>
-                <i class="fa-solid fa-chevron-right"></i>
-                <span>Laporan Keuangan</span>
-            </nav>
+            <main class="main-content workspace-content">
+                <div th:replace="~{fragments/layout :: flash}"></div>
 
-            <div th:replace="~{fragments/layout :: flash}"></div>
-
-            <section class="page-heading" data-gerak>
-                <div>
-                    <span class="page-badge"><i class="fa-solid fa-file-invoice-dollar"></i> TAHAP 7</span>
-                    <h2>Laporan Keuangan</h2>
-                    <p>
-                        Ketiga laporan saling terhubung: laba rugi menghasilkan laba periode, laporan
-                        perubahan modal memindahkannya ke ekuitas, dan neraca menunjukkan posisinya.
-                    </p>
+                <div class="workspace-heading">
+                    <div>
+                        <h2>Laporan keuangan</h2>
+                        <p>Tinjau hasil usaha dan posisi keuangan pada periode yang sama.</p>
+                    </div>
                 </div>
-            </section>
 
-            <div class="card-grid">
-                <article class="card" data-gerak>
-                    <div class="card-body">
-                        <span class="section-kicker">LAPORAN 1</span>
-                        <h3>Laba Rugi</h3>
-                        <p style="color: var(--slate-500); font-size: 13.5px; margin: 6px 0 14px;">
-                            Pendapatan dikurangi beban selama satu periode. Disajikan bertingkat,
-                            bukan dalam kolom debit-kredit.
-                        </p>
-                        <a class="btn btn-secondary btn-sm"
-                           th:href="@{'/laporan/laba-rugi/' + ${tahunBawaan} + '/' + ${bulanBawaan}}">
-                            Buka periode terbaru <i class="fa-solid fa-arrow-right"></i>
-                        </a>
+                <section class="laporan-periode-utama no-print" aria-labelledby="laporan-judul-periode">
+                    <div class="laporan-periode-identitas">
+                        <span class="laporan-ikon" aria-hidden="true"><i class="fa-regular fa-calendar-days"></i></span>
+                        <div>
+                            <p>Periode laporan</p>
+                            <h3 id="laporan-judul-periode" th:text="${labelPeriode}">Desember 2026</h3>
+                            <span th:replace="~{fragments/laporan :: statusBuku}"></span>
+                        </div>
                     </div>
-                </article>
-
-                <article class="card" data-gerak>
-                    <div class="card-body">
-                        <span class="section-kicker">LAPORAN 2</span>
-                        <h3>Perubahan Modal</h3>
-                        <p style="color: var(--slate-500); font-size: 13.5px; margin: 6px 0 14px;">
-                            Modal awal ditambah laba bersih dikurangi prive. Laporan inilah yang
-                            menyambungkan laba rugi dengan neraca.
-                        </p>
-                        <a class="btn btn-secondary btn-sm"
-                           th:href="@{'/laporan/perubahan-modal/' + ${tahunBawaan} + '/' + ${bulanBawaan}}">
-                            Buka periode terbaru <i class="fa-solid fa-arrow-right"></i>
-                        </a>
+                    <div class="laporan-periode-aksi">
+                        <a class="laporan-jurnal-periode"
+                           th:href="@{/jurnal-umum/{tahun}/{bulan}(tahun=${tahun},bulan=${bulan},status='POSTED')}"
+                           th:text="|${periodeTerpilih.jumlahJurnal - periodeTerpilih.jumlahDraf} jurnal diposting|">0 jurnal diposting</a>
+                        <details th:replace="~{fragments/laporan :: pemilih('ringkasan')}"></details>
                     </div>
-                </article>
+                </section>
 
-                <article class="card" data-gerak>
-                    <div class="card-body">
-                        <span class="section-kicker">LAPORAN 3</span>
-                        <h3>Neraca</h3>
-                        <p style="color: var(--slate-500); font-size: 13.5px; margin: 6px 0 14px;">
-                            Posisi aset, kewajiban, dan ekuitas per akhir periode. Aset harus sama
-                            dengan kewajiban ditambah ekuitas.
-                        </p>
-                        <a class="btn btn-secondary btn-sm"
-                           th:href="@{'/laporan/neraca/' + ${tahunBawaan} + '/' + ${bulanBawaan}}">
-                            Buka periode terbaru <i class="fa-solid fa-arrow-right"></i>
-                        </a>
-                    </div>
-                </article>
-            </div>
+                <aside th:replace="~{fragments/laporan :: draf}"></aside>
 
-            <div data-gerak th:replace="~{fragments/periode-picker :: daftar('/laporan/laba-rugi', 'Atau pilih periode lain untuk laporan laba rugi.')}"></div>
-        </main>
+                <section class="laporan-kartu-grid" aria-label="Jenis laporan keuangan">
+                    <a class="workspace-panel laporan-kartu" aria-labelledby="jenis-laba-rugi" aria-describedby="ringkas-laba-rugi"
+                       th:href="@{/laporan/laba-rugi/{tahun}/{bulan}(tahun=${tahun},bulan=${bulan})}">
+                        <div class="laporan-kartu-ikon">
+                            <span class="laporan-ikon" aria-hidden="true"><i class="fa-solid fa-chart-line"></i></span>
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <h3 id="jenis-laba-rugi">Laba rugi</h3>
+                            <p>Pendapatan dan beban selama periode.</p>
+                        </div>
+                        <div class="laporan-kartu-angka" id="ringkas-laba-rugi">
+                            <span th:text="${labaRugi.istilahHasil}">Laba bersih</span>
+                            <strong><span th:replace="~{fragments/laporan :: nominal(${labaRugi.labaBersih})}"></span></strong>
+                        </div>
+                    </a>
+
+                    <a class="workspace-panel laporan-kartu" aria-labelledby="jenis-perubahan-modal" aria-describedby="ringkas-perubahan-modal"
+                       th:href="@{/laporan/perubahan-modal/{tahun}/{bulan}(tahun=${tahun},bulan=${bulan})}">
+                        <div class="laporan-kartu-ikon">
+                            <span class="laporan-ikon" aria-hidden="true"><i class="fa-solid fa-arrow-trend-up"></i></span>
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <h3 id="jenis-perubahan-modal">Perubahan modal</h3>
+                            <p>Modal awal, hasil usaha, dan prive.</p>
+                        </div>
+                        <div class="laporan-kartu-angka" id="ringkas-perubahan-modal">
+                            <span>Modal akhir</span>
+                            <strong><span th:replace="~{fragments/laporan :: nominal(${perubahanModal.modalAkhir})}"></span></strong>
+                        </div>
+                    </a>
+
+                    <a class="workspace-panel laporan-kartu" aria-labelledby="jenis-neraca" aria-describedby="ringkas-neraca"
+                       th:href="@{/laporan/neraca/{tahun}/{bulan}(tahun=${tahun},bulan=${bulan})}">
+                        <div class="laporan-kartu-ikon">
+                            <span class="laporan-ikon" aria-hidden="true"><i class="fa-solid fa-landmark"></i></span>
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <h3 id="jenis-neraca">Neraca</h3>
+                            <p>Aset, kewajiban, dan ekuitas pada akhir periode.</p>
+                        </div>
+                        <div class="laporan-kartu-angka" id="ringkas-neraca">
+                            <span>Total aset</span>
+                            <strong><span th:replace="~{fragments/laporan :: nominal(${neraca.totalAset})}"></span></strong>
+                        </div>
+                    </a>
+                </section>
+
+                <nav th:replace="~{fragments/laporan :: sumber(${periodeTertutup ? 'setelah-penutupan' : 'setelah-penyesuaian'}, false)}"></nav>
+            </main>
+        </div>
     </div>
-</div>
 
-<div th:replace="~{fragments/layout :: skrip}"></div>
-<script type="module" th:src="@{/js/jurnal-motion.js}"></script>
+    <th:block th:replace="~{fragments/laporan :: skrip}"></th:block>
 </body>
 </html>

@@ -83,7 +83,7 @@ public class AccountService {
     @Transactional
     public void simpanBaru(User user, Account account) {
         if (accountRepository.existsByUserAndNoReff(user, account.getNoReff())) {
-            throw new AkuntansiException(
+            throw new KodeAkunException(
                     "Nomor akun " + account.getNoReff() + " sudah dipakai. Gunakan nomor lain.");
         }
         validasiNomorSesuaiTipe(account);
@@ -98,7 +98,7 @@ public class AccountService {
 
         boolean nomorBerubah = !account.getNoReff().equals(perubahan.getNoReff());
         if (nomorBerubah && accountRepository.existsByUserAndNoReff(user, perubahan.getNoReff())) {
-            throw new AkuntansiException(
+            throw new KodeAkunException(
                     "Nomor akun " + perubahan.getNoReff() + " sudah dipakai. Gunakan nomor lain.");
         }
         validasiNomorSesuaiTipe(perubahan);
@@ -149,9 +149,15 @@ public class AccountService {
         char diharapkan = account.getTipeAkun().digitAwal();
         char sebenarnya = account.getNoReff().trim().charAt(0);
         if (sebenarnya != diharapkan) {
-            throw new AkuntansiException(String.format(
+            throw new KodeAkunException(String.format(
                     "Nomor akun bertipe %s harus diawali angka %c (contoh: %c11), bukan %c.",
                     account.getTipeAkun().getLabel(), diharapkan, diharapkan, sebenarnya));
+        }
+    }
+
+    public static class KodeAkunException extends AkuntansiException {
+        public KodeAkunException(String message) {
+            super(message);
         }
     }
 }

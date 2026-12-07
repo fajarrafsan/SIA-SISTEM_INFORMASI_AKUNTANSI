@@ -1,22 +1,29 @@
 package com.projekan.akuntansi.services;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.projekan.akuntansi.dto.BarisJurnalForm;
 import com.projekan.akuntansi.dto.JurnalForm;
+import com.projekan.akuntansi.dto.JurnalRingkas;
 import com.projekan.akuntansi.dto.PeriodeOption;
 import com.projekan.akuntansi.models.Account;
 import com.projekan.akuntansi.models.JenisSaldo;
 import com.projekan.akuntansi.models.Jurnal;
 import com.projekan.akuntansi.models.JurnalUmum;
+import com.projekan.akuntansi.models.PeriodeAkuntansi;
 import com.projekan.akuntansi.models.StatusJurnal;
+import com.projekan.akuntansi.models.StatusPeriode;
 import com.projekan.akuntansi.models.TipeJurnal;
 import com.projekan.akuntansi.models.User;
 import com.projekan.akuntansi.repository.JurnalRepository;
@@ -143,9 +150,9 @@ public class JurnalService {
             throw new AkuntansiException(String.format(
                     "Jurnal tidak seimbang. Total debit %s, total kredit %s, selisih %s. "
                             + "Perbaiki dulu sebelum disimpan.",
-                    Uang.rupiah(jurnal.getTotalDebit()),
-                    Uang.rupiah(jurnal.getTotalKredit()),
-                    Uang.rupiah(Uang.mutlak(jurnal.getSelisih()))));
+                    Uang.rupiahRinci(jurnal.getTotalDebit()),
+                    Uang.rupiahRinci(jurnal.getTotalKredit()),
+                    Uang.rupiahRinci(Uang.mutlak(jurnal.getSelisih()))));
         }
     }
 
@@ -246,12 +253,16 @@ public class JurnalService {
     /** Daftar periode yang sudah punya jurnal, untuk dropdown dan halaman arsip. */
     @Transactional(readOnly = true)
     public List<PeriodeOption> daftarPeriode(User user) {
+        Map<YearMonth, StatusPeriode> status = periodeService.daftar(user).stream().collect(Collectors.toMap(
+                p -> YearMonth.of(p.getTahun(), p.getBulan()), PeriodeAkuntansi::getStatus));
         List<PeriodeOption> hasil = new ArrayList<>();
         for (Object[] row : jurnalRepository.ringkasPeriode(user.getId())) {
             int tahun = ((Number) row[0]).intValue();
             int bulan = ((Number) row[1]).intValue();
             long jumlah = ((Number) row[2]).longValue();
-            hasil.add(new PeriodeOption(tahun, bulan, jumlah, periodeService.status(user, tahun, bulan)));
+            long draf = ((Number) row[3]).longValue();
+            StatusPeriode statusBulan = status.getOrDefault(YearMonth.of(tahun, bulan), StatusPeriode.TERBUKA);
+            hasil.add(new PeriodeOption(tahun, bulan, jumlah, draf, statusBulan));
         }
         return hasil;
     }
@@ -259,6 +270,19 @@ public class JurnalService {
     @Transactional(readOnly = true)
     public long jumlahDraft(User user) {
         return jurnalRepository.countByUserAndStatus(user, StatusJurnal.DRAFT);
+    }
+
+    @Transactional(readOnly = true)
+    public long jumlahDraft(User user, int tahun, int bulan) {
+        return jurnalRepository.countByUserAndStatusAndTanggalBetween(user, StatusJurnal.DRAFT,
+                PeriodeService.awalBulan(tahun, bulan), PeriodeService.akhirBulan(tahun, bulan));
+    }
+
+    @Transactional(readOnly = true)
+    public List<JurnalRingkas> jurnalTerbaru(User user, int tahun, int bulan, int batas) {
+        return jurnalRepository.ringkasanJurnalTerbaru(user,
+                PeriodeService.awalBulan(tahun, bulan), PeriodeService.akhirBulan(tahun, bulan),
+                PageRequest.of(0, batas));
     }
 
     /**
@@ -287,7 +311,7 @@ public class JurnalService {
      */
     @Transactional(readOnly = true)
     public String nomorBuktiBerikutnya(User user, LocalDate tanggal, TipeJurnal tipe) {
-        String awalan = String.format("%s-%04d-%02d-", awalanNomor(tipe), tanggal.getYear(),
+        String awalan = String.format("%s-%04d-%02d-", tipe.getKodeBukti(), tanggal.getYear(),
                 tanggal.getMonthValue());
         String terakhir = jurnalRepository.noBuktiTerakhir(user.getId(), awalan);
 
@@ -302,14 +326,4 @@ public class JurnalService {
         return awalan + String.format("%04d", urutan);
     }
 
-    private String awalanNomor(TipeJurnal tipe) {
-        switch (tipe) {
-            case PENYESUAIAN:
-                return "JP";
-            case PENUTUP:
-                return "JT";
-            default:
-                return "JU";
-        }
-    }
 }

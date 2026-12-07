@@ -50,10 +50,10 @@ public class PeriodeService {
         return status(user, tahun, bulan) == StatusPeriode.TERTUTUP;
     }
 
-    /** Mengambil periode untuk sebuah tanggal, membuatnya bila belum ada. */
+    /** Mengunci periode hingga transaksi selesai, membuatnya bila belum ada. */
     @Transactional
     public PeriodeAkuntansi periodeUntuk(User user, LocalDate tanggal) {
-        return periodeRepository.findByUserAndTahunAndBulan(user, tanggal.getYear(), tanggal.getMonthValue())
+        return periodeRepository.kunciUntukPerubahan(user, tanggal.getYear(), tanggal.getMonthValue())
                 .orElseGet(() -> {
                     PeriodeAkuntansi periode = new PeriodeAkuntansi();
                     periode.setUser(user);

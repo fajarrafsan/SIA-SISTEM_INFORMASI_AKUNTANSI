@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="kepala(judul)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${judul} + ' | SIA-Net'">SIA-Net</title>
+    <th:block th:replace="~{fragments/layout :: ikonBrowser}"></th:block>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+    <script th:src="@{/js/auth.js}" defer></script>
+</head>
+<body>
+<header class="auth-header" th:fragment="kepalaHalaman(aktif)">
+    <div class="auth-brand">
+        <img th:replace="~{fragments/layout :: logoMerek('auth-brand-mark', 42)}" alt="">
+        <div>
+            <strong>SIA-Net</strong>
+            <span>Sistem Informasi Akuntansi</span>
+        </div>
+    </div>
+    <nav class="auth-nav" aria-label="Akses akun">
+        <a th:href="@{/login}" th:attr="aria-current=${aktif == 'masuk' ? 'page' : null}">Masuk</a>
+        <a th:href="@{/register}" th:attr="aria-current=${aktif == 'daftar' ? 'page' : null}">Daftar</a>
+    </nav>
+</header>
+
+<aside class="auth-showcase" th:fragment="ruangKerja" aria-labelledby="judul-ruang-kerja">
+    <div class="auth-showcase-copy">
+        <h2 id="judul-ruang-kerja">Ruang kerja pembukuan</h2>
+        <p>Kelola jurnal, telusuri buku besar, dan catat faktur penjualan dalam satu sistem.</p>
+    </div>
+
+    <div class="auth-ledger">
+        <table>
+            <caption><i class="fa-solid fa-book-open" aria-hidden="true"></i> Contoh jurnal setoran modal</caption>
+            <thead>
+                <tr><th scope="col">Akun</th><th scope="col">Debit (Rp)</th><th scope="col">Kredit (Rp)</th></tr>
+            </thead>
+            <tbody>
+                <tr><th scope="row">Kas</th><td>12.500.000</td><td>—</td></tr>
+                <tr><th scope="row">Modal Pemilik</th><td>—</td><td>12.500.000</td></tr>
+            </tbody>
+            <tfoot>
+                <tr><th scope="row">Total</th><td>12.500.000</td><td>12.500.000</td></tr>
+            </tfoot>
+        </table>
+    </div>
+</aside>
+</body>
+</html>

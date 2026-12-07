@@ -17,12 +17,14 @@ public class PeriodeOption {
     private final int tahun;
     private final int bulan;
     private final long jumlahJurnal;
+    private final long jumlahDraf;
     private final StatusPeriode status;
 
-    public PeriodeOption(int tahun, int bulan, long jumlahJurnal, StatusPeriode status) {
+    public PeriodeOption(int tahun, int bulan, long jumlahJurnal, long jumlahDraf, StatusPeriode status) {
         this.tahun = tahun;
         this.bulan = bulan;
         this.jumlahJurnal = jumlahJurnal;
+        this.jumlahDraf = jumlahDraf;
         this.status = status;
     }
 

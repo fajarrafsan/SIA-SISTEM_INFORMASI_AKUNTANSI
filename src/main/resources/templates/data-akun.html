@@ -1,369 +1,267 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: kepala('Bagan Akun')}"></head>
 
-<head th:replace="~{fragments/layout :: kepala('Bagan Akun (Chart of Accounts)')}"></head>
-
-<body class="halaman-akun tema-gelap">
-    <!-- Gerbang animasi: pasang sebelum konten agar elemen bergerak tidak
-         berkedip saat halaman masih dimuat. -->
-    <style>.js-motion [data-gerak] { opacity: 0; }</style>
-    <script>document.documentElement.classList.add('js-motion');</script>
+<body class="halaman-akun tema-gelap workspace-theme">
     <link rel="stylesheet" th:href="@{/css/tema-gelap.css}">
+    <link rel="stylesheet" th:href="@{/css/workspace.css}">
+    <link rel="stylesheet" th:href="@{/css/data-akun.css}">
     <div class="app-shell">
         <aside th:replace="~{fragments/layout :: sidebar('akun')}"></aside>
 
         <div class="page-shell">
-            <header th:replace="~{fragments/layout :: topbar('Siklus Akuntansi — Tahap 1', 'Bagan Akun (Chart of Accounts)')}"></header>
+            <header th:replace="~{fragments/layout :: topbar('SIA-Net', 'Bagan Akun')}"></header>
 
-            <main class="main-content">
-                <nav class="breadcrumb">
-                    <a th:href="@{/dashboard}"><i class="fa-solid fa-house" style="font-size: 11px;"></i> Dashboard</a>
-                    <i class="fa-solid fa-chevron-right"></i>
-                    <span>Siklus Akuntansi</span>
-                    <i class="fa-solid fa-chevron-right"></i>
-                    <strong style="color: var(--slate-700);">Bagan Akun (CoA)</strong>
-                </nav>
-
+            <main class="main-content workspace-content" th:with="total=${#lists.size(accounts)}">
                 <div th:replace="~{fragments/layout :: flash}"></div>
 
-                <!-- ========================================= BANNER KEPALA BAGAN AKUN -->
-                <section class="page-heading coa-hero" data-gerak>
-                    <div class="coa-hero-copy">
-                        <div class="coa-hero-badges">
-                            <span class="page-badge">
-                                <i class="fa-solid fa-sitemap"></i> TAHAP 01 &bull; FONDASI PEMBUKUAN
-                            </span>
-                            <span class="coa-stat-pill">
-                                <i class="fa-solid fa-layer-group"></i>
-                                <span th:text="${#lists.size(accounts)} + ' Akun Terdaftar'">0 Akun Terdaftar</span>
-                            </span>
-                        </div>
-                        <h2>Bagan Akun (Chart of Accounts)</h2>
-                        <p>
-                            Struktur klasifikasi akun standar perusahaan dagang. Setiap akun menyimpan
-                            <strong>Tipe Akun</strong> dan <strong>Saldo Normal</strong> secara eksplisit agar penyusunan
-                            Buku Besar, Neraca Saldo, hingga Laporan Keuangan selalu akurat.
-                        </p>
-                    </div>
-                    <div class="btn-row">
-                        <a href="#form-akun" class="btn btn-primary" id="btnFokusForm">
-                            <i class="fa-solid fa-plus"></i> Tambah Akun Baru
+                <section class="workspace-heading" aria-labelledby="judul-bagan">
+                    <h2 id="judul-bagan">Kelola bagan akun</h2>
+                    <div class="workspace-actions">
+                        <a class="workspace-button" th:href="@{/jurnal/show}">
+                            <i class="fa-solid fa-book" aria-hidden="true"></i> Jurnal umum
                         </a>
-                        <a th:href="@{/jurnal/show}" class="btn btn-secondary">
-                            <i class="fa-solid fa-book"></i> Ke Jurnal Umum
+                        <a class="workspace-button workspace-button-primary" th:href="@{/show-account/add}">
+                            <i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah akun
                         </a>
                     </div>
                 </section>
 
-                <!-- ========================================= 5 KARTU KLASIFIKASI STANDAR COA -->
-                <section class="coa-pillars" data-gerak aria-label="Ringkasan Klasifikasi Akun">
-                    <button type="button" class="coa-pillar-card is-active" data-pilih-tipe="SEMUA">
-                        <div class="coa-pillar-top">
-                            <span class="coa-pillar-code">1xx&ndash;5xx</span>
-                            <span class="coa-pillar-count" data-hitung-tipe="SEMUA" th:text="${#lists.size(accounts)}">0</span>
+                <dl class="coa-summary" aria-label="Ringkasan bagan akun">
+                    <div class="coa-metric coa-metric-total">
+                        <dt>Total akun <i class="fa-solid fa-layer-group" aria-hidden="true"></i></dt>
+                        <dd th:text="${total}">0</dd>
+                    </div>
+                    <div class="coa-metric coa-metric-active">
+                        <dt>Aktif <i class="fa-solid fa-circle-check" aria-hidden="true"></i></dt>
+                        <dd th:text="${jumlahAkunAktif}">0</dd>
+                    </div>
+                    <div class="coa-metric coa-metric-inactive">
+                        <dt>Nonaktif <i class="fa-solid fa-circle-pause" aria-hidden="true"></i></dt>
+                        <dd th:text="${total - jumlahAkunAktif}">0</dd>
+                    </div>
+                    <div class="coa-metric coa-metric-contra">
+                        <dt>Akun kontra <i class="fa-solid fa-code-compare" aria-hidden="true"></i></dt>
+                        <dd th:text="${jumlahAkunKontra}">0</dd>
+                    </div>
+                </dl>
+
+                <dialog th:if="${bukaEditor}" id="form-akun" class="coa-editor" open aria-labelledby="judul-editor">
+                    <div class="coa-editor-head">
+                        <div>
+                            <h3 id="judul-editor" th:text="${modeEdit ? 'Ubah akun' : 'Tambah akun'}">Tambah akun</h3>
+                            <p th:if="${modeEdit}" th:text="${labelEdit}">Akun</p>
                         </div>
-                        <strong>Semua Klasifikasi</strong>
-                        <small>Seluruh akun riil &amp; nominal</small>
-                    </button>
+                        <a id="tutup-editor-akun" class="coa-action workspace-button" th:href="@{/show-account/data-akun}"
+                           aria-label="Tutup formulir akun" title="Tutup formulir">
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        </a>
+                    </div>
 
-                    <button type="button" class="coa-pillar-card coa-pillar--aset" data-pilih-tipe="ASET">
-                        <div class="coa-pillar-top">
-                            <span class="coa-pillar-code">1xx &bull; ASET</span>
-                            <span class="coa-pillar-count" data-hitung-tipe="ASET">0</span>
-                        </div>
-                        <strong>Aset (Harta)</strong>
-                        <small>Saldo Normal: Debit &bull; Neraca</small>
-                    </button>
+                    <form class="coa-form" method="post" th:object="${account}"
+                          th:action="${modeEdit} ? @{/show-account/update/{id}(id=${idEdit})} : @{/show-account/add}">
+                        <div class="coa-form-grid">
+                            <div class="coa-field">
+                                <label for="tipeAkun">Klasifikasi <span class="wajib" aria-hidden="true">*</span></label>
+                                <select class="coa-control" id="tipeAkun" th:field="*{tipeAkun}" required
+                                        th:attr="aria-invalid=${#fields.hasErrors('tipeAkun') ? 'true' : null},
+                                                 aria-describedby=${#fields.hasErrors('tipeAkun') ? 'galatTipe' : null}">
+                                    <option value="">Pilih klasifikasi</option>
+                                    <option th:each="t : ${tipeAkunList}" th:value="${t}" th:text="${t.label}"
+                                            th:attr="data-awalan=${t.digitAwal()},data-saldo=${t.saldoNormalUmum()}">Aset</option>
+                                </select>
+                                <p class="coa-form-error" id="galatTipe" th:errors="*{tipeAkun}"></p>
+                            </div>
 
-                    <button type="button" class="coa-pillar-card coa-pillar--kewajiban" data-pilih-tipe="KEWAJIBAN">
-                        <div class="coa-pillar-top">
-                            <span class="coa-pillar-code">2xx &bull; LIABILITAS</span>
-                            <span class="coa-pillar-count" data-hitung-tipe="KEWAJIBAN">0</span>
-                        </div>
-                        <strong>Kewajiban (Utang)</strong>
-                        <small>Saldo Normal: Kredit &bull; Neraca</small>
-                    </button>
+                            <div class="coa-field">
+                                <div class="coa-field-label">
+                                    <label for="saldoNormal">Saldo normal <span class="wajib" aria-hidden="true">*</span></label>
+                                    <span class="coa-tag coa-tag-contra" id="kontraForm" th:hidden="${!account.kontra}">Kontra</span>
+                                </div>
+                                <select class="coa-control" id="saldoNormal" th:field="*{saldoNormal}" required
+                                        th:attr="aria-invalid=${#fields.hasErrors('saldoNormal') ? 'true' : null},
+                                                 aria-describedby=${#fields.hasErrors('saldoNormal') ? 'bantuanSaldo galatSaldo' : 'bantuanSaldo'}">
+                                    <option value="">Pilih saldo normal</option>
+                                    <option th:each="s : ${saldoNormalList}" th:value="${s}" th:text="${s.label}">Debit</option>
+                                </select>
+                                <p class="coa-field-help" id="bantuanSaldo">Pilih saldo berlawanan untuk akun kontra.</p>
+                                <p class="coa-form-error" id="galatSaldo" th:errors="*{saldoNormal}"></p>
+                            </div>
 
-                    <button type="button" class="coa-pillar-card coa-pillar--ekuitas" data-pilih-tipe="EKUITAS">
-                        <div class="coa-pillar-top">
-                            <span class="coa-pillar-code">3xx &bull; EKUITAS</span>
-                            <span class="coa-pillar-count" data-hitung-tipe="EKUITAS">0</span>
-                        </div>
-                        <strong>Ekuitas (Modal)</strong>
-                        <small>Saldo Normal: Kredit &bull; Neraca</small>
-                    </button>
+                            <div class="coa-field">
+                                <label for="noReff">Kode akun <span class="wajib" aria-hidden="true">*</span></label>
+                                <input class="coa-control mono-input" type="text" id="noReff" th:field="*{noReff}" maxlength="10"
+                                       placeholder="Contoh 111" autocomplete="off" required
+                                       th:attr="aria-invalid=${#fields.hasErrors('noReff') ? 'true' : null},
+                                                aria-describedby=${#fields.hasErrors('noReff') ? 'bantuanKode galatKode' : 'bantuanKode'}">
+                                <p class="coa-field-help" id="bantuanKode">Awalan 1–5 sesuai klasifikasi.</p>
+                                <p class="coa-form-error" id="galatKode" th:errors="*{noReff}"></p>
+                            </div>
 
-                    <button type="button" class="coa-pillar-card coa-pillar--pendapatan" data-pilih-tipe="PENDAPATAN">
-                        <div class="coa-pillar-top">
-                            <span class="coa-pillar-code">4xx &bull; PENDAPATAN</span>
-                            <span class="coa-pillar-count" data-hitung-tipe="PENDAPATAN">0</span>
-                        </div>
-                        <strong>Pendapatan</strong>
-                        <small>Saldo Normal: Kredit &bull; Laba Rugi</small>
-                    </button>
+                            <div class="coa-field">
+                                <label for="namaReff">Nama akun <span class="wajib" aria-hidden="true">*</span></label>
+                                <input class="coa-control" type="text" id="namaReff" th:field="*{namaReff}" maxlength="60"
+                                       placeholder="Contoh Kas kecil" required
+                                       th:attr="aria-invalid=${#fields.hasErrors('namaReff') ? 'true' : null},
+                                                aria-describedby=${#fields.hasErrors('namaReff') ? 'galatNama' : null}">
+                                <p class="coa-form-error" id="galatNama" th:errors="*{namaReff}"></p>
+                            </div>
 
-                    <button type="button" class="coa-pillar-card coa-pillar--beban" data-pilih-tipe="BEBAN">
-                        <div class="coa-pillar-top">
-                            <span class="coa-pillar-code">5xx &bull; BEBAN</span>
-                            <span class="coa-pillar-count" data-hitung-tipe="BEBAN">0</span>
-                        </div>
-                        <strong>Beban &amp; HPP</strong>
-                        <small>Saldo Normal: Debit &bull; Laba Rugi</small>
-                    </button>
-                </section>
-
-                <!-- ========================================= AREA UTAMA: FORM & TABEL -->
-                <div class="grid-sidebar coa-workspace">
-
-                    <!-- ==================== KOLOM KIRI: FORM TAMBAH / UBAH AKUN ==================== -->
-                    <section class="card kolom-form coa-form-card" id="form-akun" data-gerak th:classappend="${modeEdit} ? 'sorot'">
-                        <div class="card-header coa-form-header">
-                            <div>
-                                <span class="section-kicker" th:text="${modeEdit} ? 'MODE PENYUNTINGAN' : 'ENTRI MASTER AKUN'">AKUN BARU</span>
-                                <h3 th:text="${modeEdit} ? 'Perbarui Data Akun' : 'Tambah Akun Baru'">Tambah Akun Baru</h3>
-                                <p th:if="${modeEdit}">
-                                    Sedang menyunting akun <strong th:text="${account.label}">111 — Kas</strong>.
-                                </p>
-                                <p th:unless="${modeEdit}">
-                                    Lengkapi klasifikasi dan kode referensi akun sesuai standar pembukuan.
-                                </p>
+                            <div class="coa-field coa-field-wide">
+                                <label for="keterangan">Keterangan <span class="coa-optional">opsional</span></label>
+                                <textarea class="coa-control" id="keterangan" th:field="*{keterangan}" maxlength="200" rows="3"
+                                          th:attr="aria-invalid=${#fields.hasErrors('keterangan') ? 'true' : null},
+                                                   aria-describedby=${#fields.hasErrors('keterangan') ? 'galatKeterangan' : null}"></textarea>
+                                <p class="coa-form-error" id="galatKeterangan" th:errors="*{keterangan}"></p>
                             </div>
                         </div>
 
-                        <div class="card-body">
-                            <form
-                                th:action="${modeEdit} ? @{'/show-account/update/' + ${idEdit}} : @{/show-account/add}"
-                                th:object="${account}" method="post" class="coa-form">
-
-                                <div class="form-group">
-                                    <div class="coa-label-row">
-                                        <label for="tipeAkun">Tipe Klasifikasi Akun <span class="wajib">*</span></label>
-                                        <span class="coa-hint-badge" id="petunjukDigit">Pilih tipe</span>
-                                    </div>
-                                    <div class="field">
-                                        <i class="fa-solid fa-layer-group"></i>
-                                        <select id="tipeAkun" th:field="*{tipeAkun}" required>
-                                            <option value="">-- Pilih tipe akun --</option>
-                                            <option th:each="t : ${tipeAkunList}" th:value="${t}" th:text="${t.label}">
-                                                Aset</option>
-                                        </select>
-                                    </div>
-                                    <p class="field-error" th:if="${#fields.hasErrors('tipeAkun')}"
-                                        th:errors="*{tipeAkun}"></p>
-                                </div>
-
-                                <div class="form-group">
-                                    <div class="coa-label-row">
-                                        <label for="saldoNormal">Posisi Saldo Normal <span class="wajib">*</span></label>
-                                        <span class="coa-kontra-pill" id="indikatorKontra" hidden>
-                                            <i class="fa-solid fa-code-compare"></i> Akun Kontra
-                                        </span>
-                                    </div>
-                                    <div class="field">
-                                        <i class="fa-solid fa-scale-balanced"></i>
-                                        <select id="saldoNormal" th:field="*{saldoNormal}" required>
-                                            <option value="">-- Pilih saldo normal --</option>
-                                            <option th:each="s : ${saldoNormalList}" th:value="${s}"
-                                                th:text="${s.label}">Debit</option>
-                                        </select>
-                                    </div>
-                                    <p class="field-help">
-                                        Otomatis disesuaikan dengan tipe akun, namun dapat diubah untuk akun kontra
-                                        (seperti <em>Akumulasi Penyusutan</em>, <em>Prive</em>, atau <em>Retur Penjualan</em>).
-                                    </p>
-                                    <p class="field-error" th:if="${#fields.hasErrors('saldoNormal')}"
-                                        th:errors="*{saldoNormal}"></p>
-                                </div>
-
-                                <div class="form-group">
-                                    <div class="coa-label-row">
-                                        <label for="noReff">Kode / Nomor Akun <span class="wajib">*</span></label>
-                                        <span class="coa-hint-text">Maks. 10 karakter</span>
-                                    </div>
-                                    <div class="field">
-                                        <i class="fa-solid fa-hashtag"></i>
-                                        <input type="text" id="noReff" th:field="*{noReff}" maxlength="10" required
-                                            placeholder="Contoh: 111 atau 1-1100" class="mono-input">
-                                    </div>
-                                    <p class="field-help" id="bantuanKode">
-                                        Konvensi: Aset <strong>1xx</strong>, Kewajiban <strong>2xx</strong>, Ekuitas <strong>3xx</strong>, Pendapatan <strong>4xx</strong>, Beban <strong>5xx</strong>.
-                                    </p>
-                                    <p class="field-error" th:if="${#fields.hasErrors('noReff')}" th:errors="*{noReff}">
-                                    </p>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="namaReff">Nama Akun <span class="wajib">*</span></label>
-                                    <div class="field">
-                                        <i class="fa-solid fa-tag"></i>
-                                        <input type="text" id="namaReff" th:field="*{namaReff}" maxlength="60" required
-                                            placeholder="Contoh: Kas di Tangan / Piutang Dagang">
-                                    </div>
-                                    <p class="field-error" th:if="${#fields.hasErrors('namaReff')}"
-                                        th:errors="*{namaReff}"></p>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="keterangan">Deskripsi &amp; Fungsi Akun</label>
-                                    <div class="field coa-textarea-field">
-                                        <i class="fa-regular fa-note-sticky"></i>
-                                        <textarea id="keterangan" th:field="*{keterangan}" maxlength="200" rows="3"
-                                            placeholder="Penjelasan singkat penggunaan akun ini saat penjurnalan"></textarea>
-                                    </div>
-                                </div>
-
-                                <div class="btn-row coa-form-actions">
-                                    <button type="submit" class="btn btn-primary" style="flex: 1;">
-                                        <i class="fa-regular fa-floppy-disk"></i>
-                                        <span th:text="${modeEdit} ? 'Simpan Perubahan' : 'Simpan Akun Baru'">Tambah Akun</span>
-                                    </button>
-                                    <a th:if="${modeEdit}" th:href="@{/show-account/data-akun}"
-                                        class="btn btn-secondary">Batal</a>
-                                </div>
-                            </form>
+                        <div class="coa-editor-actions">
+                            <a class="workspace-button" th:href="@{/show-account/data-akun}">Batal</a>
+                            <button type="submit" class="workspace-button workspace-button-primary"
+                                    th:text="${modeEdit ? 'Simpan perubahan' : 'Simpan akun'}">Simpan akun</button>
                         </div>
+                    </form>
+                </dialog>
 
-                        <div class="card-footer coa-form-guide">
-                            <i class="fa-solid fa-circle-info"></i>
-                            <span>Akun yang telah memiliki riwayat transaksi di jurnal dilindungi dari penghapusan permanen dan hanya dapat dinonaktifkan.</span>
-                        </div>
-                    </section>
+                <section class="coa-panel" aria-labelledby="judul-daftar-akun">
+                    <div class="coa-panel-head">
+                        <h3 id="judul-daftar-akun">Daftar akun</h3>
+                        <p id="jumlah-hasil-akun" role="status" th:text="|${total} akun terdaftar|">0 akun terdaftar</p>
+                    </div>
 
-                    <!-- ==================== KOLOM KANAN: DAFTAR & PENCARIAN AKUN ==================== -->
-                    <section class="card coa-table-card" data-gerak>
-                        <div class="card-header coa-table-header">
-                            <div>
-                                <span class="section-kicker">MASTER DATA PEMBUKUAN</span>
-                                <h3>Daftar Bagan Akun Perusahaan</h3>
-                                <p id="labelJumlahTampil" th:text="'Menampilkan ' + ${#lists.size(accounts)} + ' akun terdaftar'">0 akun</p>
+                    <div id="penyaring-akun" class="coa-filters" hidden th:if="${total > 0}">
+                        <div class="coa-filter-tools">
+                            <div class="coa-search">
+                                <label for="cariAkun" class="workspace-sr-only">Cari kode, nama, atau keterangan akun</label>
+                                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                <input type="search" class="coa-control" id="cariAkun" placeholder="Cari kode, nama, atau keterangan…" autocomplete="off">
                             </div>
 
-                            <!-- Bilah Pencarian & Penyaring Status -->
-                            <div class="coa-toolbar" th:unless="${#lists.isEmpty(accounts)}">
-                                <div class="field coa-search-field">
-                                    <i class="fa-solid fa-magnifying-glass"></i>
-                                    <input type="search" id="cariAkun" placeholder="Cari kode atau nama akun..."
-                                           aria-label="Cari kode atau nama akun">
-                                </div>
-                                <div class="field coa-select-filter">
-                                    <i class="fa-solid fa-filter"></i>
-                                    <select id="filterStatus" aria-label="Saring menurut status akun">
-                                        <option value="SEMUA">Semua Status</option>
-                                        <option value="AKTIF">Aktif Saja</option>
-                                        <option value="NONAKTIF">Nonaktif Saja</option>
-                                        <option value="KONTRA">Hanya Akun Kontra</option>
-                                    </select>
-                                </div>
+                            <div class="coa-filter-status">
+                                <label for="filterStatus" class="workspace-sr-only">Status akun</label>
+                                <select id="filterStatus" class="coa-control">
+                                    <option value="">Semua status</option>
+                                    <option value="aktif">Aktif</option>
+                                    <option value="nonaktif">Nonaktif</option>
+                                </select>
                             </div>
+
+                            <label class="coa-checkbox">
+                                <input type="checkbox" id="filterKontra">
+                                <span>Hanya akun kontra</span>
+                            </label>
                         </div>
 
-                        <div class="kosong" th:if="${#lists.isEmpty(accounts)}">
-                            <i class="fa-solid fa-wallet"></i>
-                            <h3>Belum ada akun terdaftar</h3>
-                            <p>Tambahkan akun pertama menggunakan formulir di sebelah kiri.</p>
-                        </div>
-
-                        <div class="table-wrap" th:unless="${#lists.isEmpty(accounts)}">
-                            <table class="data coa-table" id="tabelAkun">
-                                <thead>
-                                    <tr>
-                                        <th scope="col" style="width: 96px;">Kode</th>
-                                        <th scope="col">Nama &amp; Deskripsi Akun</th>
-                                        <th scope="col">Klasifikasi</th>
-                                        <th scope="col">Saldo Normal</th>
-                                        <th scope="col" class="center">Status</th>
-                                        <th scope="col" class="num" style="width: 130px;">Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr th:each="a : ${accounts}"
-                                        th:classappend="${(idEdit != null and idEdit == a.id ? 'baris-diubah ' : '') + (!a.aktif ? 'baris-nonaktif' : '')}"
-                                        th:attr="data-tipe=${a.tipeAkun.name()},data-aktif=${a.aktif},data-kontra=${a.kontra},data-cari=${#strings.toLowerCase(a.noReff + ' ' + a.namaReff + ' ' + (a.keterangan != null ? a.keterangan : ''))}">
-                                        <td>
-                                            <span class="coa-code-pill" th:text="${a.noReff}">111</span>
-                                        </td>
-                                        <td>
-                                            <div class="coa-name-cell">
-                                                <strong th:text="${a.namaReff}">Kas</strong>
-                                                <span class="coa-desc" th:if="${a.keterangan != null and !#strings.isEmpty(a.keterangan)}"
-                                                      th:text="${a.keterangan}">Keterangan</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="coa-type-cell">
-                                                <span class="badge"
-                                                    th:classappend="${#strings.toLowerCase(a.tipeAkun.name())}"
-                                                    th:text="${a.tipeAkun.label}">Aset</span>
-                                                <small class="coa-report-target"
-                                                       th:text="${a.tipeAkun.riil} ? 'Neraca (Riil)' : 'Laba Rugi (Nominal)'">Neraca</small>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="coa-balance-cell">
-                                                <span class="badge"
-                                                    th:classappend="${a.saldoNormal.name() == 'DEBIT'} ? 'debit' : 'kredit'"
-                                                    th:text="${a.saldoNormal.label}">Debit</span>
-                                                <span class="badge bahaya" th:if="${a.kontra}"
-                                                    title="Saldo normal berlawanan dengan tipe umumnya (Akun Kontra)">Kontra</span>
-                                            </div>
-                                        </td>
-                                        <td class="center">
-                                            <span class="coa-status-chip aktif" th:if="${a.aktif}">
-                                                <span class="dot"></span> Aktif
-                                            </span>
-                                            <span class="coa-status-chip nonaktif" th:unless="${a.aktif}">
-                                                <span class="dot"></span> Nonaktif
-                                            </span>
-                                        </td>
-                                        <td class="num">
-                                            <div class="btn-row coa-row-actions">
-                                                <a class="btn btn-secondary btn-sm coa-action-btn"
-                                                    th:href="@{'/show-account/edit/' + ${a.id}} + '#form-akun'"
-                                                    title="Ubah data akun ini">
-                                                    <i class="fa-solid fa-pen"></i>
-                                                    <span>Ubah</span>
-                                                </a>
-
-                                                <form th:if="${a.aktif}"
-                                                    th:action="@{'/show-account/delete/' + ${a.id}}" method="post"
-                                                    data-konfirmasi="Hapus akun ini? Bila sudah dipakai di jurnal, akun akan dinonaktifkan agar riwayatnya tetap utuh.">
-                                                    <button type="submit" class="btn btn-danger btn-sm coa-icon-btn"
-                                                        title="Hapus atau nonaktifkan akun">
-                                                        <i class="fa-regular fa-trash-can"></i>
-                                                    </button>
-                                                </form>
-
-                                                <form th:unless="${a.aktif}"
-                                                    th:action="@{'/show-account/aktifkan/' + ${a.id}}" method="post">
-                                                    <button type="submit" class="btn btn-secondary btn-sm"
-                                                        title="Aktifkan kembali akun ini">
-                                                        <i class="fa-solid fa-rotate-left"></i> Aktifkan
-                                                    </button>
-                                                </form>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-
-                            <!-- State Kosong Hasil Filter/Pencarian -->
-                            <div class="kosong" id="kosongFilter" hidden>
-                                <i class="fa-solid fa-magnifying-glass"></i>
-                                <h3>Tidak ada akun yang cocok</h3>
-                                <p>Coba kata kunci lain atau atur ulang penyaring klasifikasi di atas.</p>
-                                <button type="button" class="btn btn-secondary btn-sm" id="resetFilterAkun">
-                                    Tampilkan Semua Akun
+                        <div class="coa-filter-bottom">
+                            <div class="coa-types" role="group" aria-label="Klasifikasi akun">
+                                <button type="button" class="coa-type-filter" data-tipe="" aria-pressed="true">
+                                    Semua <span th:text="${total}">0</span>
+                                </button>
+                                <button type="button" class="coa-type-filter" th:each="t : ${tipeAkunList}"
+                                        th:attr="data-tipe=${t.name()}" aria-pressed="false">
+                                    <span th:text="${t.label}">Aset</span>
+                                    <span th:text="${jumlahPerTipe.getOrDefault(t, 0)}">0</span>
                                 </button>
                             </div>
+                            <button type="button" class="coa-reset" id="resetFilterAkun" hidden>Atur ulang</button>
                         </div>
-                    </section>
-                </div>
+                    </div>
+
+                    <div class="coa-empty" th:if="${total == 0}">
+                        <span class="coa-empty-icon"><i class="fa-solid fa-sitemap" aria-hidden="true"></i></span>
+                        <h4>Belum ada akun terdaftar</h4>
+                        <a class="workspace-button" th:href="@{/show-account/add}">Tambah akun pertama</a>
+                    </div>
+
+                    <table th:if="${total > 0}" class="coa-table" id="tabelAkun" role="table" aria-labelledby="judul-daftar-akun">
+                        <colgroup>
+                            <col>
+                            <col class="coa-col-type">
+                            <col class="coa-col-balance">
+                            <col class="coa-col-status">
+                            <col class="coa-col-actions">
+                        </colgroup>
+                        <thead role="rowgroup">
+                            <tr role="row">
+                                <th scope="col" role="columnheader">Akun</th>
+                                <th scope="col" role="columnheader">Klasifikasi</th>
+                                <th scope="col" role="columnheader">Saldo normal</th>
+                                <th scope="col" role="columnheader">Status</th>
+                                <th scope="col" role="columnheader">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody role="rowgroup">
+                            <tr th:each="a : ${accounts}" role="row"
+                                th:attr="data-tipe=${a.tipeAkun != null ? a.tipeAkun.name() : ''},data-aktif=${a.aktif},data-kontra=${a.kontra},
+                                         data-cari=|${a.noReff} ${a.namaReff} ${a.keterangan ?: ''}|">
+                                <th scope="row" role="rowheader" class="coa-identity">
+                                    <div class="coa-account">
+                                        <code class="coa-code" th:text="${a.noReff}">111</code>
+                                        <div>
+                                            <strong th:text="${a.namaReff}">Kas</strong>
+                                            <small th:if="${!#strings.isEmpty(a.keterangan)}" th:text="${a.keterangan}"></small>
+                                        </div>
+                                    </div>
+                                </th>
+                                <td role="cell">
+                                    <span class="coa-meta-label" aria-hidden="true">Klasifikasi</span>
+                                    <span th:if="${a.tipeAkun != null}" class="badge" th:classappend="${#strings.toLowerCase(a.tipeAkun.name())}"
+                                          th:text="${a.tipeAkun.label}">Aset</span>
+                                    <span th:if="${a.tipeAkun == null}">—</span>
+                                </td>
+                                <td role="cell">
+                                    <span class="coa-meta-label" aria-hidden="true">Saldo normal</span>
+                                    <div class="coa-balance">
+                                        <span th:text="${a.saldoNormal != null ? a.saldoNormal.label : '—'}">Debit</span>
+                                        <span th:if="${a.kontra}" class="coa-tag coa-tag-contra"
+                                              title="Saldo normal berlawanan dengan klasifikasi akun">Kontra</span>
+                                    </div>
+                                </td>
+                                <td role="cell">
+                                    <span class="coa-meta-label" aria-hidden="true">Status</span>
+                                    <span class="coa-tag coa-status-tag" th:classappend="${a.aktif ? 'coa-tag-active' : 'coa-tag-inactive'}"
+                                          th:text="${a.aktif ? 'Aktif' : 'Nonaktif'}">Aktif</span>
+                                </td>
+                                <td class="coa-actions-cell" role="cell">
+                                    <div class="coa-row-actions">
+                                        <a class="coa-action workspace-button" th:href="@{/show-account/edit/{id}(id=${a.id})}"
+                                           th:attr="aria-label=|Ubah ${a.label}|" title="Ubah akun">
+                                            <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                                            <span>Ubah</span>
+                                        </a>
+                                        <form th:if="${a.aktif}" th:action="@{/show-account/delete/{id}(id=${a.id})}" method="post"
+                                              th:attr="data-konfirmasi=|Hapus akun ${a.label}? Akun yang pernah dipakai di jurnal akan dinonaktifkan agar riwayatnya tetap tersimpan.|">
+                                            <button class="coa-action coa-action-danger workspace-button" type="submit"
+                                                    th:attr="aria-label=|Hapus atau nonaktifkan ${a.label}|" title="Hapus atau nonaktifkan akun">
+                                                <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+                                                <span>Hapus</span>
+                                            </button>
+                                        </form>
+                                        <form th:unless="${a.aktif}" th:action="@{/show-account/aktifkan/{id}(id=${a.id})}" method="post">
+                                            <button class="coa-action workspace-button" type="submit"
+                                                    th:attr="aria-label=|Aktifkan ${a.label}|" title="Aktifkan akun">
+                                                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                                                <span>Aktifkan</span>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="coa-empty" id="kosongFilter" hidden th:if="${total > 0}">
+                        <span class="coa-empty-icon"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></span>
+                        <h4>Tidak ada akun yang cocok</h4>
+                        <p>Ubah kata kunci atau atur ulang filter.</p>
+                    </div>
+                </section>
             </main>
         </div>
     </div>
 
     <div th:replace="~{fragments/layout :: skrip}"></div>
-    <script type="module" th:src="@{/js/data-akun-motion.js}"></script>
+    <script th:src="@{/js/data-akun.js}"></script>
 </body>
-
 </html>

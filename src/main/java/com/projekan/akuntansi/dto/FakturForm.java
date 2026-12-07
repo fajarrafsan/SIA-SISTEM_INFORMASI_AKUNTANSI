@@ -8,6 +8,8 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 import com.projekan.akuntansi.models.CaraBayar;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertFalse;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -28,6 +30,7 @@ public class FakturForm {
     @NotNull(message = "Cara bayar harus dipilih.")
     private CaraBayar caraBayar = CaraBayar.TUNAI;
 
+    @Valid
     private List<ItemForm> items = new ArrayList<>();
 
     public FakturForm() {
@@ -59,6 +62,7 @@ public class FakturForm {
             return produkId == null && (kuantitas == null || kuantitas <= 0);
         }
 
+        @AssertFalse(message = "Pilih produk dan isi kuantitas minimal 1.")
         public boolean isTidakLengkap() {
             return !isKosong() && (produkId == null || kuantitas == null || kuantitas <= 0);
         }

@@ -1,8 +1,12 @@
 package com.projekan.akuntansi.controllers;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.ZoneId;
+import java.util.Comparator;
 import java.util.List;
 
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -15,12 +19,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.projekan.akuntansi.dto.JurnalForm;
+import com.projekan.akuntansi.dto.PeriodeOption;
 import com.projekan.akuntansi.models.JenisSaldo;
 import com.projekan.akuntansi.models.Jurnal;
 import com.projekan.akuntansi.models.StatusJurnal;
 import com.projekan.akuntansi.models.TipeJurnal;
 import com.projekan.akuntansi.models.User;
 import com.projekan.akuntansi.services.AccountService;
+import com.projekan.akuntansi.services.AkuntansiException;
 import com.projekan.akuntansi.services.JurnalService;
 import com.projekan.akuntansi.services.PeriodeService;
 import com.projekan.akuntansi.services.UserService;
@@ -51,33 +57,43 @@ public class JurnalController {
         @GetMapping("/jurnal/show")
         public String arsipJurnal(Model model) {
                 User user = userService.pembukuanSaatIni();
-                model.addAttribute("user", user);
-                model.addAttribute("jumlahDraft", jurnalService.jumlahDraft(user));
-                konteksPeriode.isi(model, user, null, null);
+                List<PeriodeOption> periode = konteksPeriode.daftar(user);
+                model.addAttribute("daftarPeriode", periode);
+                model.addAttribute("jumlahJurnal", periode.stream().mapToLong(PeriodeOption::getJumlahJurnal).sum());
+                model.addAttribute("jumlahDraft", periode.stream().mapToLong(PeriodeOption::getJumlahDraf).sum());
                 return "show-jurnal";
         }
 
         /** Rincian jurnal satu periode, disajikan sebagai entri utuh per transaksi. */
         @GetMapping("/jurnal-umum/{tahun}/{bulan}")
         public String rincianPeriode(@PathVariable int tahun, @PathVariable int bulan,
-                        @RequestParam(value = "tipe", required = false) TipeJurnal tipe, Model model) {
+                        @RequestParam(value = "tipe", required = false) TipeJurnal tipe,
+                        @RequestParam(value = "status", required = false) StatusJurnal status, Model model) {
                 User user = userService.pembukuanSaatIni();
+                YearMonth periode = YearMonth.of(tahun, bulan);
+                LocalDate hariIni = LocalDate.now(ZoneId.of("Asia/Jakarta"));
+                List<Jurnal> semua = jurnalService.jurnalPeriode(user, tahun, bulan);
+                List<Jurnal> hasil = semua.stream()
+                                .filter(j -> tipe == null || j.getTipe() == tipe)
+                                .filter(j -> status == null || j.getStatus() == status)
+                                .sorted(Comparator.comparing(Jurnal::getTanggal).thenComparing(Jurnal::getId).reversed())
+                                .toList();
 
-                List<Jurnal> jurnals = tipe == null
-                                ? jurnalService.jurnalPeriode(user, tahun, bulan)
-                                : jurnalService.jurnalPeriode(user, tahun, bulan, List.of(tipe));
-
-                model.addAttribute("jurnals", jurnals);
+                model.addAttribute("jurnals", hasil);
+                model.addAttribute("jumlahJurnal", semua.size());
                 model.addAttribute("tahun", tahun);
                 model.addAttribute("bulan", bulan);
                 model.addAttribute("tipeTerpilih", tipe);
+                model.addAttribute("statusTerpilih", status);
+                model.addAttribute("statusJurnalList", StatusJurnal.values());
                 model.addAttribute("tipeJurnalList", TipeJurnal.values());
+                model.addAttribute("tanggalCatat", periode.equals(YearMonth.from(hariIni)) ? hariIni : periode.atDay(1));
                 model.addAttribute("periodeTertutup", periodeService.tertutup(user, tahun, bulan));
-                model.addAttribute("totalDebit", jurnals.stream()
+                model.addAttribute("totalDebit", semua.stream()
                                 .filter(Jurnal::isPosted).map(Jurnal::getTotalDebit).reduce(Uang.NOL, Uang::tambah));
-                model.addAttribute("totalKredit", jurnals.stream()
+                model.addAttribute("totalKredit", semua.stream()
                                 .filter(Jurnal::isPosted).map(Jurnal::getTotalKredit).reduce(Uang.NOL, Uang::tambah));
-                model.addAttribute("jumlahDraft", jurnals.stream()
+                model.addAttribute("jumlahDraft", semua.stream()
                                 .filter(j -> j.getStatus() == StatusJurnal.DRAFT).count());
                 konteksPeriode.isi(model, user, tahun, bulan);
 
@@ -87,9 +103,11 @@ public class JurnalController {
         // ----------------------------------------------------------------- membuat
 
         @GetMapping("/jurnal/create")
-        public String formBuat(@RequestParam(value = "tipe", required = false) TipeJurnal tipe, Model model) {
+        public String formBuat(@RequestParam(value = "tipe", required = false) TipeJurnal tipe,
+                        @RequestParam(name = "tanggal", required = false)
+                        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tanggal, Model model) {
                 JurnalForm form = new JurnalForm();
-                form.setTanggal(LocalDate.now());
+                form.setTanggal(tanggal == null ? LocalDate.now() : tanggal);
                 form.setTipe(tipe == null ? TipeJurnal.UMUM : tipe);
                 siapkanFormBuat(model, form);
                 return "add-jurnal";
@@ -117,16 +135,22 @@ public class JurnalController {
                 }
 
                 boolean langsungPosting = "posting".equals(aksi) && pengguna.isManajer();
-                Jurnal jurnal = jurnalService.simpan(user, form, langsungPosting);
+                Jurnal jurnal;
+                try {
+                        jurnal = jurnalService.simpan(user, form, langsungPosting);
+                } catch (AkuntansiException e) {
+                        model.addAttribute("galat", e.getMessage());
+                        siapkanFormBuat(model, form);
+                        return "add-jurnal";
+                }
 
                 redirect.addFlashAttribute("sukses", String.format(
                                 "Jurnal %s tersimpan%s. Total debit dan kredit sama-sama %s.",
                                 jurnal.getNoBukti(),
-                                langsungPosting ? " dan langsung diposting" : " sebagai draft",
-                                Uang.rupiah(jurnal.getTotalDebit())));
+                                langsungPosting ? " dan langsung diposting" : " sebagai draf",
+                                Uang.rupiahRinci(jurnal.getTotalDebit())));
 
-                return "redirect:/jurnal-umum/" + jurnal.getTanggal().getYear()
-                                + "/" + jurnal.getTanggal().getMonthValue();
+                return bukaEntri(jurnal);
         }
 
         private void siapkanFormBuat(Model model, JurnalForm form) {
@@ -148,8 +172,7 @@ public class JurnalController {
                 Jurnal jurnal = jurnalService.posting(user, id);
                 redirect.addFlashAttribute("sukses", "Jurnal " + jurnal.getNoBukti()
                                 + " berhasil diposting dan kini masuk ke buku besar.");
-                return "redirect:/jurnal-umum/" + jurnal.getTanggal().getYear()
-                                + "/" + jurnal.getTanggal().getMonthValue();
+                return bukaEntri(jurnal);
         }
 
         @PostMapping("/jurnal/{id}/pembalik")
@@ -161,8 +184,7 @@ public class JurnalController {
                 Jurnal pembalik = jurnalService.buatPembalik(user, id, LocalDate.now(), alasan);
                 redirect.addFlashAttribute("sukses", "Jurnal pembalik " + pembalik.getNoBukti()
                                 + " dibuat. Jurnal asalnya sengaja dibiarkan utuh agar jejak koreksinya terlihat.");
-                return "redirect:/jurnal-umum/" + pembalik.getTanggal().getYear()
-                                + "/" + pembalik.getTanggal().getMonthValue();
+                return bukaEntri(pembalik);
         }
 
         @PostMapping("/jurnal/{id}/hapus")
@@ -172,14 +194,20 @@ public class JurnalController {
                 Jurnal jurnal = jurnalService.ambilMilik(user, id);
                 if (!pengguna.isManajer()
                                 && !pengguna.getUsername().equals(jurnal.getDibuatOleh())) {
-                        throw new com.projekan.akuntansi.services.AkuntansiException(
+                        throw new AkuntansiException(
                                         "Staf hanya dapat menghapus draft yang dibuatnya sendiri.");
                 }
                 int tahun = jurnal.getTanggal().getYear();
                 int bulan = jurnal.getTanggal().getMonthValue();
 
                 jurnalService.hapusDraft(user, id);
-                redirect.addFlashAttribute("sukses", "Draft jurnal " + jurnal.getNoBukti() + " dihapus.");
+                redirect.addFlashAttribute("sukses", "Draf jurnal " + jurnal.getNoBukti() + " dihapus.");
                 return "redirect:/jurnal-umum/" + tahun + "/" + bulan;
+        }
+
+        private String bukaEntri(Jurnal jurnal) {
+                LocalDate tanggal = jurnal.getTanggal();
+                return "redirect:/jurnal-umum/" + tanggal.getYear() + "/" + tanggal.getMonthValue()
+                                + "#jurnal-" + jurnal.getId();
         }
 }

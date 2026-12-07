@@ -1,130 +1,143 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: kepala('Pelanggan')}"></head>
-<body class="halaman-pelanggan tema-gelap">
-    <!-- Gerbang animasi: pasang sebelum konten agar elemen bergerak tidak
-         berkedip saat halaman masih dimuat. -->
-    <style>.js-motion [data-gerak] { opacity: 0; }</style>
-    <script>document.documentElement.classList.add('js-motion');</script>
+<body class="halaman-pelanggan tema-gelap workspace-theme">
     <link rel="stylesheet" th:href="@{/css/tema-gelap.css}">
-<div class="app-shell">
-    <aside th:replace="~{fragments/layout :: sidebar('pelanggan')}"></aside>
+    <link rel="stylesheet" th:href="@{/css/workspace.css}">
+    <link rel="stylesheet" th:href="@{/css/form-master.css}">
+    <link rel="stylesheet" th:href="@{/css/pelanggan.css}">
 
-    <div class="page-shell">
-        <header th:replace="~{fragments/layout :: topbar('Siklus Penjualan', 'Pelanggan')}"></header>
+    <div class="app-shell">
+        <aside th:replace="~{fragments/layout :: sidebar('pelanggan')}"></aside>
 
-        <main class="main-content">
-            <nav class="breadcrumb">
-                <a th:href="@{/dashboard}">Dashboard</a>
-                <i class="fa-solid fa-chevron-right"></i>
-                <span>Pelanggan</span>
-            </nav>
+        <div class="page-shell">
+            <header th:replace="~{fragments/layout :: topbar('Siklus Penjualan', 'Pelanggan')}"></header>
 
-            <div th:replace="~{fragments/layout :: flash}"></div>
+            <main class="main-content workspace-content" th:with="jumlah=${#lists.size(pelangganList)}">
+                <div th:replace="~{fragments/layout :: flash}"></div>
 
-            <section class="page-heading" data-gerak>
-                <div>
-                    <span class="page-badge"><i class="fa-solid fa-users"></i> DATA MASTER</span>
-                    <h2>Pelanggan</h2>
-                    <p>Pihak yang menjadi lawan transaksi penjualan, dan yang menimbulkan piutang usaha.</p>
+                <div class="workspace-heading">
+                    <div>
+                        <h2 id="judul-daftar-pelanggan">Daftar pelanggan</h2>
+                        <p>Data pelanggan tersedia saat membuat faktur penjualan.</p>
+                    </div>
+                    <a class="workspace-button workspace-button-primary" href="#form-pelanggan" data-buka-form-master>
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah pelanggan
+                    </a>
                 </div>
-            </section>
 
-            <div class="grid-sidebar">
-                <section class="card" data-gerak>
-                    <div class="card-header">
+                <dialog class="master-editor" id="form-pelanggan" aria-labelledby="judul-form-pelanggan" open>
+                    <header class="master-editor-kepala">
+                        <span class="master-ikon" aria-hidden="true"><i class="fa-solid fa-user-plus"></i></span>
                         <div>
-                            <span class="section-kicker">BARU</span>
-                            <h3>Tambah pelanggan</h3>
+                            <h3 id="judul-form-pelanggan">Tambah pelanggan</h3>
+                            <p>Kode dan nama wajib diisi.</p>
                         </div>
-                    </div>
-                    <div class="card-body">
-                        <form th:action="@{/penjualan/pelanggan}" th:object="${pelanggan}" method="post"
-                              style="display: flex; flex-direction: column; gap: 15px;">
+                    </header>
 
-                            <div class="form-group">
-                                <label for="kode">Kode <span class="wajib">*</span></label>
-                                <div class="field">
-                                    <i class="fa-solid fa-hashtag"></i>
-                                    <input type="text" id="kode" th:field="*{kode}" maxlength="20"
-                                           required placeholder="Contoh: PLG-001">
-                                </div>
-                                <p class="field-error" th:if="${#fields.hasErrors('kode')}" th:errors="*{kode}"></p>
+                    <form class="master-form" th:action="@{/penjualan/pelanggan}" th:object="${pelanggan}" method="post">
+                        <div class="master-form-kolom">
+                            <div class="master-field">
+                                <label for="kode">Kode pelanggan</label>
+                                <input class="master-input master-input-kode" type="text" id="kode" th:field="*{kode}"
+                                       required maxlength="20" placeholder="Mis. PLG-001" autocomplete="off" spellcheck="false"
+                                       th:attr="aria-invalid=${#fields.hasErrors('kode') ? 'true' : null},
+                                                aria-describedby=${#fields.hasErrors('kode') ? 'galat-kode-pelanggan' : null}">
+                                <p class="master-galat" id="galat-kode-pelanggan" th:errors="*{kode}"></p>
                             </div>
-
-                            <div class="form-group">
-                                <label for="nama">Nama <span class="wajib">*</span></label>
-                                <div class="field">
-                                    <i class="fa-solid fa-user"></i>
-                                    <input type="text" id="nama" th:field="*{nama}" maxlength="100" required>
-                                </div>
-                                <p class="field-error" th:if="${#fields.hasErrors('nama')}" th:errors="*{nama}"></p>
+                            <div class="master-field">
+                                <label for="nama">Nama pelanggan</label>
+                                <input class="master-input" type="text" id="nama" th:field="*{nama}"
+                                       required maxlength="100" placeholder="Mis. Toko Sejahtera" autocomplete="off"
+                                       th:attr="aria-invalid=${#fields.hasErrors('nama') ? 'true' : null},
+                                                aria-describedby=${#fields.hasErrors('nama') ? 'galat-nama-pelanggan' : null}">
+                                <p class="master-galat" id="galat-nama-pelanggan" th:errors="*{nama}"></p>
                             </div>
-
-                            <div class="form-group">
-                                <label for="telepon">Telepon</label>
-                                <div class="field">
-                                    <i class="fa-solid fa-phone"></i>
-                                    <input type="text" id="telepon" th:field="*{telepon}" maxlength="30">
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="alamat">Alamat</label>
-                                <div class="field">
-                                    <i class="fa-solid fa-location-dot"></i>
-                                    <textarea id="alamat" th:field="*{alamat}" maxlength="200" rows="3"></textarea>
-                                </div>
-                            </div>
-
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fa-regular fa-floppy-disk"></i> Simpan Pelanggan
-                            </button>
-                        </form>
-                    </div>
-                </section>
-
-                <section class="card" data-gerak>
-                    <div class="card-header">
-                        <div>
-                            <span class="section-kicker">DAFTAR</span>
-                            <h3 th:text="${#lists.size(pelangganList)} + ' pelanggan'">0 pelanggan</h3>
                         </div>
-                    </div>
+                        <div class="master-field">
+                            <label for="telepon">Nomor telepon <span>Opsional</span></label>
+                            <input class="master-input" type="tel" id="telepon" th:field="*{telepon}"
+                                   maxlength="30" placeholder="Mis. 0812 0000 0000" autocomplete="off"
+                                   th:attr="aria-invalid=${#fields.hasErrors('telepon') ? 'true' : null},
+                                            aria-describedby=${#fields.hasErrors('telepon') ? 'galat-telepon-pelanggan' : null}">
+                            <p class="master-galat" id="galat-telepon-pelanggan" th:errors="*{telepon}"></p>
+                        </div>
+                        <div class="master-field">
+                            <label for="alamat">Alamat <span>Opsional</span></label>
+                            <textarea class="master-input" id="alamat" th:field="*{alamat}" maxlength="200" rows="3"
+                                      th:attr="aria-invalid=${#fields.hasErrors('alamat') ? 'true' : null},
+                                               aria-describedby=${#fields.hasErrors('alamat') ? 'galat-alamat-pelanggan' : null}"></textarea>
+                            <p class="master-galat" id="galat-alamat-pelanggan" th:errors="*{alamat}"></p>
+                        </div>
+                        <div class="master-form-aksi">
+                            <button class="workspace-button" type="button" data-tutup-form-master hidden>Tutup</button>
+                            <button class="workspace-button workspace-button-primary" type="submit">Simpan pelanggan</button>
+                        </div>
+                    </form>
+                </dialog>
 
-                    <div class="kosong" th:if="${#lists.isEmpty(pelangganList)}">
-                        <i class="fa-solid fa-users"></i>
+                <section class="workspace-panel pelanggan-daftar" aria-labelledby="judul-daftar-pelanggan" data-saring="pelanggan">
+                    <header class="pelanggan-daftar-kepala">
+                        <div class="pelanggan-jumlah">
+                            <span class="master-ikon" aria-hidden="true"><i class="fa-solid fa-users"></i></span>
+                            <p data-saring-jumlah role="status" th:text="|${jumlah} pelanggan|">0 pelanggan</p>
+                        </div>
+                        <div class="workspace-search" th:if="${jumlah > 0}" data-saring-kontrol hidden>
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <label class="workspace-sr-only" for="cari-pelanggan">Cari nama, kode, telepon, atau alamat</label>
+                            <input id="cari-pelanggan" type="search" data-saring-input
+                                   placeholder="Cari nama, kode, telepon, atau alamat…" autocomplete="off">
+                        </div>
+                    </header>
+
+                    <div class="pelanggan-kosong" th:if="${jumlah == 0}">
                         <h3>Belum ada pelanggan</h3>
-                        <p>Tambahkan pelanggan pertama lewat form di samping.</p>
+                        <p>Gunakan tombol <strong>Tambah pelanggan</strong> untuk membuat data pertama.</p>
                     </div>
 
-                    <div class="table-wrap" th:unless="${#lists.isEmpty(pelangganList)}">
-                        <table class="data">
-                            <thead>
-                            <tr>
-                                <th scope="col">Kode</th>
-                                <th scope="col">Nama</th>
-                                <th scope="col">Telepon</th>
-                                <th scope="col">Alamat</th>
+                    <table class="pelanggan-tabel" th:if="${jumlah > 0}" data-saring-hasil
+                           role="table" aria-labelledby="judul-daftar-pelanggan">
+                        <thead role="rowgroup">
+                            <tr role="row">
+                                <th scope="col" role="columnheader">Pelanggan</th>
+                                <th scope="col" role="columnheader">Nomor telepon</th>
+                                <th scope="col" role="columnheader">Alamat</th>
                             </tr>
-                            </thead>
-                            <tbody>
-                            <tr th:each="p : ${pelangganList}">
-                                <td class="kode" th:text="${p.kode}">PLG-001</td>
-                                <td><strong th:text="${p.nama}">Toko A</strong></td>
-                                <td th:text="${p.telepon} ?: '—'">—</td>
-                                <td th:text="${p.alamat} ?: '—'">—</td>
+                        </thead>
+                        <tbody role="rowgroup">
+                            <tr class="pelanggan-entri" role="row" th:each="p : ${pelangganList}"
+                                th:with="telepon=${#strings.defaultString(p.telepon, '')}, alamat=${#strings.defaultString(p.alamat, '')}"
+                                th:attr="data-saring-item=|${p.kode} ${p.nama} ${telepon} ${alamat}|">
+                                <th class="pelanggan-identitas" scope="row" role="rowheader">
+                                    <strong th:text="${p.nama}">Toko Sejahtera</strong>
+                                    <code th:text="${p.kode}">PLG-001</code>
+                                </th>
+                                <td class="pelanggan-kontak" role="cell">
+                                    <span class="pelanggan-label-ponsel" aria-hidden="true">Nomor telepon</span>
+                                    <span th:if="${!#strings.isEmpty(telepon)}" th:text="${telepon}">0812 0000 0000</span>
+                                    <span class="pelanggan-tanpa-data" th:if="${#strings.isEmpty(telepon)}">Belum diisi</span>
+                                </td>
+                                <td class="pelanggan-alamat" role="cell">
+                                    <span class="pelanggan-label-ponsel" aria-hidden="true">Alamat</span>
+                                    <span class="pelanggan-alamat-teks" th:if="${!#strings.isEmpty(alamat)}" th:text="${alamat}">Bandung</span>
+                                    <span class="pelanggan-tanpa-data" th:if="${#strings.isEmpty(alamat)}">Belum diisi</span>
+                                </td>
                             </tr>
-                            </tbody>
-                        </table>
+                        </tbody>
+                    </table>
+
+                    <div class="pelanggan-kosong" th:if="${jumlah > 0}" data-saring-kosong hidden>
+                        <h3>Pelanggan tidak ditemukan</h3>
+                        <p>Coba cari dengan kode, nama, telepon, atau bagian dari alamat.</p>
+                        <button class="workspace-button" type="button" data-saring-reset>Bersihkan pencarian</button>
                     </div>
                 </section>
-            </div>
-        </main>
+            </main>
+        </div>
     </div>
-</div>
 
-<div th:replace="~{fragments/layout :: skrip}"></div>
-<script type="module" th:src="@{/js/jurnal-motion.js}"></script>
+    <div th:replace="~{fragments/layout :: skrip}"></div>
+    <script th:src="@{/js/saring-daftar.js}"></script>
+    <script th:src="@{/js/form-master.js}"></script>
 </body>
 </html>

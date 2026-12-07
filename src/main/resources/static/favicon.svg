@@ -1,28 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="1" x2="1" y2="0">
-      <stop offset="0" stop-color="#0f172a"/>
-      <stop offset="1" stop-color="#0e2347"/>
-    </linearGradient>
-    <linearGradient id="fill" gradientUnits="userSpaceOnUse" x1="14.5" y1="0" x2="49.4" y2="0">
-      <stop offset="0" stop-color="#34d399"/>
-      <stop offset=".5" stop-color="#4abcca"/>
-      <stop offset="1" stop-color="#60a5fa"/>
-    </linearGradient>
-  </defs>
-
-  <rect x="1" y="1" width="62" height="62" rx="15" fill="url(#bg)"
-        stroke="rgba(255,255,255,.10)" stroke-width="1.5"/>
-
-  <g fill="url(#fill)">
-    <rect x="14.5" y="35" width="9.5" height="16" rx="3.2"/>
-    <rect x="27.2" y="27" width="9.5" height="24" rx="3.2"/>
-    <rect x="39.9" y="18" width="9.5" height="33" rx="3.2"/>
-  </g>
-
-  <g stroke="#93c5fd" stroke-opacity=".65" stroke-width="1.6" stroke-linecap="round">
-    <path d="M44.6 15.4 L52.5 8.6" fill="none"/>
-  </g>
-  <circle cx="44.6" cy="15.4" r="2.7" fill="#93c5fd"/>
-  <circle cx="53" cy="8.2" r="1.9" fill="#bfdbfe" opacity=".85"/>
+  <title>SIA-Net</title>
+  <rect width="64" height="64" rx="15" fill="#5745b7"/>
+  <path d="M48 16H26L16 26v10h18l-8-8h-2l4-4h20z" fill="#fff"/>
+  <path d="M16 48h22l10-10V28H30l8 8h2l-4 4H16z" fill="#ded5fc"/>
 </svg>
