@@ -16,12 +16,12 @@
                 <div th:replace="~{fragments/layout :: flash}"></div>
 
                 <section class="workspace-heading" aria-labelledby="judul-bagan">
-                    <h2 id="judul-bagan">Kelola bagan akun</h2>
+                    <h2 id="judul-bagan" th:text="${adalahManajer ? 'Kelola bagan akun' : 'Bagan akun'}">Kelola bagan akun</h2>
                     <div class="workspace-actions">
                         <a class="workspace-button" th:href="@{/jurnal/show}">
                             <i class="fa-solid fa-book" aria-hidden="true"></i> Jurnal umum
                         </a>
-                        <a class="workspace-button workspace-button-primary" th:href="@{/show-account/add}">
+                        <a class="workspace-button workspace-button-primary" th:if="${adalahManajer}" th:href="@{/show-account/add}">
                             <i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah akun
                         </a>
                     </div>
@@ -171,7 +171,7 @@
                     <div class="coa-empty" th:if="${total == 0}">
                         <span class="coa-empty-icon"><i class="fa-solid fa-sitemap" aria-hidden="true"></i></span>
                         <h4>Belum ada akun terdaftar</h4>
-                        <a class="workspace-button" th:href="@{/show-account/add}">Tambah akun pertama</a>
+                        <a class="workspace-button" th:if="${adalahManajer}" th:href="@{/show-account/add}">Tambah akun pertama</a>
                     </div>
 
                     <table th:if="${total > 0}" class="coa-table" id="tabelAkun" role="table" aria-labelledby="judul-daftar-akun">
@@ -180,7 +180,7 @@
                             <col class="coa-col-type">
                             <col class="coa-col-balance">
                             <col class="coa-col-status">
-                            <col class="coa-col-actions">
+                            <col class="coa-col-actions" th:if="${adalahManajer}">
                         </colgroup>
                         <thead role="rowgroup">
                             <tr role="row">
@@ -188,7 +188,7 @@
                                 <th scope="col" role="columnheader">Klasifikasi</th>
                                 <th scope="col" role="columnheader">Saldo normal</th>
                                 <th scope="col" role="columnheader">Status</th>
-                                <th scope="col" role="columnheader">Aksi</th>
+                                <th scope="col" role="columnheader" th:if="${adalahManajer}">Aksi</th>
                             </tr>
                         </thead>
                         <tbody role="rowgroup">
@@ -223,7 +223,7 @@
                                     <span class="coa-tag coa-status-tag" th:classappend="${a.aktif ? 'coa-tag-active' : 'coa-tag-inactive'}"
                                           th:text="${a.aktif ? 'Aktif' : 'Nonaktif'}">Aktif</span>
                                 </td>
-                                <td class="coa-actions-cell" role="cell">
+                                <td class="coa-actions-cell" role="cell" th:if="${adalahManajer}">
                                     <div class="coa-row-actions">
                                         <a class="coa-action workspace-button" th:href="@{/show-account/edit/{id}(id=${a.id})}"
                                            th:attr="aria-label=|Ubah ${a.label}|" title="Ubah akun">

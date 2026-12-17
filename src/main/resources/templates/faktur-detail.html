@@ -50,6 +50,8 @@
                                     <span class="faktur-status"
                                           th:classappend="${faktur.caraBayar.name() == 'TUNAI' ? 'faktur-status-tunai' : 'faktur-status-kredit'}"
                                           th:text="${faktur.caraBayar.label}">Tunai</span>
+                                    <span th:if="${faktur.dibatalkan}" class="faktur-status faktur-status-waspada"
+                                          th:text="${faktur.alasanBatal != null ? 'Dibatalkan — ' + faktur.alasanBatal : 'Dibatalkan'}">Dibatalkan</span>
                                 </dd>
                             </div>
                         </dl>

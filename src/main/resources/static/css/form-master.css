@@ -46,7 +46,7 @@
     border-bottom: 1px solid var(--workspace-line);
 }
 
-.master-editor-kepala h3 { color: var(--workspace-ink); font-size: 19px; }
+.master-editor-kepala :is(h2, h3) { color: var(--workspace-ink); font-size: 19px; }
 .master-editor-kepala p { margin: 3px 0 0; color: var(--workspace-muted); font-size: 14px; }
 
 .master-form {

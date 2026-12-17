@@ -1,12 +1,14 @@
 package com.projekan.akuntansi.services;
 
-import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Date;
 
 import javax.crypto.SecretKey;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+
+import com.projekan.akuntansi.models.User;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
@@ -17,34 +19,62 @@ import io.jsonwebtoken.security.Keys;
  * Pembuat dan pemeriksa token JWT untuk sesi masuk.
  *
  * <p>
- * Token memuat username sebagai subjek dan peran sebagai klaim, ditandatangani
- * HMAC-SHA256 dengan kunci rahasia. Hasilnya disimpan pada cookie HttpOnly,
- * sehingga tidak dapat dibaca skrip di browser. Masa berlaku singkat (bawaan
- * 24 jam) membuat token yang bocor cepat kehilangan nilainya.
+ * Token memuat username sebagai subjek, peran, dan nomor sesi akun,
+ * ditandatangani HMAC-SHA256 dengan kunci rahasia. Di web, token disimpan pada
+ * cookie HttpOnly yang diperpanjang selama halamannya dipakai. Di aplikasi HP
+ * masa berlakunya lebih panjang supaya kasir tidak terlempar keluar di tengah
+ * transaksi.
+ *
+ * <p>
+ * Token tetap bisa dimatikan sebelum habis: status akses dan nomor sesi dibaca
+ * ulang pada setiap permintaan, dan nomor sesi naik setiap passwordnya berganti.
  */
 @Service
 public class JwtService {
 
-    private final SecretKey kunci;
-    private final long masaBerlakuDetik;
+    private static final String KLAIM_SESI = "sesi";
 
-    public JwtService(
-            @Value("${app.jwt.secret}") String rahasia,
-            @Value("${app.jwt.expirasi-jam:24}") long expirasiJam) {
-        this.kunci = Keys.hmacShaKeyFor(rahasia.getBytes(StandardCharsets.UTF_8));
-        this.masaBerlakuDetik = expirasiJam * 3600;
+    private final SecretKey kunci;
+    private final Duration masaWeb;
+    private final Duration masaHp;
+
+    /** Token beserta umurnya. */
+    public record TokenMasuk(String nilai, long berlakuDetik) {
     }
 
-    /** Membuat token login untuk pengguna dengan perannya. */
-    public String buatToken(String username, String role) {
+    public JwtService(
+            @Value("${app.jwt.secret:}") String rahasia,
+            @Value("${app.jwt.berkas-kunci}") String berkasKunci,
+            @Value("${app.jwt.expirasi-jam:24}") long jamWeb,
+            @Value("${app.jwt.expirasi-hari-hp:30}") long hariHp) {
+        this.kunci = Keys.hmacShaKeyFor(KunciJwt.muat(rahasia, berkasKunci));
+        this.masaWeb = Duration.ofHours(jamWeb);
+        this.masaHp = Duration.ofDays(hariHp);
+    }
+
+    public TokenMasuk tokenWeb(User user) {
+        return buat(user.getUsername(), user.getRole().name(), user.getVersiSesi(), masaWeb);
+    }
+
+    public TokenMasuk tokenWeb(PenggunaMasuk pengguna) {
+        return buat(pengguna.getUsername(), pengguna.getRole(), pengguna.getVersiSesi(), masaWeb);
+    }
+
+    public TokenMasuk tokenHp(User user) {
+        return buat(user.getUsername(), user.getRole().name(), user.getVersiSesi(), masaHp);
+    }
+
+    private TokenMasuk buat(String username, String role, int versiSesi, Duration masa) {
         Date sekarang = new Date();
-        return Jwts.builder()
+        String nilai = Jwts.builder()
                 .subject(username)
                 .claim("role", role)
+                .claim(KLAIM_SESI, versiSesi)
                 .issuedAt(sekarang)
-                .expiration(new Date(sekarang.getTime() + masaBerlakuDetik * 1000))
+                .expiration(new Date(sekarang.getTime() + masa.toMillis()))
                 .signWith(kunci)
                 .compact();
+        return new TokenMasuk(nilai, masa.toSeconds());
     }
 
     /**
@@ -57,5 +87,15 @@ public class JwtService {
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
+    }
+
+    /** Token lama dari sebelum nomor sesi ada dianggap bernomor 0, sama dengan nilai awal akun. */
+    public static int versiSesi(Claims klaim) {
+        return klaim.get(KLAIM_SESI) instanceof Number n ? n.intValue() : 0;
+    }
+
+    /** Apakah cookie web sudah lewat separuh umurnya dan perlu diganti yang baru. */
+    public boolean perluDiperpanjang(Claims klaim) {
+        return klaim.getExpiration().getTime() - System.currentTimeMillis() < masaWeb.toMillis() / 2;
     }
 }

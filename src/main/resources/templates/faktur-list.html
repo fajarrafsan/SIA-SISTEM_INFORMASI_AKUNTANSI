@@ -94,6 +94,7 @@
                                     <span class="faktur-label-ponsel" aria-hidden="true">Cara bayar</span>
                                     <span class="faktur-status" th:classappend="${f.caraBayar.name() == 'TUNAI' ? 'faktur-status-tunai' : 'faktur-status-kredit'}"
                                           th:text="${f.caraBayar.label}">Tunai</span>
+                                    <span th:if="${f.dibatalkan}" class="faktur-status faktur-status-waspada">Dibatalkan</span>
                                 </td>
                                 <td role="cell" class="faktur-harga">
                                     <span class="faktur-label-ponsel" aria-hidden="true">Total</span>

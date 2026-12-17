@@ -70,10 +70,16 @@ public interface JurnalRepository extends JpaRepository<Jurnal, Long> {
             """)
     Optional<Jurnal> cariMilikPengguna(@Param("id") Long id, @Param("userId") Long userId);
 
-    /** Nomor bukti terakhir pada satu awalan, dipakai membuat nomor berikutnya. */
+    /**
+     * Nomor terakhir pada satu awalan. Diurutkan menurut panjangnya dulu: sebagai
+     * teks, "9999" lebih besar daripada "10000", sehingga {@code MAX} biasa akan
+     * macet begitu satu bulan melewati 9.999 nomor.
+     */
     @Query("""
-            SELECT MAX(j.noBukti) FROM Jurnal j
+            SELECT j.noBukti FROM Jurnal j
             WHERE j.user.id = :userId AND j.noBukti LIKE CONCAT(:awalan, '%')
+            ORDER BY LENGTH(j.noBukti) DESC, j.noBukti DESC
+            LIMIT 1
             """)
     String noBuktiTerakhir(@Param("userId") Long userId, @Param("awalan") String awalan);
 
@@ -87,4 +93,12 @@ public interface JurnalRepository extends JpaRepository<Jurnal, Long> {
 
     List<Jurnal> findByUserAndTanggalBetweenAndTipeOrderByTanggalAscIdAsc(
             User user, LocalDate dari, LocalDate sampai, TipeJurnal tipe);
+
+    /** Pembalik dari satu jurnal. Data lama bisa punya lebih dari satu; yang pertama yang dipakai. */
+    @Query("SELECT j FROM Jurnal j WHERE j.jurnalAsal.id = :jurnalId ORDER BY j.id ASC LIMIT 1")
+    Optional<Jurnal> pembalikDari(@Param("jurnalId") Long jurnalId);
+
+    /** Id jurnal yang sudah punya jurnal pembalik, yaitu yang sudah dibatalkan. */
+    @Query("SELECT j.jurnalAsal.id FROM Jurnal j WHERE j.user.id = :userId AND j.jurnalAsal IS NOT NULL")
+    List<Long> idJurnalDibalik(@Param("userId") Long userId);
 }

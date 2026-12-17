@@ -2,10 +2,6 @@ package com.projekan.akuntansi.controllers;
 
 import java.security.Principal;
 
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -15,15 +11,21 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.projekan.akuntansi.config.JwtAuthenticationFilter;
+import com.projekan.akuntansi.config.AlamatKlien;
+import com.projekan.akuntansi.config.CookieMasuk;
+import com.projekan.akuntansi.dto.FormDaftar;
+import com.projekan.akuntansi.models.StatusAkses;
 import com.projekan.akuntansi.models.User;
 import com.projekan.akuntansi.services.AkuntansiException;
+import com.projekan.akuntansi.services.GagalMasukException;
 import com.projekan.akuntansi.services.JwtService;
+import com.projekan.akuntansi.services.MasukService;
+import com.projekan.akuntansi.services.TerlaluSeringException;
 import com.projekan.akuntansi.services.UserService;
 import com.projekan.akuntansi.services.UserService.HasilPendaftaran;
 import com.projekan.akuntansi.services.UserService.HasilVerifikasi;
 
-import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
@@ -31,16 +33,13 @@ import jakarta.validation.Valid;
 public class AuthController {
 
     private final UserService userService;
-    private final AuthenticationManager authenticationManager;
+    private final MasukService masukService;
     private final JwtService jwtService;
-    private final int masaBerlakuJam;
 
-    public AuthController(UserService userService, AuthenticationManager authenticationManager, JwtService jwtService,
-            @Value("${app.jwt.expirasi-jam:24}") long masaBerlakuJam) {
+    public AuthController(UserService userService, MasukService masukService, JwtService jwtService) {
         this.userService = userService;
-        this.authenticationManager = authenticationManager;
+        this.masukService = masukService;
         this.jwtService = jwtService;
-        this.masaBerlakuJam = Math.toIntExact(masaBerlakuJam);
     }
 
     @GetMapping("/")
@@ -52,26 +51,28 @@ public class AuthController {
 
     @GetMapping("/register")
     public String formDaftar(Model model) {
-        model.addAttribute("user", new User());
+        model.addAttribute("user", new FormDaftar());
         return "register";
     }
 
     @PostMapping("/register")
-    public String prosesDaftar(@Valid @ModelAttribute("user") User user, BindingResult result, Model model,
-            RedirectAttributes redirect) {
+    public String prosesDaftar(@Valid @ModelAttribute("user") FormDaftar form, BindingResult result, Model model,
+            RedirectAttributes redirect, HttpServletRequest request) {
         if (result.hasErrors()) {
             return "register";
         }
         try {
-            HasilPendaftaran hasil = userService.daftar(user);
+            masukService.batasiPendaftaran(AlamatKlien.dari(request));
+            HasilPendaftaran hasil = userService.daftar(form.getUsername(), form.getEmail(), form.getPassword());
+            String persetujuan = hasil.user().getStatusAkses() == StatusAkses.MENUNGGU ? "&persetujuan" : "";
             if (!hasil.verifikasi().terkirim()) {
                 // Email gagal terkirim — jangan biarkan akunnya terkunci menunggu
                 // sesuatu yang tidak akan pernah datang. Tautannya ditampilkan
                 // langsung di halaman masuk sebagai jalan cadangan.
                 redirect.addFlashAttribute("tautanAktivasi", hasil.verifikasi().tautanAktivasi());
-                return "redirect:/login?daftar&email-gagal";
+                return "redirect:/login?daftar&email-gagal" + persetujuan;
             }
-            return "redirect:/login?daftar";
+            return "redirect:/login?daftar" + persetujuan;
         } catch (AkuntansiException e) {
             model.addAttribute("error", e.getMessage());
             return "register";
@@ -108,34 +109,30 @@ public class AuthController {
     }
 
     /**
-     * Login manual: memeriksa kredensial lewat {@link AuthenticationManager},
-     * menolak akun yang belum verifikasi email, lalu menerbitkan token JWT yang
+     * Login manual lewat {@link MasukService}, lalu menerbitkan token JWT yang
      * disimpan pada cookie HttpOnly sebagai pengganti sesi server.
      */
     @PostMapping("/login")
     public String prosesLogin(@RequestParam String username, @RequestParam String password,
-            HttpServletResponse response) {
-        User user = userService.findByUsername(username);
-        if (user == null) {
-            return "redirect:/login?error";
-        }
+            HttpServletRequest request, HttpServletResponse response, RedirectAttributes redirect) {
+        User user;
         try {
-            authenticationManager.authenticate(
-                    UsernamePasswordAuthenticationToken.unauthenticated(username, password));
-        } catch (BadCredentialsException e) {
-            return "redirect:/login?error";
-        }
-        if (!user.isEmailTerverifikasi()) {
-            return "redirect:/login?belum-verifikasi";
+            user = masukService.masuk(username, password, AlamatKlien.dari(request));
+        } catch (GagalMasukException e) {
+            return switch (e.getAlasan()) {
+                case SALAH -> "redirect:/login?error";
+                case BELUM_VERIFIKASI -> "redirect:/login?belum-verifikasi";
+                case MENUNGGU, DICABUT -> {
+                    redirect.addFlashAttribute("ditolak", e.getMessage());
+                    yield "redirect:/login";
+                }
+            };
+        } catch (TerlaluSeringException e) {
+            redirect.addFlashAttribute("ditolak", e.getMessage());
+            return "redirect:/login";
         }
 
-        String token = jwtService.buatToken(user.getUsername(), user.getRole().name());
-        Cookie cookie = new Cookie(JwtAuthenticationFilter.NAMA_COOKIE, token);
-        cookie.setHttpOnly(true);
-        cookie.setPath("/");
-        cookie.setMaxAge(masaBerlakuJam * 3600);
-        cookie.setAttribute("SameSite", "Lax");
-        response.addCookie(cookie);
+        CookieMasuk.pasang(request, response, jwtService.tokenWeb(user));
         return "redirect:/dashboard";
     }
 

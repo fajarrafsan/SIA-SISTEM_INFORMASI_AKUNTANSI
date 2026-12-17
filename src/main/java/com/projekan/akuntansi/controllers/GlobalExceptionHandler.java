@@ -35,8 +35,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AccessDeniedException.class)
     public String tanganiAksesDitolak(AccessDeniedException ex, Model model, HttpServletRequest request) {
         model.addAttribute("judul", "Akses ditolak");
-        model.addAttribute("pesan", "Tindakan ini hanya boleh dilakukan oleh Manajer Keuangan. "
-                + "Pemisahan wewenang ini disengaja: pihak yang mencatat jurnal bukan pihak yang mengesahkannya.");
+        model.addAttribute("pesan", "Tindakan ini hanya boleh dilakukan oleh Manajer Keuangan.");
         model.addAttribute("kembali", request.getHeader("Referer"));
         return "pesan-galat";
     }

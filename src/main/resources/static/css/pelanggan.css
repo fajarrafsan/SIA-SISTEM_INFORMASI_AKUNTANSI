@@ -50,8 +50,9 @@
     font-size: 13px;
 }
 
-.pelanggan-tabel thead th:first-child { width: 38%; }
-.pelanggan-tabel thead th:nth-child(2) { width: 23%; }
+.pelanggan-tabel thead th:first-child { width: 34%; }
+.pelanggan-tabel thead th:nth-child(2) { width: 22%; }
+.pelanggan-tabel thead th:last-child { width: 118px; }
 .pelanggan-entri:hover { background: var(--workspace-soft); }
 
 .pelanggan-identitas strong {
@@ -76,6 +77,7 @@
 
 .pelanggan-kontak { font-variant-numeric: tabular-nums; }
 .pelanggan-alamat-teks { white-space: pre-line; }
+.pelanggan-tabel .pelanggan-aksi { text-align: end; }
 .pelanggan-label-ponsel { display: none; }
 .pelanggan-tanpa-data { color: var(--workspace-muted); font-size: 14px; }
 
@@ -114,5 +116,7 @@
     .pelanggan-tabel .pelanggan-entri > * { display: block; padding: 0; border: 0; }
     .pelanggan-label-ponsel { display: block; color: var(--workspace-muted); font-size: 13px; font-weight: 650; }
     .pelanggan-identitas { grid-column: 1 / -1; margin-bottom: 2px; }
+    .pelanggan-tabel .pelanggan-aksi { grid-column: 1 / -1; text-align: start; }
+    .pelanggan-tabel .pelanggan-aksi:not(:has(a)) { display: none; }
     .pelanggan-tabel :is(.pelanggan-kontak, .pelanggan-alamat) { font-size: 14px; }
 }

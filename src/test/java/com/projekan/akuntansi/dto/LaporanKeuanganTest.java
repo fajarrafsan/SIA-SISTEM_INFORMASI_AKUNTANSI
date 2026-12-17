@@ -45,12 +45,13 @@ class LaporanKeuanganTest {
     }
 
     @Test
-    @DisplayName("Perubahan modal menambah laba dan mengurangi prive")
+    @DisplayName("Perubahan modal menambah setoran dan laba, lalu mengurangi prive")
     void perubahanModalMenghitungModalAkhir() {
         PerubahanModal laporan = new PerubahanModal(2026, 8,
-                new BigDecimal("10000000"), new BigDecimal("1200000"), new BigDecimal("500000"));
+                new BigDecimal("10000000"), new BigDecimal("2000000"),
+                new BigDecimal("1200000"), new BigDecimal("500000"));
 
-        assertEquals(0, laporan.getModalAkhir().compareTo(new BigDecimal("10700000")));
+        assertEquals(0, laporan.getModalAkhir().compareTo(new BigDecimal("12700000")));
     }
 
     @Test

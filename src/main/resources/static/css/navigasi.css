@@ -360,6 +360,8 @@
 }
 
 .logout-btn:hover { background: #fcecf1; }
+.profile-menu-tautan { color: #282341; text-decoration: none; }
+.profile-menu-tautan:hover { background: #f1effa; }
 
 @media (max-width: 860px) {
     body.menu-terbuka { overflow: hidden; }

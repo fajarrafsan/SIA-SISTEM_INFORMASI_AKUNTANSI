@@ -33,6 +33,14 @@ public class FakturForm {
     @Valid
     private List<ItemForm> items = new ArrayList<>();
 
+    /** Nomor HP atau ID pelanggan tujuan pengisian; opsional. */
+    private String nomorTujuan;
+
+    private String catatan;
+
+    /** Kunci acak formulir ini, supaya klik Simpan dua kali tetap satu faktur. */
+    private String kunci;
+
     public FakturForm() {
         for (int i = 0; i < 5; i++) {
             items.add(new ItemForm());

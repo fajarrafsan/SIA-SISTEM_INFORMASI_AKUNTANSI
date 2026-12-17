@@ -64,7 +64,7 @@ public class BukuBesarController {
                 : TahapNeracaSaldo.dariSlug(tahapSlug);
 
         List<Account> semuaAkun = accountService.semuaAkun(user);
-        List<BukuBesarAkun> ringkasan = bukuBesarService.semuaBukuBesar(user, tahun, bulan, tahap);
+        List<BukuBesarAkun> ringkasan = bukuBesarService.ringkasanBukuBesar(user, tahun, bulan, tahap);
 
         Long terpilih = akunId;
         if (terpilih == null && !ringkasan.isEmpty()) {

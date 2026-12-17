@@ -19,6 +19,7 @@
                 <div>
                     <strong>Aktifkan akun Anda</strong>
                     <p>Email verifikasi belum terkirim. Gunakan tautan ini untuk melanjutkan.</p>
+                    <p th:if="${param.persetujuan}">Setelah itu, minta manajer menyetujui akun Anda di menu Staf.</p>
                     <a class="auth-notice-action" th:href="${tautanAktivasi}">
                         Aktifkan akun <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                     </a>
@@ -31,6 +32,7 @@
                 <div>
                     <strong>Pendaftaran berhasil</strong>
                     <p>Buka tautan yang dikirim ke email Anda untuk mengaktifkan akun.</p>
+                    <p th:if="${param.persetujuan}">Setelah itu, minta manajer menyetujui akun Anda di menu Staf.</p>
                 </div>
             </div>
 
@@ -47,7 +49,7 @@
                 <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
                 <div>
                     <strong>Email terverifikasi</strong>
-                    <p>Akun Anda aktif. Silakan masuk.</p>
+                    <p>Silakan masuk. Akun staf baru juga perlu disetujui manajer lebih dulu.</p>
                 </div>
             </div>
 
@@ -67,6 +69,11 @@
             <div class="auth-notice auth-notice--galat" th:if="${param.error}" role="alert">
                 <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
                 <div>Periksa kembali nama pengguna dan kata sandi Anda.</div>
+            </div>
+
+            <div class="auth-notice auth-notice--galat" th:if="${ditolak}" role="alert">
+                <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                <div th:text="${ditolak}">Akun ini belum bisa masuk.</div>
             </div>
 
             <div class="auth-notice auth-notice--info" th:if="${param.logout}" role="status">
@@ -95,7 +102,7 @@
                     <label for="username">Nama pengguna</label>
                     <div class="auth-field">
                         <i class="fa-solid fa-user" aria-hidden="true"></i>
-                        <input type="text" id="username" name="username" placeholder="Mis. fajar_akuntansi"
+                        <input type="text" id="username" name="username" placeholder="Mis. budi_konter"
                                required autocomplete="username" autocapitalize="none" spellcheck="false">
                     </div>
                 </div>
@@ -110,6 +117,7 @@
                                 aria-controls="password" hidden>Lihat</button>
                     </div>
                     <p class="auth-caps" data-caps role="status" hidden>Caps Lock aktif</p>
+                    <a class="auth-lupa" th:href="@{/lupa-password}">Lupa kata sandi?</a>
                 </div>
 
                 <button type="submit" class="auth-submit" data-proses="Sedang masuk…">

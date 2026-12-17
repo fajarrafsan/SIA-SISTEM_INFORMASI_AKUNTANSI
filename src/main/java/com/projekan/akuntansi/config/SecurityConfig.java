@@ -87,7 +87,8 @@ public class SecurityConfig {
 
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/register", "/login", "/verifikasi-email", "/error", "/keamanan/**", "/css/**",
+                        .requestMatchers("/register", "/login", "/verifikasi-email", "/lupa-password",
+                                "/atur-ulang-password", "/error", "/keamanan/**", "/css/**",
                                 "/js/**", "/favicon.ico", "/favicon.svg", "/apple-touch-icon.png")
                         .permitAll()
                         .anyRequest().authenticated())

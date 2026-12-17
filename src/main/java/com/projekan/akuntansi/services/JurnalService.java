@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.data.domain.PageRequest;
@@ -26,7 +27,10 @@ import com.projekan.akuntansi.models.StatusJurnal;
 import com.projekan.akuntansi.models.StatusPeriode;
 import com.projekan.akuntansi.models.TipeJurnal;
 import com.projekan.akuntansi.models.User;
+import com.projekan.akuntansi.repository.FakturPenjualanRepository;
 import com.projekan.akuntansi.repository.JurnalRepository;
+import com.projekan.akuntansi.repository.KoreksiStokRepository;
+import com.projekan.akuntansi.repository.PembayaranPiutangRepository;
 import com.projekan.akuntansi.util.Uang;
 
 /**
@@ -47,11 +51,30 @@ public class JurnalService {
     private final AccountService accountService;
     private final PeriodeService periodeService;
 
+    private final KunciPembukuan kunciPembukuan;
+    private final FakturPenjualanRepository fakturRepository;
+    private final PembayaranPiutangRepository pembayaranRepository;
+    private final KoreksiStokRepository koreksiRepository;
+
     public JurnalService(JurnalRepository jurnalRepository, AccountService accountService,
-            PeriodeService periodeService) {
+            PeriodeService periodeService, KunciPembukuan kunciPembukuan,
+            FakturPenjualanRepository fakturRepository, PembayaranPiutangRepository pembayaranRepository,
+            KoreksiStokRepository koreksiRepository) {
         this.jurnalRepository = jurnalRepository;
         this.accountService = accountService;
         this.periodeService = periodeService;
+        this.kunciPembukuan = kunciPembukuan;
+        this.fakturRepository = fakturRepository;
+        this.pembayaranRepository = pembayaranRepository;
+        this.koreksiRepository = koreksiRepository;
+    }
+
+    /** Catatan lain yang menurunkan sebuah jurnal, misalnya satu transaksi penjualan. */
+    public record Sumber(String jenis, Long id, String nama) {
+
+        public static final String FAKTUR = "FAKTUR";
+        public static final String KASBON = "KASBON";
+        public static final String STOK = "STOK";
     }
 
     // ----------------------------------------------------------------- menyimpan
@@ -80,6 +103,7 @@ public class JurnalService {
                     "Satu transaksi minimal terdiri dari dua baris: satu di debit dan satu di kredit.");
         }
 
+        kunciPembukuan.ambil(user);
         periodeService.pastikanTerbuka(user, form.getTanggal());
 
         Jurnal jurnal = new Jurnal();
@@ -117,6 +141,7 @@ public class JurnalService {
     @Transactional
     public Jurnal simpanJurnalSistem(User user, LocalDate tanggal, String keterangan,
             TipeJurnal tipe, List<JurnalUmum> baris, boolean langsungPosting) {
+        kunciPembukuan.ambil(user);
         periodeService.pastikanTerbuka(user, tanggal);
 
         Jurnal jurnal = new Jurnal();
@@ -165,6 +190,7 @@ public class JurnalService {
      */
     @Transactional
     public Jurnal posting(User user, Long id) {
+        kunciPembukuan.ambil(user);
         Jurnal jurnal = ambilMilik(user, id);
         if (jurnal.isPosted()) {
             throw new AkuntansiException("Jurnal " + jurnal.getNoBukti() + " sudah diposting.");
@@ -181,15 +207,21 @@ public class JurnalService {
      * <p>
      * Jurnal yang sudah diposting tidak diubah maupun dihapus. Koreksi dilakukan
      * dengan mencatat entri berlawanan yang menunjuk ke jurnal asal, sehingga
-     * kesalahan dan perbaikannya sama-sama tetap terlihat di pembukuan.
+     * kesalahan dan perbaikannya sama-sama tetap terlihat di pembukuan. Satu
+     * jurnal hanya bisa dibalik satu kali.
      */
     @Transactional
     public Jurnal buatPembalik(User user, Long id, LocalDate tanggalPembalik, String alasan) {
+        kunciPembukuan.ambil(user);
         Jurnal asal = ambilMilik(user, id);
         if (!asal.isPosted()) {
             throw new AkuntansiException(
                     "Jurnal yang masih draft cukup dihapus, tidak perlu dibalik.");
         }
+        jurnalRepository.pembalikDari(id).ifPresent(lama -> {
+            throw new AkuntansiException("Jurnal " + asal.getNoBukti() + " sudah dibalik dengan "
+                    + lama.getNoBukti() + ".");
+        });
 
         LocalDate tanggal = tanggalPembalik == null ? LocalDate.now() : tanggalPembalik;
         periodeService.pastikanTerbuka(user, tanggal);
@@ -217,9 +249,74 @@ public class JurnalService {
         return jurnalRepository.save(pembalik);
     }
 
+    /**
+     * Membalik jurnal atas permintaan manajer dari halaman jurnal.
+     *
+     * <p>
+     * Jurnal milik transaksi, pembayaran kasbon, atau koreksi stok ditolak: membalik
+     * jurnalnya saja tidak mengembalikan stok, dan sisa kasbon pelanggan tidak
+     * ikut berubah, sehingga pembukuan dan catatan warungnya berselisih.
+     */
+    @Transactional
+    public Jurnal balikManual(User user, Long id, LocalDate tanggalPembalik, String alasan) {
+        kunciPembukuan.ambil(user);
+        Jurnal asal = ambilMilik(user, id);
+        if (asal.isPembalik()) {
+            throw new AkuntansiException("Jurnal pembalik tidak bisa dibalik lagi. "
+                    + "Kalau pembalikannya keliru, catat transaksinya sekali lagi sebagai jurnal baru.");
+        }
+        if (asal.getTipe() == TipeJurnal.PENUTUP) {
+            throw new AkuntansiException("Jurnal penutup tidak dibalik satu per satu. "
+                    + "Buka kembali periodenya bila ada yang perlu diperbaiki.");
+        }
+        if (jurnalRepository.pembalikDari(id).isEmpty()) {
+            sumber(user, id).ifPresent(s -> {
+                throw new AkuntansiException(switch (s.jenis()) {
+                    case Sumber.FAKTUR -> "Jurnal ini milik transaksi " + s.nama() + ". Batalkan transaksinya dari "
+                            + "rincian transaksi di aplikasi HP, supaya stok dan kasbonnya ikut kembali.";
+                    case Sumber.STOK -> "Jurnal ini milik koreksi stok " + s.nama() + ". Kalau koreksinya keliru, "
+                            + "koreksi lagi stoknya, supaya jumlah barangnya ikut kembali.";
+                    default -> "Jurnal ini milik pembayaran kasbon " + s.nama() + ". Batalkan pembayarannya dari "
+                            + "rincian kasbon di aplikasi HP, supaya sisa kasbonnya ikut kembali.";
+                });
+            });
+        }
+        return buatPembalik(user, id, tanggalPembalik, alasan);
+    }
+
+    /**
+     * Pembalik untuk pembatalan transaksi atau pembayaran. Dulu jurnalnya bisa
+     * dibalik langsung dari halaman jurnal; bila itu sudah terjadi, pembalik yang
+     * ada dipakai lagi supaya angkanya tidak dibalik dua kali.
+     */
+    @Transactional
+    public Jurnal balikSekali(User user, Long id, LocalDate tanggalPembalik, String alasan) {
+        kunciPembukuan.ambil(user);
+        return jurnalRepository.pembalikDari(ambilMilik(user, id).getId())
+                .orElseGet(() -> buatPembalik(user, id, tanggalPembalik, alasan));
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Jurnal> pembalik(User user, Long id) {
+        return jurnalRepository.pembalikDari(id)
+                .filter(j -> j.getUser() != null && j.getUser().getId().equals(user.getId()));
+    }
+
+    /** Transaksi, pembayaran kasbon, atau koreksi stok pemilik jurnal ini, bila ada. */
+    @Transactional(readOnly = true)
+    public Optional<Sumber> sumber(User user, Long jurnalId) {
+        return fakturRepository.pemilikJurnal(user.getId(), jurnalId)
+                .map(f -> new Sumber(Sumber.FAKTUR, f.getId(), f.getNama()))
+                .or(() -> pembayaranRepository.pemilikJurnal(user.getId(), jurnalId)
+                        .map(p -> new Sumber(Sumber.KASBON, p.getId(), p.getNama())))
+                .or(() -> koreksiRepository.pemilikJurnal(user.getId(), jurnalId)
+                        .map(k -> new Sumber(Sumber.STOK, k.getId(), k.getNama())));
+    }
+
     /** Jurnal draft boleh dihapus; jurnal yang sudah diposting tidak. */
     @Transactional
     public void hapusDraft(User user, Long id) {
+        kunciPembukuan.ambil(user);
         Jurnal jurnal = ambilMilik(user, id);
         if (jurnal.isPosted()) {
             throw new AkuntansiException("Jurnal " + jurnal.getNoBukti()

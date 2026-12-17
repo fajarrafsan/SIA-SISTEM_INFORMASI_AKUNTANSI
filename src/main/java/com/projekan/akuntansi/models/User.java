@@ -53,6 +53,21 @@ public class User {
     @Column(name = "email_terverifikasi", nullable = false)
     private boolean emailTerverifikasi = false;
 
+    /**
+     * Izin membuka pembukuan. Akun staf baru menunggu persetujuan manajer, karena
+     * formulir pendaftaran bisa diisi siapa saja yang tahu alamat server.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status_akses", length = 20, nullable = false)
+    private StatusAkses statusAkses = StatusAkses.MENUNGGU;
+
+    /**
+     * Naik setiap passwordnya berganti. Token login membawa nomor ini, sehingga
+     * login lama di perangkat lain langsung tidak berlaku.
+     */
+    @Column(name = "versi_sesi", nullable = false)
+    private int versiSesi = 0;
+
     public boolean isManajer() {
         return role == Role.MANAJER;
     }

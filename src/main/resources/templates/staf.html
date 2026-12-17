@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: kepala('Staf')}"></head>
+<body class="halaman-staf tema-gelap workspace-theme">
+    <link rel="stylesheet" th:href="@{/css/tema-gelap.css}">
+    <link rel="stylesheet" th:href="@{/css/workspace.css}">
+    <link rel="stylesheet" th:href="@{/css/staf.css}">
+
+    <div class="app-shell">
+        <aside th:replace="~{fragments/layout :: sidebar('staf')}"></aside>
+
+        <div class="page-shell">
+            <header th:replace="~{fragments/layout :: topbar('Pengelolaan', 'Staf')}"></header>
+
+            <main class="main-content workspace-content">
+                <div th:replace="~{fragments/layout :: flash}"></div>
+                <div class="staf-sandi" th:if="${sandiBaru}" role="status">
+                    <p>Kata sandi baru untuk <strong th:text="${sandiBaru.username}">kasir</strong>:</p>
+                    <code th:text="${sandiBaru.password}">abcd-efgh-2345</code>
+                    <p>Catat sekarang karena tidak bisa ditampilkan lagi. Minta staf menggantinya setelah masuk.</p>
+                </div>
+
+                <div class="workspace-heading">
+                    <div>
+                        <h2 id="judul-staf">Akses staf</h2>
+                        <p>Pendaftar baru belum bisa masuk sebelum disetujui. Setujui hanya orang yang Anda kenal.</p>
+                    </div>
+                </div>
+
+                <section class="workspace-panel" aria-labelledby="judul-staf">
+                    <div class="staf-kosong" th:if="${#lists.isEmpty(stafList)}">
+                        <h3>Belum ada staf</h3>
+                        <p>Minta staf mendaftar lewat halaman Daftar atau aplikasi HP. Namanya akan muncul di sini.</p>
+                    </div>
+
+                    <ul class="staf-daftar" role="list" th:unless="${#lists.isEmpty(stafList)}">
+                        <li class="staf-baris" th:each="s : ${stafList}" th:with="status=${s.statusAkses.name()}">
+                            <div class="staf-identitas">
+                                <strong th:text="${s.username}">kasir</strong>
+                                <span th:text="${s.email}">kasir@contoh.com</span>
+                                <span class="staf-catatan" th:unless="${s.emailTerverifikasi}">Email belum diverifikasi</span>
+                            </div>
+                            <span class="staf-status" th:classappend="|staf-${#strings.toLowerCase(status)}|"
+                                  th:text="${s.statusAkses.label}">Aktif</span>
+                            <div class="staf-aksi">
+                                <form th:if="${status != 'AKTIF'}" th:action="@{/staf/{id}/setujui(id=${s.id})}" method="post">
+                                    <button class="workspace-button workspace-button-primary" type="submit"
+                                            th:text="${status == 'MENUNGGU' ? 'Setujui' : 'Beri akses lagi'}"
+                                            th:attr="aria-label=|${status == 'MENUNGGU' ? 'Setujui' : 'Beri akses lagi kepada'} ${s.username}|">Setujui</button>
+                                </form>
+                                <form th:if="${status == 'MENUNGGU'}" th:action="@{/staf/{id}/tolak(id=${s.id})}" method="post"
+                                      th:attr="data-konfirmasi=|Tolak pendaftaran ${s.username}? Akunnya dihapus.|">
+                                    <button class="workspace-button" type="submit" th:attr="aria-label=|Tolak ${s.username}|">Tolak</button>
+                                </form>
+                                <form th:if="${status == 'AKTIF'}" th:action="@{/staf/{id}/password(id=${s.id})}" method="post"
+                                      th:attr="data-konfirmasi=|Buat kata sandi baru untuk ${s.username}? Kata sandi lamanya tidak berlaku lagi dan akun ini langsung keluar dari semua perangkat.|">
+                                    <button class="workspace-button" type="submit" th:attr="aria-label=|Buat kata sandi baru untuk ${s.username}|">Kata sandi baru</button>
+                                </form>
+                                <form th:if="${status == 'AKTIF'}" th:action="@{/staf/{id}/cabut(id=${s.id})}" method="post"
+                                      th:attr="data-konfirmasi=|Cabut akses ${s.username}? Akun ini langsung keluar dan tidak bisa masuk lagi. Catatannya tetap tersimpan.|">
+                                    <button class="workspace-button" type="submit" th:attr="aria-label=|Cabut akses ${s.username}|">Cabut akses</button>
+                                </form>
+                            </div>
+                        </li>
+                    </ul>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: skrip}"></div>
+</body>
+</html>

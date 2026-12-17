@@ -50,6 +50,7 @@ public final class SchemaMigration {
             migrasiJurnalUmum(c);
             migrasiUser(c);
             migrasiPembukuanBersama(c);
+            migrasiPenjualan(c);
             log("Migrasi skema selesai.");
         } catch (SQLException e) {
             log("Tidak dapat menjalankan migrasi: " + e.getMessage());
@@ -232,6 +233,14 @@ public final class SchemaMigration {
         eksekusi(c, "ALTER TABLE \"user\" ADD COLUMN IF NOT EXISTS email_terverifikasi boolean");
         eksekusi(c, "UPDATE \"user\" SET email_terverifikasi = true WHERE email_terverifikasi IS NULL");
         eksekusi(c, "ALTER TABLE \"user\" ALTER COLUMN email_terverifikasi SET NOT NULL");
+
+        // Pengguna yang sudah ada tetap bisa masuk; hanya pendaftar baru yang
+        // harus disetujui manajer.
+        eksekusi(c, "ALTER TABLE \"user\" ADD COLUMN IF NOT EXISTS status_akses varchar(20)");
+        eksekusi(c, "UPDATE \"user\" SET status_akses = 'AKTIF' WHERE status_akses IS NULL OR role = 'MANAJER'");
+        eksekusi(c, "ALTER TABLE \"user\" ALTER COLUMN status_akses SET NOT NULL");
+
+        eksekusi(c, "ALTER TABLE \"user\" ADD COLUMN IF NOT EXISTS versi_sesi integer NOT NULL DEFAULT 0");
     }
 
     // ------------------------------------------------------ pembukuan bersama
@@ -358,6 +367,45 @@ public final class SchemaMigration {
             throw e;
         } finally {
             c.setAutoCommit(autoCommitSemula);
+        }
+    }
+
+    // -------------------------------------------------------------- penjualan
+
+    /**
+     * Kolom baru untuk penjualan pulsa: jenis produk (fisik atau elektrik),
+     * kategori, status aktif, nomor tujuan, dan pembatalan faktur. Produk dan
+     * faktur lama dianggap barang fisik yang aktif dan tidak dibatalkan.
+     */
+    private static void migrasiPenjualan(Connection c) throws SQLException {
+        if (adaTabel(c, "produk")) {
+            eksekusi(c, "ALTER TABLE produk ADD COLUMN IF NOT EXISTS jenis varchar(10) DEFAULT 'FISIK'");
+            eksekusi(c, "UPDATE produk SET jenis = 'FISIK' WHERE jenis IS NULL");
+            eksekusi(c, "ALTER TABLE produk ALTER COLUMN jenis SET NOT NULL");
+            eksekusi(c, "ALTER TABLE produk ADD COLUMN IF NOT EXISTS kategori varchar(40)");
+            eksekusi(c, "ALTER TABLE produk ADD COLUMN IF NOT EXISTS aktif boolean DEFAULT true");
+            eksekusi(c, "UPDATE produk SET aktif = true WHERE aktif IS NULL");
+            eksekusi(c, "ALTER TABLE produk ALTER COLUMN aktif SET NOT NULL");
+        }
+        if (adaTabel(c, "faktur_penjualan")) {
+            eksekusi(c, "ALTER TABLE faktur_penjualan ADD COLUMN IF NOT EXISTS nomor_tujuan varchar(30)");
+            eksekusi(c, "ALTER TABLE faktur_penjualan ADD COLUMN IF NOT EXISTS catatan varchar(200)");
+            eksekusi(c, "ALTER TABLE faktur_penjualan ADD COLUMN IF NOT EXISTS dibatalkan boolean DEFAULT false");
+            eksekusi(c, "UPDATE faktur_penjualan SET dibatalkan = false WHERE dibatalkan IS NULL");
+            eksekusi(c, "ALTER TABLE faktur_penjualan ALTER COLUMN dibatalkan SET NOT NULL");
+            eksekusi(c, "ALTER TABLE faktur_penjualan ADD COLUMN IF NOT EXISTS dibatalkan_pada timestamp");
+            eksekusi(c, "ALTER TABLE faktur_penjualan ADD COLUMN IF NOT EXISTS dibatalkan_oleh varchar(60)");
+            eksekusi(c, "ALTER TABLE faktur_penjualan ADD COLUMN IF NOT EXISTS alasan_batal varchar(150)");
+            eksekusi(c, "ALTER TABLE faktur_penjualan ADD COLUMN IF NOT EXISTS jurnal_batal_id bigint");
+        }
+        if (adaTabel(c, "pembayaran_piutang")) {
+            eksekusi(c, "ALTER TABLE pembayaran_piutang ADD COLUMN IF NOT EXISTS dibatalkan boolean DEFAULT false");
+            eksekusi(c, "UPDATE pembayaran_piutang SET dibatalkan = false WHERE dibatalkan IS NULL");
+            eksekusi(c, "ALTER TABLE pembayaran_piutang ALTER COLUMN dibatalkan SET NOT NULL");
+            eksekusi(c, "ALTER TABLE pembayaran_piutang ADD COLUMN IF NOT EXISTS dibatalkan_pada timestamp");
+            eksekusi(c, "ALTER TABLE pembayaran_piutang ADD COLUMN IF NOT EXISTS dibatalkan_oleh varchar(60)");
+            eksekusi(c, "ALTER TABLE pembayaran_piutang ADD COLUMN IF NOT EXISTS alasan_batal varchar(150)");
+            eksekusi(c, "ALTER TABLE pembayaran_piutang ADD COLUMN IF NOT EXISTS jurnal_batal_id bigint");
         }
     }
 

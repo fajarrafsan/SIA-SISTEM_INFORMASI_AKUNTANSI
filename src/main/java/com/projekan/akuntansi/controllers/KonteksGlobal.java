@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 import com.projekan.akuntansi.models.User;
+import com.projekan.akuntansi.services.StafService;
 import com.projekan.akuntansi.services.UserService;
 
 /**
@@ -17,13 +18,15 @@ import com.projekan.akuntansi.services.UserService;
  * serta peran pengguna. Menaruhnya di sini membuat setiap controller tidak
  * perlu lagi mengulang pembacaan konteks keamanan.
  */
-@ControllerAdvice
+@ControllerAdvice(basePackageClasses = KonteksGlobal.class)
 public class KonteksGlobal {
 
     private final UserService userService;
+    private final StafService stafService;
 
-    public KonteksGlobal(UserService userService) {
+    public KonteksGlobal(UserService userService, StafService stafService) {
         this.userService = userService;
+        this.stafService = stafService;
     }
 
     @ModelAttribute
@@ -38,5 +41,8 @@ public class KonteksGlobal {
         }
         model.addAttribute("penggunaAktif", user);
         model.addAttribute("adalahManajer", user.isManajer());
+        if (user.isManajer()) {
+            model.addAttribute("jumlahStafMenunggu", stafService.jumlahMenunggu());
+        }
     }
 }

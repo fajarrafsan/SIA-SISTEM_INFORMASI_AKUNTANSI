@@ -51,10 +51,12 @@ public class PenutupanService {
     private final PeriodeService periodeService;
     private final NeracaSaldoService neracaSaldoService;
     private final LaporanKeuanganService laporanService;
+    private final KunciPembukuan kunciPembukuan;
 
     public PenutupanService(JurnalService jurnalService, JurnalRepository jurnalRepository,
             SaldoService saldoService, AccountService accountService, PeriodeService periodeService,
-            NeracaSaldoService neracaSaldoService, LaporanKeuanganService laporanService) {
+            NeracaSaldoService neracaSaldoService, LaporanKeuanganService laporanService,
+            KunciPembukuan kunciPembukuan) {
         this.jurnalService = jurnalService;
         this.jurnalRepository = jurnalRepository;
         this.saldoService = saldoService;
@@ -62,6 +64,7 @@ public class PenutupanService {
         this.periodeService = periodeService;
         this.neracaSaldoService = neracaSaldoService;
         this.laporanService = laporanService;
+        this.kunciPembukuan = kunciPembukuan;
     }
 
     // --------------------------------------------------------------- pratinjau
@@ -118,6 +121,7 @@ public class PenutupanService {
      */
     @Transactional
     public List<Jurnal> tutup(User user, int tahun, int bulan) {
+        kunciPembukuan.ambil(user);
         LocalDate tanggal = PeriodeService.akhirBulan(tahun, bulan);
         periodeService.periodeUntuk(user, tanggal);
         PratinjauPenutupan pratinjau = pratinjau(user, tahun, bulan);
@@ -143,6 +147,7 @@ public class PenutupanService {
      */
     @Transactional
     public int bukaKembali(User user, int tahun, int bulan) {
+        kunciPembukuan.ambil(user);
         if (!periodeService.periodeUntuk(user, PeriodeService.awalBulan(tahun, bulan)).isTertutup()) {
             throw new AkuntansiException("Periode ini sudah terbuka.");
         }

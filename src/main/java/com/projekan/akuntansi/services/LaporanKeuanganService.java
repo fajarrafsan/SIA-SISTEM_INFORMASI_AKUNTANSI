@@ -68,22 +68,36 @@ public class LaporanKeuanganService {
 
     // -------------------------------------------------------- perubahan modal
 
+    /**
+     * Perubahan modal pemilik selama satu periode.
+     *
+     * <p>
+     * Modal awal adalah total ekuitas pada neraca akhir periode sebelumnya,
+     * termasuk laba yang belum ditutup, bukan saldo akun Modal saja. Setoran
+     * adalah mutasi akun ekuitas selain prive. Dengan begitu modal akhir selalu
+     * bertemu dengan total ekuitas pada {@link #neraca}, baik periodenya sudah
+     * ditutup maupun belum.
+     */
     @Transactional(readOnly = true)
     public PerubahanModal perubahanModal(User user, int tahun, int bulan) {
         LocalDate awal = PeriodeService.awalBulan(tahun, bulan);
         LocalDate akhir = PeriodeService.akhirBulan(tahun, bulan);
         Collection<TipeJurnal> semua = TahapNeracaSaldo.SETELAH_PENUTUPAN.getTipeJurnal();
 
-        BigDecimal modalAwal = kontribusiAkun(user, BaganAkunStandar.MODAL,
-                saldoService.saldoSampai(user, awal.minusDays(1), semua));
+        Map<Long, SaldoAkun> saldoAwal = saldoService.saldoSampai(user, awal.minusDays(1), semua);
+        BigDecimal modalAwal = Uang.tambah(
+                totalKontribusi(bertipe(saldoAwal, TipeAkun.EKUITAS)), labaBelumDitutup(saldoAwal));
 
         BigDecimal labaBersih = labaRugi(user, tahun, bulan).getLabaBersih();
 
         Map<Long, SaldoAkun> mutasiPeriode = saldoService.saldoRentang(user, awal, akhir,
                 TahapNeracaSaldo.SETELAH_PENYESUAIAN.getTipeJurnal());
-        BigDecimal prive = Uang.mutlak(kontribusiAkun(user, BaganAkunStandar.PRIVE, mutasiPeriode));
+        // Bukan nilai mutlak: pembatalan prive periode lalu justru menambah modal.
+        BigDecimal prive = kontribusiAkun(user, BaganAkunStandar.PRIVE, mutasiPeriode).negate();
+        BigDecimal setoranModal = Uang.tambah(
+                totalKontribusi(bertipe(mutasiPeriode, TipeAkun.EKUITAS)), prive);
 
-        return new PerubahanModal(tahun, bulan, modalAwal, labaBersih, prive);
+        return new PerubahanModal(tahun, bulan, modalAwal, setoranModal, labaBersih, prive);
     }
 
     // ------------------------------------------------------------------ neraca
@@ -103,15 +117,11 @@ public class LaporanKeuanganService {
         Map<Long, SaldoAkun> saldo = saldoService.saldoSampai(user,
                 PeriodeService.akhirBulan(tahun, bulan), semua);
 
-        BigDecimal labaBelumDitutup = Uang.kurang(
-                totalKontribusi(bertipe(saldo, TipeAkun.PENDAPATAN)),
-                totalKontribusi(bertipe(saldo, TipeAkun.BEBAN)));
-
         return new Neraca(tahun, bulan,
                 bertipe(saldo, TipeAkun.ASET),
                 bertipe(saldo, TipeAkun.KEWAJIBAN),
                 bertipe(saldo, TipeAkun.EKUITAS),
-                labaBelumDitutup,
+                labaBelumDitutup(saldo),
                 periodeService.tertutup(user, tahun, bulan));
     }
 
@@ -122,6 +132,13 @@ public class LaporanKeuanganService {
                 .filter(s -> s.getAccount().getTipeAkun() == tipe)
                 .filter(s -> !s.isNol())
                 .toList();
+    }
+
+    /** Laba yang masih tertinggal di akun nominal karena periodenya belum ditutup. */
+    private BigDecimal labaBelumDitutup(Map<Long, SaldoAkun> saldo) {
+        return Uang.kurang(
+                totalKontribusi(bertipe(saldo, TipeAkun.PENDAPATAN)),
+                totalKontribusi(bertipe(saldo, TipeAkun.BEBAN)));
     }
 
     private BigDecimal totalKontribusi(List<SaldoAkun> daftar) {

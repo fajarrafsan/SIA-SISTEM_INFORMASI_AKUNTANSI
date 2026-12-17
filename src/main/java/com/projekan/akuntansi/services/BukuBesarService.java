@@ -71,12 +71,26 @@ public class BukuBesarService {
         return new BukuBesarAkun(account, awalAkun, mutasiAkun, akhirAkun, baris);
     }
 
-    /** Buku besar seluruh akun yang punya mutasi pada periode tersebut. */
+    /**
+     * Saldo awal, mutasi, dan saldo akhir setiap akun yang dipakai pada periode
+     * tersebut, tanpa baris mutasinya. Ketiga saldo dihitung satu kali untuk semua
+     * akun; dulu dihitung ulang untuk setiap akun sehingga halamannya lambat.
+     */
     @Transactional(readOnly = true)
-    public List<BukuBesarAkun> semuaBukuBesar(User user, int tahun, int bulan, TahapNeracaSaldo tahap) {
+    public List<BukuBesarAkun> ringkasanBukuBesar(User user, int tahun, int bulan, TahapNeracaSaldo tahap) {
+        Collection<com.projekan.akuntansi.models.TipeJurnal> tipeJurnal = tahap.getTipeJurnal();
+        LocalDate awal = PeriodeService.awalBulan(tahun, bulan);
+        LocalDate akhir = PeriodeService.akhirBulan(tahun, bulan);
+        Map<Long, SaldoAkun> saldoSebelum = saldoService.saldoSampai(user, awal.minusDays(1), tipeJurnal);
+        Map<Long, SaldoAkun> mutasi = saldoService.saldoRentang(user, awal, akhir, tipeJurnal);
+        Map<Long, SaldoAkun> saldoAkhir = saldoService.saldoSampai(user, akhir, tipeJurnal);
+
         List<BukuBesarAkun> hasil = new ArrayList<>();
         for (Account account : accountService.semuaAkun(user)) {
-            BukuBesarAkun bb = bukuBesar(user, account.getId(), tahun, bulan, tahap);
+            BukuBesarAkun bb = new BukuBesarAkun(account,
+                    saldoSebelum.getOrDefault(account.getId(), SaldoAkun.kosong(account)),
+                    mutasi.getOrDefault(account.getId(), SaldoAkun.kosong(account)),
+                    saldoAkhir.getOrDefault(account.getId(), SaldoAkun.kosong(account)), List.of());
             if (bb.isAdaMutasi() || bb.getSaldoAwal().isAdaMutasi()) {
                 hasil.add(bb);
             }

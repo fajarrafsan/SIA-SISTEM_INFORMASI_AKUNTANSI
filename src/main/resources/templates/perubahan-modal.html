@@ -45,6 +45,12 @@
                                 <td class="laporan-nominal"><span th:replace="~{fragments/laporan :: nominal(${awal})}"></span></td>
                             </tr>
                             <tr>
+                                <th scope="row" th:text="${perubahanModal.istilahSetoran}">Setoran modal pemilik</th>
+                                <td class="laporan-nominal">
+                                    <span th:replace="~{fragments/laporan :: nominal(${perubahanModal.setoranModal})}"></span>
+                                </td>
+                            </tr>
+                            <tr>
                                 <th scope="row">
                                     <a class="laporan-tautan"
                                        th:href="@{/laporan/laba-rugi/{tahun}/{bulan}(tahun=${tahun},bulan=${bulan})}"
@@ -68,7 +74,7 @@
                             </tr>
                         </tfoot>
                     </table>
-                    <p class="laporan-catatan">Modal awal diambil dari saldo akun Modal sebelum periode dimulai.</p>
+                    <p class="laporan-catatan">Modal awal sama dengan total ekuitas pada neraca akhir periode sebelumnya, dan modal akhir sama dengan total ekuitas pada neraca periode ini.</p>
                 </section>
 
                 <nav th:replace="~{fragments/laporan :: sumber('setelah-penyesuaian', false)}"></nav>

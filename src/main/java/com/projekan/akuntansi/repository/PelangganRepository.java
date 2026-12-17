@@ -15,5 +15,7 @@ public interface PelangganRepository extends JpaRepository<Pelanggan, Long> {
 
     boolean existsByUserAndKode(User user, String kode);
 
+    java.util.Optional<Pelanggan> findByUserAndKode(User user, String kode);
+
     long countByUser(User user);
 }

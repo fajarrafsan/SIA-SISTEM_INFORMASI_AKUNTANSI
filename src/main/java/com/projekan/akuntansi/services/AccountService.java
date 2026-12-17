@@ -41,6 +41,60 @@ public class AccountService {
         }
     }
 
+    /**
+     * Akun baku yang dibutuhkan fitur baru tetapi belum dimiliki pengguna lama,
+     * misalnya Saldo Deposit. Dicari dulu menurut namanya, lalu menurut
+     * nomornya; bila belum ada, dibuat dengan nomor baku atau nomor kosong
+     * berikutnya dalam kelompok yang sama, agar tidak menimpa akun buatan
+     * pengguna yang kebetulan memakai nomor itu.
+     */
+    @Transactional
+    public Account pastikanAkunBaku(User user, String noReff) {
+        BaganAkunStandar.Definisi d = BaganAkunStandar.cari(noReff)
+                .orElseThrow(() -> new IllegalArgumentException("Bukan akun baku: " + noReff));
+
+        java.util.Optional<Account> menurutNama = accountRepository.findByUserAndNamaReff(user, d.nama());
+        if (menurutNama.isPresent()) {
+            return menurutNama.get();
+        }
+        java.util.Optional<Account> menurutNomor = accountRepository.findByUserAndNoReff(user, noReff);
+        if (menurutNomor.isPresent() && menurutNomor.get().getNamaReff().equalsIgnoreCase(d.nama())) {
+            return menurutNomor.get();
+        }
+
+        String nomor = null;
+        int awal = Integer.parseInt(noReff);
+        for (int n = awal; n < (awal / 10 + 1) * 10; n++) {
+            if (!accountRepository.existsByUserAndNoReff(user, String.valueOf(n))) {
+                nomor = String.valueOf(n);
+                break;
+            }
+        }
+        if (nomor == null) {
+            throw new AkuntansiException("Tidak ada nomor akun kosong untuk " + d.nama()
+                    + ". Tambahkan akun " + d.nama() + " secara manual di Data Akun.");
+        }
+
+        Account account = new Account();
+        account.setNoReff(nomor);
+        account.setNamaReff(d.nama());
+        account.setKeterangan(d.keterangan());
+        account.setTipeAkun(d.tipe());
+        account.setSaldoNormal(d.saldoNormal());
+        account.setAktif(true);
+        account.setUser(user);
+        return accountRepository.save(account);
+    }
+
+    /** Seperti {@link #pastikanAkunBaku} tetapi hanya mencari, tanpa membuat. */
+    public java.util.Optional<Account> cariAkunBakuMenurutNama(User user, String noReff) {
+        return BaganAkunStandar.cari(noReff)
+                .flatMap(d -> accountRepository.findByUserAndNamaReff(user, d.nama()))
+                .or(() -> accountRepository.findByUserAndNoReff(user, noReff)
+                        .filter(a -> BaganAkunStandar.cari(noReff)
+                                .map(d -> d.nama().equalsIgnoreCase(a.getNamaReff())).orElse(false)));
+    }
+
     public List<Account> semuaAkun(User user) {
         return accountRepository.findByUserOrderByNoReffAsc(user);
     }

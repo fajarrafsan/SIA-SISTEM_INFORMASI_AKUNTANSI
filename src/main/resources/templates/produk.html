@@ -21,7 +21,7 @@
                         <h2>Produk &amp; stok</h2>
                         <p>Pantau persediaan, harga jual, dan harga pokok barang dagang.</p>
                     </div>
-                    <a class="workspace-button workspace-button-primary" href="#form-produk" data-buka-form-master>
+                    <a class="workspace-button workspace-button-primary" th:if="${adalahManajer}" href="#form-produk" data-buka-form-master>
                         <i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah produk
                     </a>
                 </div>
@@ -41,7 +41,7 @@
                     </div>
                 </dl>
 
-                <dialog class="master-editor" id="form-produk" aria-labelledby="judul-form-produk" open>
+                <dialog class="master-editor" id="form-produk" aria-labelledby="judul-form-produk" th:if="${adalahManajer}" open>
                     <header class="master-editor-kepala">
                         <span class="master-ikon" aria-hidden="true"><i class="fa-solid fa-box"></i></span>
                         <h3 id="judul-form-produk">Tambah produk</h3>

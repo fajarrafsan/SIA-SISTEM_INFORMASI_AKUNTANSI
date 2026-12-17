@@ -12,8 +12,10 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -30,6 +32,9 @@ import lombok.Setter;
 @Entity
 @Getter
 @Setter
+@Table(name = "jurnal_umum", indexes = {
+        @Index(name = "ix_jurnal_umum_jurnal", columnList = "id_jurnal"),
+        @Index(name = "ix_jurnal_umum_akun", columnList = "account_id") })
 public class JurnalUmum {
 
     @Id

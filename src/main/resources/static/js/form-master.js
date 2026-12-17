@@ -26,3 +26,15 @@ for (const tautan of document.querySelectorAll('[data-buka-form-master]')) {
 
     if (kolomGalat || window.location.hash === tautan.hash) bukaForm();
 }
+
+// Halaman ubah: formnya langsung terbuka, dan menutupnya kembali ke daftar.
+const formUbah = document.querySelector('dialog[data-kembali]');
+if (typeof formUbah?.showModal === 'function') {
+    const tombolTutup = formUbah.querySelector('[data-tutup-form-master]');
+    formUbah.removeAttribute('open');
+    tombolTutup.hidden = false;
+    tombolTutup.addEventListener('click', () => formUbah.close());
+    formUbah.addEventListener('close', () => { window.location.href = formUbah.dataset.kembali; });
+    formUbah.showModal();
+    (formUbah.querySelector('[aria-invalid="true"]') || formUbah.querySelector('input:not([type="hidden"])')).focus();
+}

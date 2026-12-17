@@ -21,21 +21,25 @@
                         <h2 id="judul-daftar-pelanggan">Daftar pelanggan</h2>
                         <p>Data pelanggan tersedia saat membuat faktur penjualan.</p>
                     </div>
-                    <a class="workspace-button workspace-button-primary" href="#form-pelanggan" data-buka-form-master>
+                    <a class="workspace-button workspace-button-primary"
+                       th:href="${ubahId == null ? '#form-pelanggan' : '/penjualan/pelanggan#form-pelanggan'}"
+                       th:attr="data-buka-form-master=${ubahId == null ? 'ya' : null}">
                         <i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah pelanggan
                     </a>
                 </div>
 
-                <dialog class="master-editor" id="form-pelanggan" aria-labelledby="judul-form-pelanggan" open>
+                <dialog class="master-editor" id="form-pelanggan" aria-labelledby="judul-form-pelanggan" open
+                        th:attr="data-kembali=${ubahId == null ? null : '/penjualan/pelanggan'}">
                     <header class="master-editor-kepala">
-                        <span class="master-ikon" aria-hidden="true"><i class="fa-solid fa-user-plus"></i></span>
+                        <span class="master-ikon" aria-hidden="true"><i class="fa-solid" th:classappend="${ubahId == null ? 'fa-user-plus' : 'fa-user-pen'}"></i></span>
                         <div>
-                            <h3 id="judul-form-pelanggan">Tambah pelanggan</h3>
+                            <h3 id="judul-form-pelanggan" th:text="${ubahId == null ? 'Tambah pelanggan' : 'Ubah pelanggan'}">Tambah pelanggan</h3>
                             <p>Kode dan nama wajib diisi.</p>
                         </div>
                     </header>
 
-                    <form class="master-form" th:action="@{/penjualan/pelanggan}" th:object="${pelanggan}" method="post">
+                    <form class="master-form" th:object="${pelanggan}" method="post"
+                          th:action="${ubahId == null} ? @{/penjualan/pelanggan} : @{/penjualan/pelanggan/{id}/ubah(id=${ubahId})}">
                         <div class="master-form-kolom">
                             <div class="master-field">
                                 <label for="kode">Kode pelanggan</label>
@@ -71,7 +75,8 @@
                         </div>
                         <div class="master-form-aksi">
                             <button class="workspace-button" type="button" data-tutup-form-master hidden>Tutup</button>
-                            <button class="workspace-button workspace-button-primary" type="submit">Simpan pelanggan</button>
+                            <button class="workspace-button workspace-button-primary" type="submit"
+                                    th:text="${ubahId == null ? 'Simpan pelanggan' : 'Simpan perubahan'}">Simpan pelanggan</button>
                         </div>
                     </form>
                 </dialog>
@@ -102,6 +107,7 @@
                                 <th scope="col" role="columnheader">Pelanggan</th>
                                 <th scope="col" role="columnheader">Nomor telepon</th>
                                 <th scope="col" role="columnheader">Alamat</th>
+                                <th scope="col" role="columnheader"><span class="workspace-sr-only">Tindakan</span></th>
                             </tr>
                         </thead>
                         <tbody role="rowgroup">
@@ -121,6 +127,11 @@
                                     <span class="pelanggan-label-ponsel" aria-hidden="true">Alamat</span>
                                     <span class="pelanggan-alamat-teks" th:if="${!#strings.isEmpty(alamat)}" th:text="${alamat}">Bandung</span>
                                     <span class="pelanggan-tanpa-data" th:if="${#strings.isEmpty(alamat)}">Belum diisi</span>
+                                </td>
+                                <td class="pelanggan-aksi" role="cell">
+                                    <a class="workspace-button" th:unless="${p.kode == kodeUmum}"
+                                       th:href="@{/penjualan/pelanggan/{id}/ubah(id=${p.id})}"
+                                       th:attr="aria-label=|Ubah ${p.nama}|">Ubah</a>
                                 </td>
                             </tr>
                         </tbody>

@@ -2,8 +2,10 @@ package com.projekan.akuntansi.controllers;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -26,6 +28,7 @@ import com.projekan.akuntansi.models.User;
 import com.projekan.akuntansi.services.AkuntansiException;
 import com.projekan.akuntansi.services.JurnalService;
 import com.projekan.akuntansi.services.PenjualanService;
+import com.projekan.akuntansi.services.PermintaanSekaliService;
 import com.projekan.akuntansi.services.PenjualanService.KodeMasterException;
 import com.projekan.akuntansi.services.UserService;
 import com.projekan.akuntansi.util.Uang;
@@ -47,12 +50,14 @@ public class PenjualanController {
     private final PenjualanService penjualanService;
     private final JurnalService jurnalService;
     private final UserService userService;
+    private final PermintaanSekaliService permintaanSekali;
 
     public PenjualanController(PenjualanService penjualanService, JurnalService jurnalService,
-            UserService userService) {
+            UserService userService, PermintaanSekaliService permintaanSekali) {
         this.penjualanService = penjualanService;
         this.jurnalService = jurnalService;
         this.userService = userService;
+        this.permintaanSekali = permintaanSekali;
     }
 
     // ------------------------------------------------------------------ faktur
@@ -61,13 +66,15 @@ public class PenjualanController {
     public String daftarFaktur(Model model) {
         User user = userService.pembukuanSaatIni();
         List<FakturPenjualan> fakturList = penjualanService.daftarFaktur(user);
-        long jumlahTunai = fakturList.stream().filter(faktur -> faktur.getCaraBayar() == CaraBayar.TUNAI).count();
-        long jumlahKredit = fakturList.stream().filter(faktur -> faktur.getCaraBayar() == CaraBayar.KREDIT).count();
+        // Faktur yang dibatalkan tetap ditampilkan tetapi tidak ikut dijumlahkan.
+        List<FakturPenjualan> berlaku = fakturList.stream().filter(faktur -> !faktur.isDibatalkan()).toList();
+        long jumlahTunai = berlaku.stream().filter(faktur -> faktur.getCaraBayar() == CaraBayar.TUNAI).count();
+        long jumlahKredit = berlaku.stream().filter(faktur -> faktur.getCaraBayar() == CaraBayar.KREDIT).count();
 
         model.addAttribute("user", user);
         model.addAttribute("fakturList", fakturList);
         model.addAttribute("caraBayarList", CaraBayar.values());
-        model.addAttribute("totalPenjualan", fakturList.stream()
+        model.addAttribute("totalPenjualan", berlaku.stream()
                 .map(FakturPenjualan::getTotal).reduce(Uang.NOL, Uang::tambah));
         model.addAttribute("jumlahTunai", jumlahTunai);
         model.addAttribute("jumlahKredit", jumlahKredit);
@@ -79,6 +86,7 @@ public class PenjualanController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tanggal, Model model) {
         FakturForm form = new FakturForm();
         form.setTanggal(tanggal == null ? LocalDate.now() : tanggal);
+        form.setKunci(UUID.randomUUID().toString());
         siapkanFormFaktur(model, form);
         return "faktur-form";
     }
@@ -95,7 +103,9 @@ public class PenjualanController {
 
         FakturPenjualan faktur;
         try {
-            faktur = penjualanService.simpanFaktur(user, form);
+            Long id = permintaanSekali.jalankan(user, form.getKunci(), "FAKTUR_WEB", isi(form),
+                    () -> penjualanService.simpanFaktur(user, form).getId());
+            faktur = penjualanService.ambilFaktur(user, id);
         } catch (AkuntansiException e) {
             model.addAttribute("galat", e.getMessage());
             siapkanFormFaktur(model, form);
@@ -134,11 +144,20 @@ public class PenjualanController {
         return "faktur-detail";
     }
 
+    /** Isi formulir sebagai teks, untuk membedakan kirim ulang dari formulir lama yang diubah. */
+    private static String isi(FakturForm form) {
+        StringBuilder teks = new StringBuilder().append(form.getTanggal()).append('|').append(form.getPelangganId())
+                .append('|').append(form.getCaraBayar());
+        form.getItemsTerisi().forEach(i -> teks.append('|').append(i.getProdukId()).append('x')
+                .append(i.getKuantitas()));
+        return teks.toString();
+    }
+
     private void siapkanFormFaktur(Model model, FakturForm form) {
         User user = userService.pembukuanSaatIni();
         model.addAttribute("fakturForm", form);
         model.addAttribute("pelangganList", penjualanService.daftarPelanggan(user));
-        model.addAttribute("produkList", penjualanService.daftarProduk(user));
+        model.addAttribute("produkList", penjualanService.daftarProduk(user).stream().filter(p -> p.isAktif()).toList());
         model.addAttribute("caraBayarList", CaraBayar.values());
         model.addAttribute("user", user);
     }
@@ -173,9 +192,35 @@ public class PenjualanController {
         return "redirect:/penjualan/pelanggan";
     }
 
+    @GetMapping("/pelanggan/{id}/ubah")
+    public String formUbahPelanggan(@PathVariable Long id, Model model) {
+        User user = userService.pembukuanSaatIni();
+        model.addAttribute("pelanggan", penjualanService.ambilPelanggan(user, id));
+        model.addAttribute("ubahId", id);
+        return tampilkanPelanggan(model, user);
+    }
+
+    @PostMapping("/pelanggan/{id}/ubah")
+    public String ubahPelanggan(@PathVariable Long id, @Valid @ModelAttribute("pelanggan") Pelanggan pelanggan,
+            BindingResult result, Model model, RedirectAttributes redirect) {
+        User user = userService.pembukuanSaatIni();
+        if (!result.hasErrors()) {
+            try {
+                penjualanService.ubahPelanggan(user, id, pelanggan);
+                redirect.addFlashAttribute("sukses", "Data " + pelanggan.getNama() + " sudah diubah.");
+                return "redirect:/penjualan/pelanggan";
+            } catch (KodeMasterException e) {
+                result.rejectValue("kode", "kodePelanggan", e.getMessage());
+            }
+        }
+        model.addAttribute("ubahId", id);
+        return tampilkanPelanggan(model, user);
+    }
+
     private String tampilkanPelanggan(Model model, User user) {
         model.addAttribute("user", user);
         model.addAttribute("pelangganList", penjualanService.daftarPelanggan(user));
+        model.addAttribute("kodeUmum", PenjualanService.KODE_PELANGGAN_UMUM);
         return "pelanggan";
     }
 
@@ -192,6 +237,7 @@ public class PenjualanController {
         return tampilkanProduk(model, userService.pembukuanSaatIni());
     }
 
+    @PreAuthorize("hasRole('MANAJER')")
     @PostMapping("/produk")
     public String simpanProduk(@Valid @ModelAttribute("produk") Produk produk,
             BindingResult result, Model model, RedirectAttributes redirect) {
@@ -203,6 +249,10 @@ public class PenjualanController {
             penjualanService.simpanProduk(user, produk);
         } catch (KodeMasterException e) {
             result.rejectValue("kode", "kodeProduk", e.getMessage());
+            return tampilkanProduk(model, user);
+        } catch (AkuntansiException e) {
+            // Stok awal dijurnal sebagai persediaan; gagal bila periode hari ini sudah ditutup.
+            result.rejectValue("stok", "stokAwal", e.getMessage());
             return tampilkanProduk(model, user);
         }
         redirect.addFlashAttribute("sukses", "Produk " + produk.getNama() + " berhasil ditambahkan.");

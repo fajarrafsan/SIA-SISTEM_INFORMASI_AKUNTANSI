@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -62,9 +64,23 @@ public class Produk {
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal hargaPokok;
 
+    /** Hanya bermakna untuk barang fisik; produk elektrik dan jasa selalu bernilai nol. */
     @Min(value = 0, message = "Stok tidak boleh negatif.")
     @Column(nullable = false)
     private int stok;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 10, nullable = false)
+    private JenisProduk jenis = JenisProduk.FISIK;
+
+    /** Pengelompokan bebas, misalnya operator: Telkomsel, XL, PLN, DANA. */
+    @Size(max = 40, message = "Kategori maksimal 40 karakter.")
+    @Column(length = 40)
+    private String kategori;
+
+    /** Produk nonaktif tidak bisa dijual lagi, tetapi riwayat penjualannya tetap utuh. */
+    @Column(nullable = false)
+    private boolean aktif = true;
 
     @ManyToOne
     @JoinColumn(name = "user_id")
@@ -72,6 +88,15 @@ public class Produk {
 
     public String getLabel() {
         return kode + " — " + nama;
+    }
+
+    public boolean isElektrik() {
+        return jenis == JenisProduk.ELEKTRIK;
+    }
+
+    /** Hanya barang fisik yang dihitung stoknya per unit. */
+    public boolean isBerstok() {
+        return jenis == null || jenis == JenisProduk.FISIK;
     }
 
     @Override

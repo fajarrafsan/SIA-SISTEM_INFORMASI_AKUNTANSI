@@ -9,8 +9,10 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -28,6 +30,7 @@ import lombok.Setter;
 @Entity
 @Getter
 @Setter
+@Table(name = "item_faktur", indexes = @Index(name = "ix_item_faktur_faktur", columnList = "faktur_id"))
 public class ItemFaktur {
 
     @Id

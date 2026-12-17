@@ -24,6 +24,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
@@ -48,7 +49,9 @@ import lombok.Setter;
 @Setter
 @EntityListeners(AuditingEntityListener.class)
 @Table(name = "jurnal", uniqueConstraints = @UniqueConstraint(name = "uk_jurnal_user_no_bukti", columnNames = {
-        "user_id", "no_bukti" }))
+        "user_id", "no_bukti" }), indexes = {
+                @Index(name = "ix_jurnal_user_tanggal", columnList = "user_id, tanggal"),
+                @Index(name = "ix_jurnal_asal", columnList = "jurnal_asal_id") })
 public class Jurnal {
 
     @Id

@@ -28,12 +28,13 @@
                         <strong>Lengkapi data untuk membuat faktur</strong>
                         <a th:if="${tanpaPelanggan}" th:href="@{/penjualan/pelanggan}">Tambahkan pelanggan</a>
                         <span th:if="${tanpaPelanggan and tanpaProduk}" aria-hidden="true"> · </span>
-                        <a th:if="${tanpaProduk}" th:href="@{/penjualan/produk}">Tambahkan produk</a>
+                        <a th:if="${tanpaProduk and adalahManajer}" th:href="@{/penjualan/produk}">Tambahkan produk</a>
                     </div>
                 </div>
 
                 <form id="formFaktur" class="faktur-grid faktur-form" th:action="@{/penjualan/faktur/create}"
                       th:object="${fakturForm}" method="post">
+                    <input type="hidden" th:field="*{kunci}">
                     <div class="flash galat faktur-galat-form" th:if="${#fields.hasAnyErrors()}" role="alert">
                         <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
                         Periksa isian yang ditandai sebelum menyimpan faktur.

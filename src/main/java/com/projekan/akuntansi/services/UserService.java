@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.projekan.akuntansi.models.Role;
+import com.projekan.akuntansi.models.StatusAkses;
 import com.projekan.akuntansi.models.TokenVerifikasi;
 import com.projekan.akuntansi.models.User;
 import com.projekan.akuntansi.repository.TokenVerifikasiRepository;
@@ -22,6 +23,9 @@ public class UserService {
 
     /** Masa berlaku tautan verifikasi sebelum harus minta kirim ulang. */
     private static final int BERLAKU_JAM = 24;
+
+    /** Pendaftaran berhenti sementara bila sebanyak ini belum ditinjau, agar tidak dibanjiri orang iseng. */
+    private static final int BATAS_MENUNGGU = 20;
 
     private final UserRepository userRepository;
     private final TokenVerifikasiRepository tokenRepository;
@@ -70,10 +74,15 @@ public class UserService {
      *
      * <p>
      * Akun baru berstatus belum terverifikasi dan menerima tautan aktivasi
-     * lewat email; login ditolak sampai tautan itu diklik.
+     * lewat email; login ditolak sampai tautan itu diklik. Akun staf juga harus
+     * disetujui manajer lebih dulu.
      */
     @Transactional
-    public HasilPendaftaran daftar(User user) {
+    public HasilPendaftaran daftar(String username, String email, String password) {
+        User user = new User();
+        user.setUsername(username.trim());
+        user.setEmail(email.trim());
+        AturanPassword.pastikanLayak(password, user.getUsername(), user.getEmail());
         if (userRepository.existsByEmail(user.getEmail())) {
             throw new AkuntansiException("Email sudah terdaftar. Gunakan email lain, "
                     + "atau bila itu akun Anda sendiri dan belum diverifikasi, "
@@ -83,8 +92,15 @@ public class UserService {
             throw new AkuntansiException("Username sudah dipakai. Pilih username lain.");
         }
 
-        user.setRole(userRepository.count() == 0 ? Role.MANAJER : Role.STAF);
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
+        boolean pertama = userRepository.count() == 0;
+        if (!pertama && userRepository.countByStatusAkses(StatusAkses.MENUNGGU) >= BATAS_MENUNGGU) {
+            throw new AkuntansiException("Masih banyak akun yang menunggu persetujuan. "
+                    + "Minta manajer memeriksanya dulu di menu Staf, lalu coba lagi.");
+        }
+
+        user.setRole(pertama ? Role.MANAJER : Role.STAF);
+        user.setStatusAkses(pertama ? StatusAkses.AKTIF : StatusAkses.MENUNGGU);
+        user.setPassword(passwordEncoder.encode(password));
         user.setEmailTerverifikasi(false);
         User tersimpan = userRepository.save(user);
 

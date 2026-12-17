@@ -27,7 +27,7 @@ import com.projekan.akuntansi.models.TipeAkun;
 class JurnalServiceTest {
 
     /** validasiSeimbang tidak menyentuh repository, jadi cukup dibuat tanpa dependensi. */
-    private final JurnalService service = new JurnalService(null, null, null);
+    private final JurnalService service = new JurnalService(null, null, null, null, null, null, null);
 
     @Test
     @DisplayName("Jurnal dengan debit sama dengan kredit diterima")

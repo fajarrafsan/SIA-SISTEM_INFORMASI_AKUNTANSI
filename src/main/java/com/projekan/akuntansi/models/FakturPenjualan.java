@@ -23,6 +23,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
@@ -48,7 +49,9 @@ import lombok.Setter;
 @Setter
 @EntityListeners(AuditingEntityListener.class)
 @Table(name = "faktur_penjualan", uniqueConstraints = @UniqueConstraint(name = "uk_faktur_user_nomor", columnNames = {
-        "user_id", "nomor" }))
+        "user_id", "nomor" }), indexes = {
+                @Index(name = "ix_faktur_user_tanggal", columnList = "user_id, tanggal"),
+                @Index(name = "ix_faktur_pelanggan", columnList = "pelanggan_id") })
 public class FakturPenjualan {
 
     @Id
@@ -91,6 +94,32 @@ public class FakturPenjualan {
     @CreatedBy
     @Column(length = 60)
     private String dibuatOleh;
+
+    /** Nomor HP atau ID pelanggan tujuan pengisian pulsa, paket data, atau token. */
+    @Column(length = 30)
+    private String nomorTujuan;
+
+    @Column(length = 200)
+    private String catatan;
+
+    /**
+     * Faktur yang dibatalkan tidak dihapus. Jurnalnya dibalik dengan jurnal
+     * pembalik dan stok barangnya dikembalikan, sehingga jejaknya tetap ada.
+     */
+    @Column(nullable = false)
+    private boolean dibatalkan = false;
+
+    private LocalDateTime dibatalkanPada;
+
+    @Column(length = 60)
+    private String dibatalkanOleh;
+
+    @Column(length = 150)
+    private String alasanBatal;
+
+    @OneToOne
+    @JoinColumn(name = "jurnal_batal_id")
+    private Jurnal jurnalBatal;
 
     public void tambahItem(ItemFaktur item) {
         item.setFaktur(this);

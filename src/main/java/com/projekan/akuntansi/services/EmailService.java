@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
 /**
- * Pengirim email verifikasi pendaftaran lewat REST API Brevo.
+ * Pengirim tautan verifikasi dan password baru lewat REST API Brevo.
  *
  * <p>
  * Jalur API dipilih daripada SMTP karena lebih sederhana (tanpa koneksi port
@@ -81,13 +81,7 @@ public class EmailService {
      *         terkunci menunggu email yang tidak akan pernah datang.
      */
     public boolean kirimTautanVerifikasi(String keEmail, String username, String urlVerifikasi) {
-        if (!kunciTerpasang) {
-            log.warn("BREVO_API_KEY belum dipasang di proses ini. Tautan verifikasi untuk {}:", username);
-            log.warn(">>> {}", urlVerifikasi);
-            return false;
-        }
-
-        String isi = """
+        return kirim(keEmail, username, "Aktivasi akun SIA-Net", urlVerifikasi, """
                 Hai %s,
 
                 Terima kasih telah mendaftar di SIA-Net — Sistem Informasi Akuntansi.
@@ -98,12 +92,43 @@ public class EmailService {
                 Abaikan email ini bila Anda tidak merasa mendaftar.
 
                 Salam,
-                SIA-Net""".formatted(username, urlVerifikasi);
+                SIA-Net""".formatted(username, urlVerifikasi));
+    }
+
+    /** Mengirim tautan pembuatan password baru; aturannya sama dengan tautan verifikasi. */
+    public boolean kirimTautanAturUlang(String keEmail, String username, String url) {
+        return kirim(keEmail, username, "Password baru SIA-Net", url, """
+                Hai %s,
+
+                Ada permintaan untuk membuat password baru bagi akun SIA-Net Anda.
+                Username Anda: %s
+
+                Buka tautan berikut untuk membuatnya (berlaku 30 menit, sekali pakai):
+
+                %s
+
+                Abaikan email ini bila bukan Anda yang meminta. Password lama tetap berlaku.
+
+                Salam,
+                SIA-Net""".formatted(username, username, url));
+    }
+
+    /** Apakah server ini sudah diatur untuk mengirim email. */
+    public boolean siap() {
+        return kunciTerpasang;
+    }
+
+    private boolean kirim(String keEmail, String username, String subjek, String url, String isi) {
+        if (!kunciTerpasang) {
+            log.warn("BREVO_API_KEY belum dipasang di proses ini. {} untuk {}:", subjek, username);
+            log.warn(">>> {}", url);
+            return false;
+        }
 
         Map<String, Object> pesan = Map.of(
                 "sender", Map.of("name", namaPengirim, "email", emailPengirim),
                 "to", List.of(Map.of("email", keEmail)),
-                "subject", "Aktivasi akun SIA-Net",
+                "subject", subjek,
                 "textContent", isi);
 
         try {
@@ -112,13 +137,12 @@ public class EmailService {
                     .body(pesan)
                     .retrieve()
                     .toBodilessEntity();
-            log.info("Email verifikasi terkirim ke {}", keEmail);
+            log.info("Email {} terkirim ke {}", subjek, keEmail);
             return true;
         } catch (Exception e) {
-            // Jalur cadangan pengembangan: kunci API belum terpasang atau Brevo menolak.
-            log.warn("Gagal mengirim email ke {} ({}). Tautan verifikasi untuk {}:",
-                    keEmail, e.getMessage(), username);
-            log.warn(">>> {}", urlVerifikasi);
+            // Jalur cadangan: kunci API salah atau Brevo menolak.
+            log.warn("Gagal mengirim email ke {} ({}). {} untuk {}:", keEmail, e.getMessage(), subjek, username);
+            log.warn(">>> {}", url);
             return false;
         }
     }

@@ -181,7 +181,7 @@ public class JurnalController {
                         @RequestParam(value = "alasan", required = false) String alasan,
                         RedirectAttributes redirect) {
                 User user = userService.pembukuanSaatIni();
-                Jurnal pembalik = jurnalService.buatPembalik(user, id, LocalDate.now(), alasan);
+                Jurnal pembalik = jurnalService.balikManual(user, id, LocalDate.now(), alasan);
                 redirect.addFlashAttribute("sukses", "Jurnal pembalik " + pembalik.getNoBukti()
                                 + " dibuat. Jurnal asalnya sengaja dibiarkan utuh agar jejak koreksinya terlihat.");
                 return bukaEntri(pembalik);

@@ -11,7 +11,7 @@
         <main class="auth-card" aria-labelledby="judul-daftar">
             <div class="auth-judul">
                 <h1 id="judul-daftar">Buat akun SIA-Net</h1>
-                <p>Gunakan email aktif untuk menerima tautan verifikasi.</p>
+                <p>Akun pertama menjadi manajer. Akun berikutnya menjadi staf dan perlu disetujui manajer.</p>
             </div>
 
             <div class="auth-notice auth-notice--galat" th:if="${error}" role="alert">
@@ -27,7 +27,7 @@
                     </div>
                     <div class="auth-field">
                         <i class="fa-solid fa-user" aria-hidden="true"></i>
-                        <input type="text" id="username" th:field="*{username}" placeholder="Mis. fajar_akuntansi"
+                        <input type="text" id="username" th:field="*{username}" placeholder="Mis. budi_konter"
                                required minlength="3" maxlength="60" autocomplete="username"
                                autocapitalize="none" spellcheck="false"
                                th:attr="aria-invalid=${#fields.hasErrors('username') ? 'true' : null},
@@ -41,20 +41,21 @@
                     <label for="email">Alamat email</label>
                     <div class="auth-field">
                         <i class="fa-solid fa-envelope" aria-hidden="true"></i>
-                        <input type="email" id="email" th:field="*{email}" placeholder="nama@perusahaan.com"
+                        <input type="email" id="email" th:field="*{email}" placeholder="nama@email.com"
                                required maxlength="120" autocomplete="email"
                                th:attr="aria-invalid=${#fields.hasErrors('email') ? 'true' : null},
-                                        aria-describedby=${#fields.hasErrors('email') ? 'email-galat' : null}">
+                                        aria-describedby=${#fields.hasErrors('email') ? 'email-galat email-petunjuk' : 'email-petunjuk'}">
                     </div>
                     <p class="auth-galat" id="email-galat" th:if="${#fields.hasErrors('email')}"
                        th:errors="*{email}" role="alert"></p>
+                    <p class="auth-petunjuk" id="email-petunjuk">Tautan verifikasi dikirim ke alamat ini.</p>
                 </div>
 
                 <div class="auth-grup">
                     <label for="password">Kata sandi</label>
                     <div class="auth-field">
                         <i class="fa-solid fa-lock" aria-hidden="true"></i>
-                        <input type="password" id="password" name="password" required autocomplete="new-password"
+                        <input type="password" id="password" name="password" required minlength="8" autocomplete="new-password"
                                th:attr="aria-invalid=${#fields.hasErrors('password') ? 'true' : null},
                                         aria-describedby=${#fields.hasErrors('password') ? 'password-galat sandi-petunjuk' : 'sandi-petunjuk'}">
                         <button type="button" class="auth-lihat" data-lihat aria-label="Lihat kata sandi"
@@ -65,7 +66,7 @@
                        th:errors="*{password}" role="alert"></p>
                     <div class="auth-saran-sandi">
                         <progress data-sandi-meter value="0" max="12" aria-hidden="true" hidden></progress>
-                        <p id="sandi-petunjuk" aria-live="polite">Disarankan 12 karakter atau lebih.</p>
+                        <p id="sandi-petunjuk" aria-live="polite">Minimal 8 karakter, disarankan 12 atau lebih.</p>
                     </div>
                 </div>
 

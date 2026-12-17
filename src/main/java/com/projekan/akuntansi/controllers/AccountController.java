@@ -6,6 +6,7 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -52,6 +53,7 @@ public class AccountController {
         return tampilkan(model, user, false, null);
     }
 
+    @PreAuthorize("hasRole('MANAJER')")
     @GetMapping("/add")
     public String formTambah(Model model) {
         User user = userService.pembukuanSaatIni();
@@ -59,6 +61,7 @@ public class AccountController {
         return tampilkan(model, user, true, null);
     }
 
+    @PreAuthorize("hasRole('MANAJER')")
     @GetMapping("/edit/{id}")
     public String formEdit(@PathVariable Long id, Model model) {
         User user = userService.pembukuanSaatIni();
@@ -66,6 +69,7 @@ public class AccountController {
         return tampilkan(model, user, true, id);
     }
 
+    @PreAuthorize("hasRole('MANAJER')")
     @PostMapping("/add")
     public String tambahAkun(@Valid @ModelAttribute("account") Account account, BindingResult result,
             Model model, RedirectAttributes redirect) {
@@ -83,6 +87,7 @@ public class AccountController {
         return "redirect:/show-account/data-akun";
     }
 
+    @PreAuthorize("hasRole('MANAJER')")
     @PostMapping("/update/{id}")
     public String perbaruiAkun(@PathVariable Long id, @Valid @ModelAttribute("account") Account account,
             BindingResult result, Model model, RedirectAttributes redirect) {
@@ -108,6 +113,7 @@ public class AccountController {
      * tautan. Bersama perlindungan CSRF yang sudah diaktifkan kembali, akun kini
      * hanya bisa dihapus lewat form dari halaman ini.
      */
+    @PreAuthorize("hasRole('MANAJER')")
     @PostMapping("/delete/{id}")
     public String hapusAkun(@PathVariable Long id, RedirectAttributes redirect) {
         User user = userService.pembukuanSaatIni();
@@ -116,6 +122,7 @@ public class AccountController {
         return "redirect:/show-account/data-akun";
     }
 
+    @PreAuthorize("hasRole('MANAJER')")
     @PostMapping("/aktifkan/{id}")
     public String aktifkanAkun(@PathVariable Long id, RedirectAttributes redirect) {
         User user = userService.pembukuanSaatIni();

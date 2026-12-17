@@ -68,6 +68,12 @@
                     <li th:replace="~{fragments/layout :: itemMenu('periode', 'Tutup Buku', 'fa-lock', @{/periode}, ${aktif})}"></li>
                 </ul>
             </nav>
+            <nav class="sidebar-group" aria-label="Pengelolaan" th:if="${adalahManajer}">
+                <p class="sidebar-label" aria-hidden="true">Pengelolaan</p>
+                <ul class="menu-list" role="list">
+                    <li th:replace="~{fragments/layout :: itemMenu('staf', 'Staf', 'fa-user-shield', @{/staf}, ${aktif})}"></li>
+                </ul>
+            </nav>
         </div>
 
         <div class="sidebar-footer">
@@ -91,6 +97,10 @@
                 <span class="menu-badge" th:if="${kunci == 'jurnal' and jumlahDraft != null and jumlahDraft > 0}"
                       th:title="${aktif == 'dashboard' ? 'Total draf semua periode' : 'Jurnal draf'}">
                     <span th:text="${jumlahDraft}">0</span><span class="navigasi-sr-only"> draf</span>
+                </span>
+                <span class="menu-badge" th:if="${kunci == 'staf' and jumlahStafMenunggu != null and jumlahStafMenunggu > 0}"
+                      title="Menunggu persetujuan">
+                    <span th:text="${jumlahStafMenunggu}">0</span><span class="navigasi-sr-only"> menunggu persetujuan</span>
                 </span>
             </a>
         </li>
@@ -125,6 +135,9 @@
                     <strong th:text="${penggunaAktif.username}">pengguna</strong>
                     <span th:text="${penggunaAktif.role.label}">Staf</span>
                 </div>
+                <a class="logout-btn profile-menu-tautan" th:href="@{/ganti-password}">
+                    <i class="fa-solid fa-key" aria-hidden="true"></i> Ganti kata sandi
+                </a>
                 <form th:action="@{/logout}" method="post">
                     <button type="submit" class="logout-btn">
                         <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Keluar

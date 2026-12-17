@@ -25,11 +25,14 @@ public final class BaganAkunStandar {
         public static final String KAS = "111";
         public static final String PIUTANG_USAHA = "112";
         public static final String PERSEDIAAN = "113";
+        public static final String SALDO_DEPOSIT = "116";
+        public static final String UTANG_USAHA = "211";
         public static final String MODAL = "311";
         public static final String PRIVE = "312";
         public static final String IKHTISAR_LABA_RUGI = "313";
         public static final String PENJUALAN = "411";
         public static final String HARGA_POKOK_PENJUALAN = "511";
+        public static final String KERUGIAN_STOK = "512";
 
         private BaganAkunStandar() {
         }
@@ -50,6 +53,8 @@ public final class BaganAkunStandar {
                                         "Bahan habis pakai untuk kegiatan operasional."),
                         new Definisi("115", "Sewa Dibayar Dimuka", TipeAkun.ASET, SaldoNormal.DEBIT,
                                         "Sewa yang sudah dibayar untuk masa yang belum berjalan."),
+                        new Definisi(SALDO_DEPOSIT, "Saldo Deposit", TipeAkun.ASET, SaldoNormal.DEBIT,
+                                        "Saldo di server pulsa untuk menjual pulsa, paket data, dan token."),
                         new Definisi("121", "Peralatan", TipeAkun.ASET, SaldoNormal.DEBIT,
                                         "Aset tetap berupa peralatan usaha."),
                         new Definisi("122", "Akumulasi Penyusutan Peralatan", TipeAkun.ASET, SaldoNormal.KREDIT,
@@ -86,6 +91,8 @@ public final class BaganAkunStandar {
 
                         new Definisi(HARGA_POKOK_PENJUALAN, "Harga Pokok Penjualan", TipeAkun.BEBAN, SaldoNormal.DEBIT,
                                         "Harga perolehan barang yang terjual."),
+                        new Definisi(KERUGIAN_STOK, "Beban Kerugian Stok", TipeAkun.BEBAN, SaldoNormal.DEBIT,
+                                        "Barang rusak, hilang, atau selisih saat stok dihitung ulang."),
                         new Definisi("521", "Beban Gaji", TipeAkun.BEBAN, SaldoNormal.DEBIT,
                                         "Imbalan kerja karyawan."),
                         new Definisi("522", "Beban Sewa", TipeAkun.BEBAN, SaldoNormal.DEBIT,
@@ -103,6 +110,11 @@ public final class BaganAkunStandar {
 
         public static List<Definisi> daftar() {
                 return DAFTAR;
+        }
+
+        /** Definisi akun baku bernomor tertentu, bila ada. */
+        public static java.util.Optional<Definisi> cari(String noReff) {
+                return DAFTAR.stream().filter(d -> d.noReff().equals(noReff)).findFirst();
         }
 
         /**
