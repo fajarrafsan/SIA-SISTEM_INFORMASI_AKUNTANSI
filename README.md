@@ -98,11 +98,17 @@ $env:DB_PASSWORD = "rahasia_anda"
 ./mvnw spring-boot:run
 ```
 
-Aplikasi berjalan di **http://localhost:8080**
+Aplikasi berjalan di **http://localhost:8010**. Port bisa diganti lewat `PORT`.
+
+#### Hubungkan HP melalui Wi-Fi toko
+
+Di Windows, klik dua kali [nyalakan-buku-konter.cmd](nyalakan-buku-konter.cmd). Biarkan jendelanya terbuka selama server dipakai.
+Sambungkan HP ke Wi-Fi yang sama, buka **Lainnya → Alamat server** di Buku Konter, lalu masukkan alamat IP yang ditampilkan oleh skrip.
+Isi `APP_BASE_URL` dengan alamat yang dapat dijangkau dari HP, misalnya `http://192.168.1.10:8010`, agar tautan email staf terbuka di HP.
 
 ### 5. Mulai menggunakan
 
-1. Buka http://localhost:8080/register dan buat akun
+1. Buka http://localhost:8010/register dan buat akun
 2. Login, lalu mulai dari **Data Akun** — sistem sudah menyediakan bagan akun standar
 3. Catat transaksi lewat **Tambah Transaksi**, posting, lalu pantau laporannya
 
