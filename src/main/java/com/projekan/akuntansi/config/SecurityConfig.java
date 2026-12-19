@@ -91,6 +91,7 @@ public class SecurityConfig {
                                 "/atur-ulang-password", "/error", "/keamanan/**", "/css/**",
                                 "/js/**", "/favicon.ico", "/favicon.svg", "/apple-touch-icon.png")
                         .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/actuator/health/database").permitAll()
                         .anyRequest().authenticated())
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(csrfRepository)
