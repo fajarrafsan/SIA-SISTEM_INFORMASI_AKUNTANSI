@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "Buku Konter",
+    "slug": "sia-net-mobile",
+    "scheme": "sianet",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/brand/app-icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.projekan.sianet"
+    },
+    "android": {
+      "package": "com.projekan.sianet",
+      "versionCode": 5,
+      "adaptiveIcon": {
+        "backgroundColor": "#364BDC",
+        "foregroundImage": "./assets/brand/android-foreground.png",
+        "monochromeImage": "./assets/brand/android-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/brand/badge.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "android": {
+            "backgroundColor": "#101831",
+            "image": "./assets/brand/badge.png",
+            "imageWidth": 112
+          }
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
