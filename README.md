@@ -113,9 +113,11 @@ variabel lingkungan backend `API_CORS_ORIGINS` (dipisah koma).
 
 ### HTTP tanpa TLS
 
-Expo Go mengizinkan `http://`. Bila Anda membuat build rilis Android yang tetap memakai `http://`
-(tanpa HTTPS), aktifkan cleartext traffic, misalnya dengan plugin `expo-build-properties`
-(`android.usesCleartextTraffic: true`). Untuk produksi, gunakan HTTPS.
+Android memblokir alamat `http://` di build rilis. Karena server toko berjalan di laptop tanpa HTTPS,
+plugin [`plugins/izinkan-http.js`](plugins/izinkan-http.js) (terdaftar di `app.json`) menyalakan
+`android:usesCleartextTraffic`. Setelah mengubah `app.json` atau plugin, jalankan ulang
+`npx expo prebuild --platform android --clean` sebelum membangun APK. Bila server sudah memakai HTTPS,
+plugin ini boleh dilepas.
 
 ## Struktur
 

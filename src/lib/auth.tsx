@@ -12,6 +12,18 @@ type Status = 'memuat' | 'keluar' | 'masuk';
 const JEDA_PERPANJANG = 24 * 60 * 60 * 1000;
 const SESI_BERAKHIR = 'Sesi Anda sudah berakhir. Silakan masuk kembali.';
 
+function tokenUntukServer(tersimpan: string | null, server: string): string | null {
+  if (!tersimpan) return null;
+  // Versi sebelumnya menyimpan token saja. Pulihkan sesi lama di server bawaan.
+  if (!tersimpan.startsWith('{')) return server === serverBawaan() ? tersimpan : null;
+  try {
+    const sesi = JSON.parse(tersimpan) as { server?: string; token?: string } | null;
+    return sesi?.server === server && typeof sesi.token === 'string' ? sesi.token : null;
+  } catch {
+    return null;
+  }
+}
+
 interface NilaiAuth {
   status: Status;
   pengguna: Pengguna | null;
@@ -49,11 +61,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const pakaiSesi = useCallback(async (hasil: HasilMasuk) => {
     const sekarang = Date.now();
+    const tokenTersimpan = JSON.stringify({ server: ambilServer(), token: hasil.token });
     aturToken(hasil.token);
     diperbarui.current = sekarang;
     setPengguna(hasil.pengguna);
     await Promise.all([
-      simpan(KUNCI.token, hasil.token),
+      simpan(KUNCI.token, tokenTersimpan),
       simpan(KUNCI.kedaluwarsa, String(sekarang + hasil.berlakuDetik * 1000)),
       simpan(KUNCI.diperbarui, String(sekarang)),
       simpan(KUNCI.pengguna, JSON.stringify(hasil.pengguna)),
@@ -88,7 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let batal = false;
     (async () => {
-      const [serverTersimpan, token, kedaluwarsa, terakhirDiperbarui, penggunaTersimpan] = await Promise.all([
+      const [serverTersimpan, tokenTersimpan, kedaluwarsa, terakhirDiperbarui, penggunaTersimpan] = await Promise.all([
         baca(KUNCI.server),
         baca(KUNCI.token),
         baca(KUNCI.kedaluwarsa),
@@ -99,6 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       diperbarui.current = Number(terakhirDiperbarui ?? 0);
 
       const alamat = serverTersimpan ? rapikanServer(serverTersimpan) : serverBawaan();
+      const token = tokenUntukServer(tokenTersimpan, alamat);
       aturServer(alamat);
       setServer(alamat);
 
@@ -113,7 +127,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setStatus('masuk');
         segarkanSesi();
       } else {
-        if (token) await keluar(SESI_BERAKHIR);
+        if (tokenTersimpan) await keluar(SESI_BERAKHIR);
         else setStatus('keluar');
       }
     })();
@@ -150,20 +164,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     if (signal.aborted || alamat !== ambilServer()) return;
     await pakaiSesi(hasil);
+    if (alamat !== ambilServer() || hasil.token !== ambilToken()) return;
     setPesanKeluar(null);
     setStatus('masuk');
   }, [pakaiSesi]);
 
   const gantiPassword = useCallback(async (passwordLama: string, passwordBaru: string) => {
-    await pakaiSesi(await api.post<HasilMasuk>('/auth/password', { passwordLama, passwordBaru }));
+    const alamat = ambilServer();
+    const token = ambilToken();
+    const hasil = await api.post<HasilMasuk>('/auth/password', { passwordLama, passwordBaru });
+    if (alamat === ambilServer() && token === ambilToken()) await pakaiSesi(hasil);
   }, [pakaiSesi]);
 
   const gantiServer = useCallback(async (alamat: string | null) => {
     const baru = alamat ? rapikanServer(alamat) : serverBawaan();
-    aturServer(baru);
-    setServer(baru);
-    await simpan(KUNCI.server, alamat ? baru : null);
-  }, []);
+    if (baru !== ambilServer()) {
+      const sesiDihapus = keluar();
+      aturServer(baru);
+      setServer(baru);
+      await sesiDihapus;
+    }
+    if (baru === ambilServer()) await simpan(KUNCI.server, alamat ? baru : null);
+  }, [keluar]);
 
   const nilai = useMemo(
     () => ({ status, pengguna, server, pesanKeluar, masuk, keluar, gantiPassword, gantiServer }),
