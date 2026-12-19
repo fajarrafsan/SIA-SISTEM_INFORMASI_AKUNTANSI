@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -11,6 +11,7 @@ import {
   View,
   useWindowDimensions,
   type PressableStateCallbackType,
+  type ScrollViewInstance,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
@@ -51,9 +52,26 @@ export default function HariIni() {
   const { data, galat, memuat, menyegarkan, segarkan } = useApi<RekapHarian>('/penjualan/rekap', { tanggal });
   const rekap = data?.tanggal === tanggal ? data : null;
   const memuatHarian = memuat || (data !== null && rekap === null);
+  const { daftarkanGulir } = usePanduan();
+  const gulir = useRef<ScrollViewInstance>(null);
+  const posisiGulir = useRef(0);
+
+  // Tur panduan menggulir layar ini agar bagian yang dijelaskan tampak utuh.
+  useEffect(
+    () => daftarkanGulir({
+      measureInWindow: (cb) => gulir.current?.measureInWindow(cb),
+      geser: (selisih) => gulir.current?.scrollTo({ y: Math.max(0, posisiGulir.current + selisih), animated: false }),
+    }),
+    [daftarkanGulir],
+  );
 
   return (
     <ScrollView
+      ref={gulir}
+      onScroll={(e) => {
+        posisiGulir.current = e.nativeEvent.contentOffset.y;
+      }}
+      scrollEventThrottle={32}
       style={gaya.layar}
       contentContainerStyle={[gaya.isiGulir, { maxWidth: lebar ? 1040 : 640, paddingHorizontal: sisi }]}
       refreshControl={<RefreshControl refreshing={menyegarkan} onRefresh={segarkan} tintColor={warna.navy} colors={[warna.utama]} />}
@@ -193,6 +211,7 @@ function TombolBulat({ ikon, label, onPress, memuat }: { ikon: NamaIkon; label: 
 }
 
 function PilihTanggal({ nilai, onUbah }: { nilai: string; onUbah: (iso: string) => void }) {
+  const { daftarkan } = usePanduan();
   const [terbuka, setTerbuka] = useState(false);
   const hariIni = hariIniIso();
   const bisaMaju = nilai < hariIni;
@@ -203,7 +222,7 @@ function PilihTanggal({ nilai, onUbah }: { nilai: string; onUbah: (iso: string) 
 
   return (
     <View style={gaya.barisTanggal}>
-      <View style={gaya.pilTanggal}>
+      <View ref={daftarkan('tanggal')} collapsable={false} style={gaya.pilTanggal}>
         <Pressable
           onPress={() => onUbah(geserHari(nilai, -1))}
           accessibilityRole="button"
@@ -348,9 +367,10 @@ function Metrik({ label, nilai, ikon, skema, warnaNilai, onPress }: {
 
 function MenuCepat({ style }: { style?: StyleProp<ViewStyle> }) {
   const { pengguna } = useAuth();
+  const { daftarkan } = usePanduan();
   const menu = MENU_CEPAT.map((m) => (m.rute === '/deposit' && !pengguna?.manajer ? { ...m, judul: 'Deposit' } : m));
   return (
-    <View style={[gaya.kartu, gaya.kartuMenu, style]} role="navigation" accessibilityLabel="Menu cepat">
+    <View ref={daftarkan('menu-cepat')} collapsable={false} style={[gaya.kartu, gaya.kartuMenu, style]} role="navigation" accessibilityLabel="Menu cepat">
       {menu.map((m) => (
         <Pressable key={m.judul} onPress={() => router.push(m.rute)} accessibilityRole="button" accessibilityLabel={m.judul} style={(s) => [gaya.itemMenu, tekan(s)]}>
           <View style={[gaya.ikonMenu, { backgroundColor: nada[m.skema].latar }]}>

@@ -22,15 +22,16 @@ import { tekan } from '@/components/Daftar';
 import { LambangSIA } from '@/components/Merek';
 import { StrukContoh } from '@/components/StrukContoh';
 import type { NamaIkon } from '@/components/ui';
-import { radius, warna } from '@/lib/theme';
+import { nada, radius, warna, type Nada } from '@/lib/theme';
 
 type Halaman = { judul: string; isi: string; gambar: ReactNode };
 
-function daftarHalaman(nama: string, manajer: boolean): Halaman[] {
-  return [
+/** pendek: layar rendah, gambar dibuat lebih ringkas agar tidak terpotong. */
+function daftarHalaman(nama: string, manajer: boolean, pendek: boolean): Halaman[] {
+  const halaman: Halaman[] = [
     {
       judul: `Selamat datang, ${nama}!`,
-      isi: 'Buku Konter mencatat jualan konter dan langsung menyusun pembukuannya. Kenalan sebentar dengan fiturnya, tidak sampai satu menit.',
+      isi: 'Buku Konter mencatat jualan konter dan langsung menyusun pembukuannya. Kenalan sebentar dengan fiturnya, sekitar satu menit.',
       gambar: <GambarSambutan />,
     },
     {
@@ -41,8 +42,8 @@ function daftarHalaman(nama: string, manajer: boolean): Halaman[] {
     {
       judul: 'Stok dan saldo terpantau',
       isi: manajer
-        ? 'Stok barang berkurang setiap terjual. Pulsa dan token memotong saldo deposit sebesar harga modalnya, jadi isi saldonya sebelum habis.'
-        : 'Stok barang berkurang setiap terjual, dan Anda bisa menambahnya saat barang datang. Saldo deposit untuk pulsa dan token diisi oleh manajer.',
+        ? 'Stok barang berkurang setiap terjual. Barang rusak atau hilang? Samakan jumlahnya lewat Koreksi stok. Pulsa dan token memotong saldo deposit, jadi isi saldonya sebelum habis.'
+        : 'Stok barang berkurang setiap terjual, dan Anda bisa menambahnya saat barang datang. Saldo deposit dan koreksi stok diurus manajer.',
       gambar: <GambarStok />,
     },
     {
@@ -51,11 +52,24 @@ function daftarHalaman(nama: string, manajer: boolean): Halaman[] {
       gambar: <GambarKasbon />,
     },
     {
-      judul: 'Laba dihitung otomatis',
-      isi: 'Omzet, laba, dan pengeluaran langsung terhitung dari setiap transaksi. Laporan keuangan lengkapnya ada di menu Lainnya.',
-      gambar: <GambarLaba />,
+      judul: 'Uang keluar ikut dicatat',
+      isi: 'Bayar listrik, sewa, atau beli kantong plastik? Catat lewat Pengeluaran di menu cepat. Pilih jenisnya dan dari mana uangnya: kas toko, utang, atau uang pribadi. Laba bersih langsung ikut terpotong.',
+      gambar: <GambarPengeluaran ringkas={pendek} />,
+    },
+    {
+      judul: 'Pembukuan tersusun sendiri',
+      isi: 'Setiap penjualan dan pengeluaran langsung masuk pembukuan. Di Lainnya, bagian Pembukuan, ada laporan laba rugi dan neraca, jurnal umum, buku besar, neraca saldo, dan tutup buku tiap akhir bulan.',
+      gambar: <GambarPembukuan />,
     },
   ];
+  if (manajer) {
+    halaman.push({
+      judul: 'Staf daftar sendiri',
+      isi: 'Pegawai mendaftar dari halaman Masuk di HP-nya, lalu Anda setujui di Lainnya, menu Staf. Staf bisa mencatat penjualan, kasbon, stok, dan pengeluaran. Harga produk dan isi deposit tetap di tangan Anda.',
+      gambar: <GambarStaf ringkas={pendek} />,
+    });
+  }
+  return halaman;
 }
 
 /**
@@ -73,7 +87,7 @@ export function KenalanFitur({ nama, manajer, onTur, onSelesai }: {
   const lebar = width >= 640;
   // HP sempit (sekitar 320): ikon tombol disembunyikan agar teksnya muat utuh.
   const sempit = width < 360;
-  const halaman = daftarHalaman(nama, manajer);
+  const halaman = daftarHalaman(nama, manajer, height < 700);
   const [lebarHalaman, setLebarHalaman] = useState(0);
   const [ke, setKe] = useState(0);
   const gulir = useRef<ScrollViewInstance>(null);
@@ -292,29 +306,124 @@ function GambarKasbon() {
   );
 }
 
-const TREN = [0.42, 0.58, 0.36, 0.7, 0.52, 0.82, 1];
+/** Jenis pengeluaran dan warnanya sama dengan layar Catat pengeluaran. */
+const JENIS_PENGELUARAN: { nama: string; ikon: NamaIkon; skema: Nada }[] = [
+  { nama: 'Listrik', ikon: 'flash-outline', skema: 'kuning' },
+  { nama: 'Sewa', ikon: 'home-outline', skema: 'biru' },
+  { nama: 'Gaji', ikon: 'people-outline', skema: 'ungu' },
+];
 
-function GambarLaba() {
+function GambarPengeluaran({ ringkas }: { ringkas: boolean }) {
   return (
-    <View style={[gaya.kartuMini, gaya.kartuLaba]}>
-      <Text style={gaya.labelLaba}>Laba bersih hari ini</Text>
-      <Text style={gaya.nilaiLaba}>Rp86.500</Text>
-      <View style={gaya.areaBatang}>
-        {TREN.map((t, i) => {
-          const aktif = i === TREN.length - 1;
-          return (
-            <View key={i} style={[gaya.batang, { height: 74 * t, backgroundColor: aktif ? warna.utama : '#d9defa' }]}>
-              <View style={[gaya.batangLaba, { height: 74 * t * 0.38, backgroundColor: aktif ? warna.hijau : '#bfe9d8' }]} />
+    <View style={gaya.tumpukGambar}>
+      <View style={[gaya.kartuMini, { gap: 10 }]}>
+        <View>
+          <Text style={gaya.labelMini}>Keluar berapa?</Text>
+          <Text style={gaya.nominalMini}>Rp150.000</Text>
+        </View>
+        <View style={gaya.barisJenis}>
+          {JENIS_PENGELUARAN.map((j, i) => (
+            <View key={j.nama} style={[gaya.jenis, i === 0 && gaya.jenisAktif]}>
+              <View style={[gaya.ikonMini, { backgroundColor: nada[j.skema].latar }]}>
+                <Ionicons name={j.ikon} size={15} color={nada[j.skema].teks} />
+              </View>
+              <Text style={[gaya.teksJenis, i === 0 && { color: warna.utamaTua }]} numberOfLines={1}>{j.nama}</Text>
+              {i === 0 && (
+                <View style={gaya.centang}>
+                  <Ionicons name="checkmark" size={10} color={warna.putih} />
+                </View>
+              )}
             </View>
-          );
-        })}
+          ))}
+        </View>
+        <View style={gaya.barisSumber}>
+          <Text style={gaya.labelMini}>Dibayar dari</Text>
+          <View style={gaya.pilSumber}>
+            <Ionicons name="cash-outline" size={13} color={warna.utamaTua} />
+            <Text style={gaya.teksSumber}>Kas toko</Text>
+          </View>
+        </View>
       </View>
-      <View style={gaya.legenda}>
-        <View style={[gaya.titikLegenda, { backgroundColor: warna.utama }]} />
-        <Text style={gaya.teksLegenda}>Omzet</Text>
-        <View style={[gaya.titikLegenda, { backgroundColor: warna.hijau }]} />
-        <Text style={gaya.teksLegenda}>Laba</Text>
+      {!ringkas && (
+        <View style={[gaya.kartuMini, gaya.barisMini]}>
+          <View style={[gaya.ikonMini, { backgroundColor: warna.merahMuda }]}>
+            <Ionicons name="arrow-up" size={15} color={warna.merahTua} />
+          </View>
+          <Text style={gaya.namaMini} numberOfLines={1}>Pengeluaran</Text>
+          <Text style={[gaya.hargaMini, { color: warna.merahTua }]}>Rp150.000</Text>
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** Menu bagian Pembukuan di Lainnya, dengan ikon dan warna yang sama. */
+const MENU_PEMBUKUAN: { nama: string; ikon: NamaIkon; skema: Nada }[] = [
+  { nama: 'Laporan', ikon: 'bar-chart-outline', skema: 'hijau' },
+  { nama: 'Jurnal umum', ikon: 'book-outline', skema: 'ungu' },
+  { nama: 'Buku besar', ikon: 'library-outline', skema: 'biru' },
+  { nama: 'Neraca saldo', ikon: 'scale-outline', skema: 'hijau' },
+  { nama: 'Data akun', ikon: 'list-outline', skema: 'biru' },
+  { nama: 'Tutup buku', ikon: 'calendar-outline', skema: 'kuning' },
+];
+
+function GambarPembukuan() {
+  return (
+    <View style={[gaya.kartuMini, gaya.kartuBuku]}>
+      <Text style={gaya.labelMini}>Laba bersih bulan ini</Text>
+      <Text style={gaya.nilaiLaba}>Rp2.450.000</Text>
+      <View style={gaya.kisiBuku}>
+        {MENU_PEMBUKUAN.map((m) => (
+          <View key={m.nama} style={gaya.selBuku}>
+            <View style={[gaya.ikonBuku, { backgroundColor: nada[m.skema].latar }]}>
+              <Ionicons name={m.ikon} size={17} color={nada[m.skema].teks} />
+            </View>
+            <Text style={gaya.teksBuku} numberOfLines={2}>{m.nama}</Text>
+          </View>
+        ))}
       </View>
+    </View>
+  );
+}
+
+function GambarStaf({ ringkas }: { ringkas: boolean }) {
+  return (
+    <View style={gaya.tumpukGambar}>
+      <View style={[gaya.kartuMini, { gap: 12 }]}>
+        <View style={gaya.kepalaStaf}>
+          <Text style={gaya.judulStaf}>Menunggu persetujuan</Text>
+          <View style={[gaya.lencana, { backgroundColor: warna.kuningMuda }]}>
+            <Text style={[gaya.teksLencana, { color: warna.kuningTua }]}>1</Text>
+          </View>
+        </View>
+        <View style={gaya.barisMini}>
+          <View style={[gaya.ikonMini, gaya.avatarStaf]}>
+            <Text style={gaya.inisialStaf}>A</Text>
+          </View>
+          <View style={gaya.tengahMini}>
+            <Text style={gaya.namaMini} numberOfLines={1}>andi</Text>
+            <Text style={gaya.labelMini}>Baru mendaftar</Text>
+          </View>
+        </View>
+        <View style={gaya.barisTombolStaf}>
+          <View style={[gaya.tombolStaf, { backgroundColor: warna.latar }]}>
+            <Text style={[gaya.teksTombolStaf, { color: warna.teksSekunder }]}>Tolak</Text>
+          </View>
+          <View style={[gaya.tombolStaf, { backgroundColor: warna.utama }]}>
+            <Ionicons name="checkmark" size={14} color={warna.putih} />
+            <Text style={[gaya.teksTombolStaf, { color: warna.putih }]}>Setujui</Text>
+          </View>
+        </View>
+      </View>
+      {!ringkas && (
+        <View style={[gaya.kartuMini, gaya.barisMini]}>
+          <View style={[gaya.ikonMini, { backgroundColor: warna.hijauMuda }]}>
+            <Ionicons name="person-outline" size={15} color={warna.hijauTua} />
+          </View>
+          <Text style={gaya.namaMini} numberOfLines={1}>Bisa masuk</Text>
+          <Text style={[gaya.hargaMini, { color: warna.hijauTua }]}>2 staf</Text>
+        </View>
+      )}
     </View>
   );
 }
@@ -469,13 +578,29 @@ const gaya = StyleSheet.create({
   tagih: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, paddingVertical: 5, borderRadius: radius.penuh, backgroundColor: warna.hijauMuda },
   teksTagih: { color: warna.hijauTua, fontSize: 11, fontWeight: '800' },
 
-  kartuLaba: { width: '86%', maxWidth: 260, padding: 14 },
-  labelLaba: { color: warna.teksRedup, fontSize: 12, fontWeight: '600' },
-  nilaiLaba: { color: warna.hijauTua, fontSize: 22, fontWeight: '800', letterSpacing: -0.5 },
-  areaBatang: { flexDirection: 'row', alignItems: 'flex-end', gap: 7, height: 74, marginTop: 10 },
-  batang: { flex: 1, borderRadius: 6, overflow: 'hidden', justifyContent: 'flex-end' },
-  batangLaba: { width: '100%' },
-  legenda: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 10 },
-  titikLegenda: { width: 7, height: 7, borderRadius: 4, marginLeft: 4 },
-  teksLegenda: { color: warna.teksRedup, fontSize: 11, fontWeight: '600' },
+  labelMini: { color: warna.teksRedup, fontSize: 12, fontWeight: '600' },
+  nominalMini: { color: warna.teks, fontSize: 20, fontWeight: '800', letterSpacing: -0.5 },
+  barisJenis: { flexDirection: 'row', gap: 6 },
+  jenis: { flex: 1, minWidth: 0, alignItems: 'center', gap: 5, paddingVertical: 8, borderRadius: 12, borderWidth: 1.5, borderColor: warna.garis },
+  jenisAktif: { borderColor: warna.utama, backgroundColor: warna.utamaMuda },
+  teksJenis: { color: warna.teksSekunder, fontSize: 11, fontWeight: '700' },
+  centang: { position: 'absolute', top: 4, right: 4, width: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: warna.utama },
+  barisSumber: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  pilSumber: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.penuh, backgroundColor: warna.utamaMuda },
+  teksSumber: { color: warna.utamaTua, fontSize: 12, fontWeight: '800' },
+
+  kartuBuku: { width: '88%', maxWidth: 280, padding: 14 },
+  nilaiLaba: { color: warna.hijauTua, fontSize: 20, fontWeight: '800', letterSpacing: -0.5 },
+  kisiBuku: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 10, rowGap: 10 },
+  selBuku: { width: '33.33%', alignItems: 'center', gap: 5, paddingHorizontal: 2 },
+  ikonBuku: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  teksBuku: { color: warna.teks, fontSize: 11, fontWeight: '700', textAlign: 'center', lineHeight: 14 },
+
+  kepalaStaf: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  judulStaf: { flex: 1, minWidth: 0, color: warna.teks, fontSize: 13, fontWeight: '800' },
+  avatarStaf: { backgroundColor: warna.kuningMuda },
+  inisialStaf: { color: warna.kuningTua, fontSize: 13, fontWeight: '800' },
+  barisTombolStaf: { flexDirection: 'row', gap: 8 },
+  tombolStaf: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, height: 34, borderRadius: 11 },
+  teksTombolStaf: { fontSize: 12, fontWeight: '800' },
 });

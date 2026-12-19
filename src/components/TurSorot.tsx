@@ -15,10 +15,18 @@ import {
 
 import { tekan } from '@/components/Daftar';
 import type { NamaIkon } from '@/components/ui';
-import type { Terukur } from '@/lib/panduan';
+import { tampilkanBilahSamping } from '@/lib/navigasi';
+import type { Penggulir, Terukur } from '@/lib/panduan';
 import { warna } from '@/lib/theme';
 
-type Langkah = { kunci: string; ikon: NamaIkon; judul: string; isi: string };
+type Langkah = {
+  kunci: string;
+  ikon: NamaIkon;
+  judul: string;
+  isi: string;
+  /** Berada di dalam layar Hari ini yang bisa digulir. */
+  gulir?: boolean;
+};
 type Kotak = { x: number; y: number; lebar: number; tinggi: number };
 
 const MINT = '#a7f3d0';
@@ -28,21 +36,43 @@ const SUDUT = 22;
 /** Cukup tebal untuk menutup layar terlebar dari tombol mana pun. */
 const TEBAL = 3000;
 const LEBAR_KARTU = 360;
+/** Jarak kartu penjelasan dari bagian yang disorot. */
+const JARAK_KARTU = 14;
+/** Dipakai sebelum kartu pertama selesai diukur. */
+const PERKIRAAN_KARTU = 240;
 const asli = Platform.OS !== 'web';
 
-function daftarLangkah(manajer: boolean): Langkah[] {
+function daftarLangkah(manajer: boolean, samping: boolean): Langkah[] {
   return [
     {
       kunci: 'jual',
       ikon: 'add-circle-outline',
       judul: 'Tombol Jual',
       isi: 'Setiap ada pembeli, mulai dari sini. Pilih produk, pilih Tunai atau Kasbon, lalu simpan.',
+      // Di layar lebar tombol Jual ada di kepala Hari ini; di HP ada di bilah bawah yang tidak ikut tergulir.
+      gulir: samping,
     },
     {
       kunci: 'tab-index',
       ikon: 'home-outline',
       judul: 'Hari ini',
       isi: 'Ringkasan uang masuk, laba, pengeluaran, dan saldo deposit hari ini. Angkanya terhitung sendiri dari setiap penjualan.',
+    },
+    {
+      kunci: 'tanggal',
+      ikon: 'calendar-outline',
+      judul: 'Lihat hari lain',
+      isi: 'Ketuk tanggal untuk membuka kalender, atau pakai panah untuk pindah sehari. Semua angka di Hari ini ikut berganti. Transaksi juga punya pilihan tanggal seperti ini.',
+      gulir: true,
+    },
+    {
+      kunci: 'menu-cepat',
+      ikon: 'apps-outline',
+      judul: 'Menu cepat',
+      isi: manajer
+        ? 'Jalan pintas pekerjaan harian: isi saldo deposit, catat pengeluaran seperti listrik atau plastik, tambah stok barang, dan buka data pelanggan.'
+        : 'Jalan pintas pekerjaan harian: lihat saldo deposit, catat pengeluaran seperti listrik atau plastik, tambah stok barang, dan buka data pelanggan.',
+      gulir: true,
     },
     {
       kunci: 'tab-transaksi',
@@ -57,8 +87,8 @@ function daftarLangkah(manajer: boolean): Langkah[] {
       ikon: 'cube-outline',
       judul: 'Produk',
       isi: manajer
-        ? 'Tambah produk, atur harga modal dan harga jual, tambah stok barang, dan isi saldo deposit.'
-        : 'Daftar harga dan stok. Saat barang datang, tambah stoknya dari sini.',
+        ? 'Tambah produk, atur harga, dan isi saldo deposit. Tombol + di samping barang untuk tambah stok. Barang rusak atau hilang? Samakan jumlahnya lewat Koreksi stok di halaman itu.'
+        : 'Daftar harga dan stok. Saat barang datang, ketuk + di samping barangnya untuk tambah stok. Kalau jumlahnya tidak cocok, kabari manajer.',
     },
     {
       kunci: 'tab-kasbon',
@@ -70,9 +100,17 @@ function daftarLangkah(manajer: boolean): Langkah[] {
       kunci: 'lainnya',
       ikon: 'grid-outline',
       judul: 'Lainnya',
-      isi: `Laporan keuangan, pengeluaran, pelanggan, nama toko di struk${manajer ? ', dan izin staf' : ''}. Panduan ini juga bisa dibuka lagi dari sini.`,
+      isi: manajer
+        ? 'Pengeluaran, pelanggan, nama toko di struk, menu Pembukuan, dan Staf untuk menyetujui pendaftar baru. Panduan ini juga bisa dibuka lagi dari sini.'
+        : 'Pengeluaran, pelanggan, nama toko di struk, dan menu Pembukuan. Panduan ini juga bisa dibuka lagi dari sini.',
     },
   ];
+}
+
+/** Kartu penjelasan muat di atas atau di bawah bagian yang disorot. */
+function muatKartu(k: Kotak, tinggiLayar: number, tinggiKartu: number): boolean {
+  const ruang = JARAK + JARAK_KARTU + tinggiKartu;
+  return k.y - ruang >= 12 || k.y + k.tinggi + ruang <= tinggiLayar - 12;
 }
 
 /**
@@ -80,22 +118,35 @@ function daftarLangkah(manajer: boolean): Langkah[] {
  * yang tidak ada di tampilan ini (misalnya di layar lebar) dijelaskan dengan
  * kartu di tengah layar.
  */
-export function TurSorot({ manajer, titik, onSelesai }: {
+export function TurSorot({ manajer, titik, ambilPenggulir, onSelesai }: {
   manajer: boolean;
   titik: Map<string, Terukur>;
+  ambilPenggulir: () => Penggulir | null;
   onSelesai: () => void;
 }) {
-  const langkah = useMemo(() => daftarLangkah(manajer), [manajer]);
+  const { width, height } = useWindowDimensions();
+  const samping = tampilkanBilahSamping(width);
+  const langkah = useMemo(() => daftarLangkah(manajer, samping), [manajer, samping]);
   const [ke, setKe] = useState(0);
   const [kotak, setKotak] = useState<Kotak | null>(null);
   const [ukuran, setUkuran] = useState({ lebar: 0, tinggi: 0 });
   const [tinggiKartu, setTinggiKartu] = useState(0);
+  // Selama layar digulir ke bagian berikutnya, sorotan dan kartu disembunyikan sebentar.
+  const [menggulir, setMenggulir] = useState(false);
   const akar = useRef<ComponentRef<typeof View>>(null);
   const muncul = useRef(new Animated.Value(0)).current;
   const denyut = useRef(new Animated.Value(0)).current;
-  const { width, height } = useWindowDimensions();
+  const tinggiKartuTerakhir = useRef(0);
+  const sudahGulir = useRef(false);
+  const jedaGulir = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const ukurUlang = useRef<() => void>(() => undefined);
   const sekarang = langkah[ke];
   const terakhir = ke === langkah.length - 1;
+
+  const tampilkan = useCallback(() => {
+    muncul.setValue(0);
+    Animated.timing(muncul, { toValue: 1, duration: 220, easing: Easing.out(Easing.cubic), useNativeDriver: asli }).start();
+  }, [muncul]);
 
   const ukurTarget = useCallback(() => {
     const target = sekarang ? titik.get(sekarang.kunci) : undefined;
@@ -103,27 +154,58 @@ export function TurSorot({ manajer, titik, onSelesai }: {
     if (!dasar) return;
     dasar.measureInWindow((ax, ay, lebar, tinggi) => {
       setUkuran({ lebar, tinggi });
+      const pasang = (k: Kotak | null) => {
+        setKotak(k);
+        setMenggulir(false);
+      };
       if (!target) {
-        setKotak(null);
+        pasang(null);
         return;
       }
       target.measureInWindow((x, y, w, h) => {
-        // Tombol yang belum tergambar atau berada di luar layar tidak bisa disorot.
-        const terlihat = w > 0 && h > 0 && y - ay < tinggi && y - ay + h > 0;
-        setKotak(terlihat ? { x: x - ax, y: y - ay, lebar: w, tinggi: h } : null);
+        const ada = w > 0 && h > 0;
+        const relatif = { x: x - ax, y: y - ay, lebar: w, tinggi: h };
+        const penggulir = ada && sekarang?.gulir && !sudahGulir.current ? ambilPenggulir() : null;
+        if (!penggulir) {
+          // Tombol yang belum tergambar atau berada di luar layar tidak bisa disorot.
+          pasang(ada && relatif.y < tinggi && relatif.y + h > 0 ? relatif : null);
+          return;
+        }
+        penggulir.measureInWindow((_gx, gy, _gl, gt) => {
+          const utuh = y >= gy + 4 && y + h <= gy + gt - 4;
+          if (utuh && muatKartu(relatif, tinggi, tinggiKartuTerakhir.current || PERKIRAAN_KARTU)) {
+            pasang(relatif);
+            return;
+          }
+          // Gulir sekali per langkah sampai bagiannya berada dekat atas daerah gulir, lalu ukur lagi.
+          sudahGulir.current = true;
+          setMenggulir(true);
+          penggulir.geser(y - gy - 16);
+          jedaGulir.current = setTimeout(() => {
+            ukurUlang.current();
+            tampilkan();
+          }, 120);
+        });
       });
     });
-  }, [sekarang, titik]);
+  }, [sekarang, titik, ambilPenggulir, tampilkan]);
 
   useEffect(() => {
-    muncul.setValue(0);
+    ukurUlang.current = ukurTarget;
+  }, [ukurTarget]);
+
+  useEffect(() => {
+    sudahGulir.current = false;
+    tampilkan();
     ukurTarget();
     // Ukur sekali lagi setelah tata letak selesai bergeser.
     const ulang = setTimeout(ukurTarget, 250);
-    Animated.timing(muncul, { toValue: 1, duration: 220, easing: Easing.out(Easing.cubic), useNativeDriver: asli }).start();
     if (sekarang) AccessibilityInfo.announceForAccessibility(`${sekarang.judul}. ${sekarang.isi}`);
-    return () => clearTimeout(ulang);
-  }, [ke, width, height, ukurTarget, muncul, sekarang]);
+    return () => {
+      clearTimeout(ulang);
+      if (jedaGulir.current) clearTimeout(jedaGulir.current);
+    };
+  }, [ke, width, height, ukurTarget, tampilkan, sekarang]);
 
   useEffect(() => {
     const putaran = Animated.loop(
@@ -145,23 +227,28 @@ export function TurSorot({ manajer, titik, onSelesai }: {
   if (!sekarang) return null;
 
   const lebarKartu = Math.min(LEBAR_KARTU, Math.max(0, ukuran.lebar - 32));
-  const lubang = kotak && {
+  const lubang = !menggulir && kotak && {
     x: kotak.x - JARAK,
     y: kotak.y - JARAK,
     lebar: kotak.lebar + JARAK * 2,
     tinggi: kotak.tinggi + JARAK * 2,
   };
-  const diBawah = lubang ? lubang.y + lubang.tinggi / 2 > ukuran.tinggi / 2 : false;
+  // Kartu di atas bagian yang disorot bila bagian itu di separuh bawah layar, kecuali ruangnya tidak cukup.
+  const ruangKartu = tinggiKartu + JARAK_KARTU;
+  const muatAtas = !!lubang && lubang.y - ruangKartu >= 12;
+  const muatBawah = !!lubang && lubang.y + lubang.tinggi + ruangKartu <= ukuran.tinggi - 12;
+  const separuhBawah = !!lubang && lubang.y + lubang.tinggi / 2 > ukuran.tinggi / 2;
+  const kartuDiAtas = muatAtas === muatBawah ? separuhBawah : muatAtas;
   const kiriKartu = lubang
     ? Math.max(16, Math.min(ukuran.lebar - lebarKartu - 16, lubang.x + lubang.lebar / 2 - lebarKartu / 2))
     : (ukuran.lebar - lebarKartu) / 2;
   const atasKartu = !lubang
     ? (ukuran.tinggi - tinggiKartu) / 2
-    : diBawah
-      ? lubang.y - tinggiKartu - 14
-      : lubang.y + lubang.tinggi + 14;
+    : kartuDiAtas
+      ? lubang.y - ruangKartu
+      : lubang.y + lubang.tinggi + JARAK_KARTU;
   const panah = lubang ? Math.max(22, Math.min(lebarKartu - 38, lubang.x + lubang.lebar / 2 - kiriKartu - 8)) : 0;
-  const geser = muncul.interpolate({ inputRange: [0, 1], outputRange: [diBawah ? 10 : -10, 0] });
+  const geser = muncul.interpolate({ inputRange: [0, 1], outputRange: [kartuDiAtas ? 10 : -10, 0] });
 
   return (
     <View ref={akar} collapsable={false} style={StyleSheet.absoluteFill} role="dialog" aria-modal accessibilityViewIsModal>
@@ -206,14 +293,17 @@ export function TurSorot({ manajer, titik, onSelesai }: {
       )}
 
       <Animated.View
-        onLayout={(e) => setTinggiKartu(e.nativeEvent.layout.height)}
+        onLayout={(e) => {
+          tinggiKartuTerakhir.current = e.nativeEvent.layout.height;
+          setTinggiKartu(e.nativeEvent.layout.height);
+        }}
         style={[
           gaya.kartu,
           { width: lebarKartu, left: kiriKartu, top: Math.max(12, atasKartu) },
-          { opacity: tinggiKartu && ukuran.lebar ? muncul : 0, transform: [{ translateY: geser }] },
+          { opacity: tinggiKartu && ukuran.lebar && !menggulir ? muncul : 0, transform: [{ translateY: geser }] },
         ]}
       >
-        {lubang && <View style={[gaya.panah, { left: panah }, diBawah ? gaya.panahBawah : gaya.panahAtas]} />}
+        {lubang && <View style={[gaya.panah, { left: panah }, kartuDiAtas ? gaya.panahBawah : gaya.panahAtas]} />}
         <View style={gaya.kepalaKartu}>
           <View style={gaya.ikonKartu}>
             <Ionicons name={sekarang.ikon} size={20} color={warna.utamaTua} accessible={false} />
